@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="modalEditarRol">
+        <!-- Contenedor; el formulario de edición se cargará dinámicamente (igual que Acciones) -->
+        <div class="modal fade" id="modalEditarRol" tabindex="-1" aria-labelledby="modalEditarRolLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content shadow-lg">
+                    <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                        <div class="d-flex align-items-center gap-3 position-relative">
+                            <i class="ti ti-edit fs-2"></i>
+                            <div>
+                                <h5 class="mb-0 text-white">Editar Rol</h5>
+                                <p class="fs-10 mb-0 text-white-50">Actualiza los datos del rol.</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Cerrar"></button>
+                    </div>
+                    <div id="editar-rol-contenido"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento del formulario de edición -->
+    <div th:fragment="editarForm">
+        <form th:action="@{/servidor/rol_servidores/update/{id}(id=${idRolServidor})}" th:object="${rol}" method="post"
+            id="formEditarRol" class="needs-validation" novalidate>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Nombre del rol <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{rolServidor}" maxlength="45" required
+                            placeholder="Ingrese el nombre del rol">
+                        <div class="invalid-feedback">El nombre del rol es obligatorio.</div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('rolServidor')}"
+                            th:errors="*{rolServidor}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Nivel de criticidad</label>
+                        <select class="form-select" th:field="*{nivelCriticidad}" data-choices>
+                            <option value="">Seleccione un nivel de criticidad</option>
+                            <option th:each="nc : ${T(pe.edu.unasam.activos.common.enums.NivelCriticidad).values()}"
+                                th:value="${nc}" th:text="${nc}"></option>
+                        </select>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nivelCriticidad')}"
+                            th:errors="*{nivelCriticidad}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Descripción</label>
+                        <input type="text" class="form-control" th:field="*{descripcionRol}" maxlength="100"
+                            placeholder="Descripción corta del rol">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('descripcionRol')}"
+                            th:errors="*{descripcionRol}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" sec:authorize="hasAuthority('ROL_SERVIDORES_EDITAR')">
+                    <i class="ti ti-device-floppy me-1"></i>Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+
+</body>
+
+</html>

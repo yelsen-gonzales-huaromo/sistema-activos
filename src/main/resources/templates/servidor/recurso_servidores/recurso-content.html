@@ -1,0 +1,314 @@
+<div th:fragment="content">
+    <!-- Header y botón Crear (igual patrón que Acciones) -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="mb-2 h2">Gestión de Recursos de Servidor</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Servidores</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Recursos</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="card" id="recurso-content-wrapper">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Listado de Recursos</h5>
+                <p class="mb-0 text-secondary small">Administra los recursos físicos y lógicos del servidor.</p>
+            </div>
+            <div sec:authorize="hasAuthority('RECURSOS_SERVIDORES_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalCrearRecurso">
+                    <i class="bi bi-plus-lg me-1"></i> Nuevo Recurso
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Formulario de Búsqueda (mismo esquema) -->
+            <form id="filterFormRecursos" th:action="@{/servidor/recurso_servidores}" method="get" class="row g-3 py-2">
+                <div class="col-md-12">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre de recurso..." name="query"
+                        id="searchInputRecursos" th:value="${query}">
+                </div>
+            </form>
+
+            <!-- Contenedor para la lista (actualizable dinámicamente) -->
+            <div id="recurso-list-container" class="pt-2">
+                <div th:replace="~{servidor/recurso_servidores/recurso-list :: list}"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Inclusión de Modales (como en Acciones) -->
+    <div th:replace="~{servidor/recurso_servidores/modal/CrearModal :: modalCrearRecurso}"></div>
+    <div th:replace="~{servidor/recurso_servidores/modal/EditarModal :: modalEditarRecurso}"></div>
+    <div th:replace="~{servidor/recurso_servidores/modal/EliminarModal :: modalEliminarRecurso}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const listContainer = document.getElementById('recurso-list-container');
+            const searchInput = document.getElementById('searchInputRecursos');
+            const flashContainer = document.getElementById('flash-messages');
+            let debounceTimer;
+
+            // Persistencia de tamaño de página (localStorage)
+            const PAGE_SIZE_STORAGE_PREFIX = 'pageSize:';
+            function getPageKey() { return window.location.pathname; }
+            function getPreferredPageSize() {
+                const v = localStorage.getItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey());
+                const n = parseInt(v, 10);
+                return isNaN(n) ? null : n;
+            }
+            function setPreferredPageSize(size) {
+                const n = parseInt(size, 10);
+                if (!isNaN(n) && n > 0) localStorage.setItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey(), String(n));
+            }
+
+            // Inicializar tooltips en el contenido inicial
+            const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
+            [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
+
+            function sanitizeUrlForHistory(href) {
+                const url = new URL(href, window.location.origin);
+                url.searchParams.delete('fragment');
+                return url.href;
+            }
+
+            function fetchRecursosByHref(href) {
+                if (!listContainer) return;
+                listContainer.classList.add('loading');
+                fetch(href + (href.includes('?') ? '&' : '?') + 'fragment=true', {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const serverText = await response.text();
+                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                        }
+                        return response.text();
+                    })
+                    .then((html) => {
+                        listContainer.innerHTML = html;
+                        if (window.reinitializeChoices) {
+                            window.reinitializeChoices();
+                        }
+                        const tooltipTriggerList = listContainer.querySelectorAll('[data-tooltip="true"]');
+                        [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
+                        history.pushState(null, '', sanitizeUrlForHistory(href));
+                    })
+                    .catch((error) => {
+                        console.error('Error al cargar recursos:', error);
+                        listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar los recursos. Por favor, recarga la página.</div>';
+                    })
+                    .finally(() => {
+                        listContainer.classList.remove('loading');
+                    });
+            }
+
+            function buildHrefFromLocation(overrides = {}) {
+                const u = new URL(window.location.href);
+                if (!u.pathname.endsWith('/servidor/recurso_servidores')) {
+                    u.pathname = '/servidor/recurso_servidores';
+                }
+                if (overrides.query !== undefined) {
+                    const q = (overrides.query || '').trim();
+                    if (q) u.searchParams.set('query', q);
+                    else u.searchParams.delete('query');
+                }
+                if (overrides.page !== undefined) {
+                    u.searchParams.set('page', String(overrides.page));
+                } else if (!u.searchParams.has('page')) {
+                    u.searchParams.set('page', '0');
+                }
+                if (overrides.size !== undefined) {
+                    const s = parseInt(overrides.size, 10);
+                    if (!isNaN(s)) setPreferredPageSize(s);
+                    u.searchParams.set('size', String(overrides.size));
+                } else if (!u.searchParams.has('size')) {
+                    const stored = getPreferredPageSize();
+                    if (stored) {
+                        u.searchParams.set('size', String(stored));
+                    } else {
+                        const defaultSize = window.APP_CONFIG?.pagination?.defaultSize || 10;
+                        u.searchParams.set('size', String(defaultSize));
+                    }
+                }
+                return u.href;
+            }
+
+            // Búsqueda
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        const href = buildHrefFromLocation({ query: (searchInput.value || '').trim(), page: 0 });
+                        fetchRecursosByHref(href);
+                    }, 350);
+                });
+            }
+
+            // Delegación para paginación, tamaño y acciones
+            if (listContainer) {
+                listContainer.addEventListener('click', (e) => {
+                    const pageLink = e.target.closest('a.page-link');
+                    if (pageLink && !pageLink.closest('.disabled')) {
+                        e.preventDefault();
+                        fetchRecursosByHref(pageLink.href);
+                        return;
+                    }
+                    const editBtn = e.target.closest('.btn-edit-recurso');
+                    if (editBtn) {
+                        e.preventDefault();
+                        const recursoId = editBtn.getAttribute('data-id');
+                        if (recursoId && window.RecursosModals?.openEdit) {
+                            window.RecursosModals.openEdit(recursoId);
+                        }
+                        return;
+                    }
+                    const deleteBtn = e.target.closest('.btn-delete-recurso');
+                    if (deleteBtn) {
+                        e.preventDefault();
+                        const recursoId = deleteBtn.getAttribute('data-id');
+                        const nombre = deleteBtn.getAttribute('data-nombre') || '';
+                        if (recursoId && window.RecursosModals?.openDelete) {
+                            window.RecursosModals.openDelete(recursoId, nombre);
+                        }
+                        return;
+                    }
+                });
+                listContainer.addEventListener('change', (e) => {
+                    if (e.target && e.target.id === 'pageSizeSelect') {
+                        const newSize = parseInt(e.target.value, 10);
+                        if (!isNaN(newSize)) setPreferredPageSize(newSize);
+                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
+                        fetchRecursosByHref(href);
+                    }
+                });
+            }
+
+            // Aplicar tamaño preferido al cargar si difiere del actual
+            (function applyStoredSizeOnLoad() {
+                const stored = getPreferredPageSize();
+                const currentSizeStr = document.querySelector('.pagination-controls')?.dataset?.currentSize;
+                const current = currentSizeStr ? parseInt(currentSizeStr, 10) : null;
+                if (stored && (!current || stored !== current)) {
+                    const href = buildHrefFromLocation({ size: stored, page: 0 });
+                    fetchRecursosByHref(href);
+                }
+            })();
+
+            // FLASH para apertura de modales
+            if (flashContainer) {
+                if (flashContainer.dataset.modalCrearError) {
+                    const modalCrearEl = document.getElementById('modalCrearRecurso');
+                    if (modalCrearEl) bootstrap.Modal.getOrCreateInstance(modalCrearEl).show();
+                }
+                const errorRecursoId = flashContainer.dataset.errorRecursoId;
+                const openEdit = flashContainer.dataset.openEdit;
+                const editId = flashContainer.dataset.editId || errorRecursoId;
+                if ((openEdit || errorRecursoId) && editId) {
+                    const modalEditarEl = document.getElementById('modalEditarRecurso');
+                    if (modalEditarEl) {
+                        modalEditarEl.setAttribute('data-open-recurso-id', editId);
+                        bootstrap.Modal.getOrCreateInstance(modalEditarEl).show();
+                    }
+                }
+                const errorDeleteId = flashContainer.dataset.errorRecursoDeleteId;
+                const errorDeleteNombre = flashContainer.dataset.errorRecursoDeleteNombre;
+                const openDelete = flashContainer.dataset.openDelete;
+                const deleteId = flashContainer.dataset.deleteId || errorDeleteId;
+                const deleteNombre = flashContainer.dataset.deleteNombre || errorDeleteNombre;
+                if ((openDelete || errorDeleteId) && deleteId) {
+                    const modalEliminarEl = document.getElementById('modalEliminarRecurso');
+                    if (modalEliminarEl) {
+                        modalEliminarEl.setAttribute('data-open-recurso-id', deleteId);
+                        modalEliminarEl.setAttribute('data-open-recurso-nombre', deleteNombre);
+                        bootstrap.Modal.getOrCreateInstance(modalEliminarEl).show();
+                    }
+                }
+            }
+
+            // Editar: carga dinámica de contenido
+            const modalEditarEl = document.getElementById('modalEditarRecurso');
+            if (modalEditarEl) {
+                const editarContenido = document.getElementById('editar-recurso-contenido');
+                modalEditarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const recursoId = button?.getAttribute('data-recurso-id') || modalEditarEl.getAttribute('data-open-recurso-id');
+                    if (!recursoId) return;
+                    editarContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>`;
+                    fetch(`/servidor/recurso_servidores/editar/${recursoId}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(async (response) => {
+                            if (!response.ok) {
+                                const serverText = await response.text();
+                                throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                            }
+                            return response.text();
+                        })
+                        .then((html) => {
+                            editarContenido.innerHTML = html;
+                            window.reinitializeChoices && window.reinitializeChoices();
+                        })
+                        .catch((error) => {
+                            console.error('Error al cargar recurso:', error);
+                            editarContenido.innerHTML = `<div class="alert alert-danger m-3"><i class="ti ti-alert-circle me-2"></i>No se pudo cargar la información.</div>`;
+                        });
+                });
+            }
+
+            // Eliminar: asigna nombre dinámico y action del form
+            const modalEliminarEl = document.getElementById('modalEliminarRecurso');
+            if (modalEliminarEl) {
+                modalEliminarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const openId = modalEliminarEl.getAttribute('data-open-recurso-id');
+                    const openNombre = modalEliminarEl.getAttribute('data-open-recurso-nombre');
+                    const recursoId = (button?.getAttribute('data-recurso-id')) || openId;
+                    const recursoNombre = (button?.getAttribute('data-recurso-nombre')) || openNombre;
+                    if (!recursoId) return;
+                    const nombreEl = modalEliminarEl.querySelector('#nombreRecursoEliminar');
+                    if (nombreEl && recursoNombre) nombreEl.textContent = recursoNombre;
+                    const formEl = modalEliminarEl.querySelector('#formEliminarRecurso');
+                    if (formEl) formEl.action = `/servidor/recurso_servidores/delete/${recursoId}`;
+                    modalEliminarEl.removeAttribute('data-open-recurso-id');
+                    modalEliminarEl.removeAttribute('data-open-recurso-nombre');
+                });
+            }
+
+            // API pública
+            window.RecursosTable = {
+                fetchByUrl: fetchRecursosByHref,
+            };
+            window.RecursosModals = {
+                openEdit: function (recursoId) {
+                    const modalEditarEl = document.getElementById('modalEditarRecurso');
+                    if (!modalEditarEl) return;
+                    modalEditarEl.setAttribute('data-open-recurso-id', recursoId);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                    modalInstance.show();
+                },
+                openDelete: function (recursoId, nombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarRecurso');
+                    if (!modalEliminarEl) return;
+                    modalEliminarEl.setAttribute('data-open-recurso-id', recursoId);
+                    if (nombre) modalEliminarEl.setAttribute('data-open-recurso-nombre', nombre);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                    modalInstance.show();
+                },
+                openCreate: function () {
+                    const modalCrearEl = document.getElementById('modalCrearRecurso');
+                    if (!modalCrearEl) return;
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                    modalInstance.show();
+                }
+            };
+        });
+    </script>
+</div>

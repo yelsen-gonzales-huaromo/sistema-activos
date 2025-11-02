@@ -1,0 +1,50 @@
+<div th:fragment="list">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">N°</th>
+                    <th>Nombre</th>
+                    <th class="text-nowrap">Tipo</th>
+                    <th>Descripción</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r, stat : ${recursoPage.content}">
+                    <td class="text-muted" th:text="${recursoPage.number * recursoPage.size + stat.index + 1}"></td>
+                    <td th:text="${r.nombreRecurso}"></td>
+                    <td>
+                        <span class="badge bg-info-subtle text-info fw-semibold text-uppercase"
+                              th:text="${r.tipoRecurso}"></span>
+                    </td>
+                    <td th:text="${r.descripcionRecurso}"></td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-flex justify-content-end gap-3">
+                            <button class="btn btn-primary rounded-circle btn-edit-recurso" type="button"
+                                    th:attr="data-id=${r.idRecurso}"
+                                    sec:authorize="hasAuthority('RECURSOS_SERVIDORES_EDITAR')" aria-label="Editar" data-tooltip="true"
+                                    data-bs-placement="top" title="Editar" data-bs-container="body" data-bs-trigger="hover">
+                                <i class="ti ti-edit"></i>
+                            </button>
+                            <button class="btn btn-danger rounded-circle btn-delete-recurso" type="button"
+                                    th:attr="data-id=${r.idRecurso}, data-nombre=${r.nombreRecurso}"
+                                    sec:authorize="hasAuthority('RECURSOS_SERVIDORES_ELIMINAR')" aria-label="Eliminar"
+                                    data-tooltip="true" data-bs-placement="top" title="Eliminar" data-bs-container="body" data-bs-trigger="hover">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${recursoPage.empty}">
+                    <td colspan="5" class="text-center">No se encontraron recursos con los criterios seleccionados.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="card-footer" th:if="${recursoPage != null}">
+        <div th:replace="~{fragments/pagination :: pagination(page=${recursoPage}, url='/servidor/recurso_servidores', query=${query}, estado=${null})}"></div>
+    </div>
+</div>

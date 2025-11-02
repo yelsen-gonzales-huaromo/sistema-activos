@@ -97,6 +97,26 @@ function initializeChoices() {
     if (hasSearch) {
       unifySearchInputBehavior(element, instance);
     }
+
+    // Asegurar que, al abrir el dropdown, se resalte la opción actualmente seleccionada
+    element.addEventListener('showDropdown', function () {
+      try {
+        const container = element.closest('.choices');
+        if (!container) return;
+        const selectedValue = element.value;
+        const choiceItems = container.querySelectorAll('[data-choice]');
+        choiceItems.forEach(ci => ci.classList.remove('is-highlighted'));
+        if (selectedValue !== undefined && selectedValue !== null && selectedValue !== '') {
+          const selectedChoice = container.querySelector(`[data-choice][data-value="${selectedValue}"]`);
+          if (selectedChoice) {
+            selectedChoice.classList.add('is-highlighted');
+          }
+        }
+      } catch (err) {
+        // Evitar romper la UX si algo falla silenciosamente
+        console.warn('Choices highlight sync warning:', err);
+      }
+    });
   });
 
   // Inicializar selects con colores (si los tienes)

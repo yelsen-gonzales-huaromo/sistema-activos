@@ -59,8 +59,8 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         // ===================== SECCIÓN INFRAESTRUCTURA =====================
         modulos.add(crearModulo("Servidores", "Gestión de servidores", "ti-server", "/servidores", 17));
         modulos.add(crearModulo("Aplicativos en Servidores", "Aplicativos desplegados en servidores", "ti-app-window", "/servidores/aplicativos", 18));
-        modulos.add(crearModulo("Rol Servidores", "Roles de servidores", "ti-shield", "/servidores/roles", 19));
-        modulos.add(crearModulo("Recursos Servidores", "Recursos y capacidades de servidores", "ti-cpu", "/servidores/recursos", 20));
+        modulos.add(crearModulo("Rol Servidores", "Roles de servidores", "ti-shield", "/servidor/rol_servidores", 19));
+        modulos.add(crearModulo("Recursos Servidores", "Recursos y capacidades de servidores", "ti-cpu", "/servidor/recurso_servidores", 20));
 
         // ===================== SECCIÓN OPERACIONES =====================
         modulos.add(crearModulo("Mantenimientos", "Registro de mantenimientos", "ti-clipboard-list", "/mantenimientos", 21));

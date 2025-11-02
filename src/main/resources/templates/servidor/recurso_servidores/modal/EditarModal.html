@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="modalEditarRecurso">
+        <!-- Contenedor; el formulario de edición se cargará dinámicamente (igual que Acciones) -->
+        <div class="modal fade" id="modalEditarRecurso" tabindex="-1" aria-labelledby="modalEditarRecursoLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content shadow-lg">
+                    <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                        <div class="d-flex align-items-center gap-3 position-relative">
+                            <i class="ti ti-edit fs-2"></i>
+                            <div>
+                                <h5 class="mb-0 text-white">Editar Recurso</h5>
+                                <p class="fs-10 mb-0 text-white-50">Actualiza los datos del recurso.</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Cerrar"></button>
+                    </div>
+                    <div id="editar-recurso-contenido"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento del formulario de edición -->
+    <div th:fragment="editarForm">
+        <form th:action="@{/servidor/recurso_servidores/update/{id}(id=${idRecurso})}" th:object="${recurso}"
+            method="post" id="formEditarRecurso" class="needs-validation" novalidate>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Nombre del recurso <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{nombreRecurso}" maxlength="45" required
+                            placeholder="Ingrese el nombre del recurso">
+                        <div class="invalid-feedback">El nombre del recurso es obligatorio.</div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombreRecurso')}"
+                            th:errors="*{nombreRecurso}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tipo de recurso</label>
+                        <select class="form-select" th:field="*{tipoRecurso}" data-choices>
+                            <option value="">Seleccione un tipo de recurso</option>
+                            <option th:each="tr : ${T(pe.edu.unasam.activos.common.enums.TipoRecurso).values()}"
+                                th:value="${tr}" th:text="${tr}"></option>
+                        </select>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('tipoRecurso')}"
+                            th:errors="*{tipoRecurso}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Descripción</label>
+                        <input type="text" class="form-control" th:field="*{descripcionRecurso}" maxlength="100"
+                            placeholder="Descripción corta del recurso">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('descripcionRecurso')}"
+                            th:errors="*{descripcionRecurso}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary"
+                    sec:authorize="hasAuthority('RECURSOS_SERVIDORES_EDITAR')">
+                    <i class="ti ti-device-floppy me-1"></i>Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+
+</body>
+
+</html>

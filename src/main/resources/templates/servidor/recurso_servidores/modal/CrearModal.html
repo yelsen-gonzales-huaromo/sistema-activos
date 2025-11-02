@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="modalCrearRecurso">
+        <div class="modal fade" id="modalCrearRecurso" tabindex="-1" aria-labelledby="modalCrearRecursoLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content shadow-lg">
+                    <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                        <div class="d-flex align-items-center gap-3 position-relative">
+                            <i class="ti ti-plus fs-2"></i>
+                            <div>
+                                <h5 class="mb-0 text-white">Nuevo Recurso</h5>
+                                <p class="fs-10 mb-0 text-white-50">Registra un nuevo recurso del servidor.</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Cerrar"></button>
+                    </div>
+                    <form th:action="@{'/servidor/recurso_servidores'}" th:object="${recurso}" method="post"
+                        class="needs-validation" novalidate>
+                        <div class="modal-body p-4">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="nombreRecursoCrear">Nombre del recurso <span
+                                            class="text-danger">*</span></label>
+                                    <input id="nombreRecursoCrear" type="text" class="form-control"
+                                        th:field="*{nombreRecurso}" maxlength="150" required placeholder="Ej. Disco 1">
+                                    <div class="invalid-feedback">El nombre del recurso es obligatorio.</div>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombreRecurso')}"
+                                        th:errors="*{nombreRecurso}"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="tipoRecursoCrear">Tipo de recurso <span
+                                            class="text-danger">*</span></label>
+                                    <select id="tipoRecursoCrear" class="form-select" th:field="*{tipoRecurso}"
+                                        data-choices required>
+                                        <option value="">Seleccione un tipo de recurso</option>
+                                        <option
+                                            th:each="tr : ${T(pe.edu.unasam.activos.common.enums.TipoRecurso).values()}"
+                                            th:value="${tr}" th:text="${tr}"></option>
+                                    </select>
+                                    <div class="invalid-feedback">El tipo de recurso es obligatorio.</div>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('tipoRecurso')}"
+                                        th:errors="*{tipoRecurso}"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="descripcionRecursoCrear">Descripción</label>
+                                    <input id="descripcionRecursoCrear" type="text" class="form-control"
+                                        th:field="*{descripcionRecurso}" maxlength="150"
+                                        placeholder="Detalle del recurso">
+                                    <div class="text-danger small mt-1"
+                                        th:if="${#fields.hasErrors('descripcionRecurso')}"
+                                        th:errors="*{descripcionRecurso}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-ghost-secondary"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"
+                                sec:authorize="hasAuthority('RECURSOS_SERVIDORES_CREAR')">
+                                <i class="ti ti-device-floppy me-1"></i>Guardar Recurso
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
