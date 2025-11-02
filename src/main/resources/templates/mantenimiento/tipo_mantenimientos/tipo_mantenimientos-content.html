@@ -123,6 +123,23 @@
                 return u.href;
             }
 
+            // Persistencia de tamaño de página
+            function getPageKey() {
+                const basePath = '/mantenimiento/tipo_mantenimientos';
+                return 'preferredPageSize:' + basePath;
+            }
+            function getPreferredPageSize() {
+                const raw = localStorage.getItem(getPageKey());
+                const size = parseInt(raw, 10);
+                if (!isNaN(size) && size > 0) return size;
+                return window.APP_CONFIG?.pagination?.defaultSize || 10;
+            }
+            function setPreferredPageSize(size) {
+                if (typeof size === 'number' && size > 0) {
+                    localStorage.setItem(getPageKey(), String(size));
+                }
+            }
+
             if (searchInput) {
                 searchInput.addEventListener('input', () => {
                     clearTimeout(debounceTimer);
@@ -167,6 +184,7 @@
                 listContainer.addEventListener('change', (e) => {
                     if (e.target && e.target.id === 'pageSizeSelect') {
                         const newSize = parseInt(e.target.value, 10);
+                        if (!isNaN(newSize) && newSize > 0) setPreferredPageSize(newSize);
                         const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
                         fetchTiposByHref(href);
                     }
@@ -256,6 +274,17 @@
                 });
             }
 
+
+            // Aplicar tamaño preferido en carga inicial
+            (function applyStoredSizeOnLoad() {
+                const preferredSize = getPreferredPageSize();
+                const currentUrl = new URL(window.location.href);
+                const currentSizeParam = parseInt(currentUrl.searchParams.get('size') || '', 10);
+                if (isNaN(currentSizeParam) || currentSizeParam !== preferredSize) {
+                    const href = buildHrefFromLocation({ size: preferredSize, page: 0 });
+                    fetchTiposByHref(href);
+                }
+            })();
 
             window.TipoMantenimientosTable = {
                 fetchByUrl: fetchTiposByHref,

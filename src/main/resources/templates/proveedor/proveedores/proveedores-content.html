@@ -57,6 +57,21 @@
             let debounceTimer;
             let controller;
 
+            // Persistencia de tamaño de página (por ruta) usando localStorage
+            const PAGE_SIZE_STORAGE_PREFIX = 'pageSize:';
+            function getPageKey() { return window.location.pathname; }
+            function getPreferredPageSize() {
+                const v = localStorage.getItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey());
+                const n = parseInt(v, 10);
+                return isNaN(n) ? null : n;
+            }
+            function setPreferredPageSize(size) {
+                const n = parseInt(size, 10);
+                if (!isNaN(n) && n > 0) {
+                    localStorage.setItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey(), String(n));
+                }
+            }
+
             // Inicializar tooltips en el contenido inicial
             const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
             [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
@@ -166,7 +181,10 @@
                 listContainer.addEventListener('change', (e) => {
                     if (e.target && e.target.id === 'pageSizeSelect') {
                         const newSize = parseInt(e.target.value, 10);
-                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
+                        const safeSize = isNaN(newSize) ? (window.APP_CONFIG?.pagination?.defaultSize || 10) : newSize;
+                        // Guardar preferencia
+                        setPreferredPageSize(safeSize);
+                        const href = buildHrefFromLocation({ size: safeSize, page: 0 });
                         fetchProveedoresByHref(href);
                     }
                 });
@@ -285,6 +303,26 @@
                     modalEliminarEl.removeAttribute('data-open-proveedor-nombre');
                 });
             }
+            // Aplicar tamaño preferido al cargar si difiere del actual
+            (function applyStoredSizeOnLoad() {
+                const stored = getPreferredPageSize();
+                if (stored == null) return;
+                const select = document.getElementById('pageSizeSelect');
+                if (select) {
+                    const exists = Array.from(select.options).some(o => parseInt(o.value, 10) === stored);
+                    if (exists && String(stored) !== select.value) {
+                        select.value = String(stored);
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                } else {
+                    const url = new URL(window.location.href);
+                    const currentSize = url.searchParams.get('size');
+                    if (!currentSize || parseInt(currentSize, 10) !== stored) {
+                        const href = buildHrefFromLocation({ size: stored, page: 0 });
+                        fetchProveedoresByHref(href);
+                    }
+                }
+            })();
         });
     </script>
 

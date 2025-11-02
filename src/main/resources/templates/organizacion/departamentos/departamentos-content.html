@@ -60,6 +60,22 @@
             let debounceTimer;
             let controller;
 
+            // Persistencia de tamaño de página en localStorage
+            function getPageKey() { return 'pageSize:/organizacion/departamentos'; }
+            function getPreferredPageSize() {
+                try {
+                    const raw = localStorage.getItem(getPageKey());
+                    const n = parseInt(raw, 10);
+                    return Number.isFinite(n) && n > 0 ? n : null;
+                } catch (e) { return null; }
+            }
+            function setPreferredPageSize(size) {
+                try {
+                    const n = parseInt(size, 10);
+                    if (Number.isFinite(n) && n > 0) localStorage.setItem(getPageKey(), String(n));
+                } catch (e) { /* ignore */ }
+            }
+
             // Inicializar tooltips en el contenido inicial (unificado con Acciones)
             const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
             [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
@@ -147,6 +163,24 @@
                 return u.href;
             }
 
+            // Aplicar tamaño preferido al cargar
+            (function applyStoredSizeOnLoad() {
+                const stored = getPreferredPageSize();
+                if (!stored) return;
+                const url = new URL(window.location.href);
+                let currentSize = parseInt(url.searchParams.get('size') || '', 10);
+                if (!Number.isFinite(currentSize) || currentSize <= 0) {
+                    const selectEl = listContainer?.querySelector('#pageSizeSelect');
+                    currentSize = selectEl ? parseInt(selectEl.value, 10) : (window.APP_CONFIG?.pagination?.defaultSize || 10);
+                }
+                if (stored && stored !== currentSize) {
+                    const selectEl = listContainer?.querySelector('#pageSizeSelect');
+                    if (selectEl) selectEl.value = String(stored);
+                    const href = buildHrefFromLocation({ size: stored, page: 0 });
+                    fetchDepartamentosByHref(href);
+                }
+            })();
+
             // Búsqueda
             if (searchInput) {
                 searchInput.addEventListener('input', () => {
@@ -206,6 +240,7 @@
                 listContainer.addEventListener('change', (e) => {
                     if (e.target && e.target.id === 'pageSizeSelect') {
                         const newSize = parseInt(e.target.value, 10);
+                        if (Number.isFinite(newSize) && newSize > 0) setPreferredPageSize(newSize);
                         const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
                         fetchDepartamentosByHref(href);
                     }

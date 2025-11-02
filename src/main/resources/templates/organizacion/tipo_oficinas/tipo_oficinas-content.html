@@ -60,6 +60,22 @@
             let debounceTimer;
             let controller;
 
+            // Persistencia de tamaño de página en localStorage
+            function getPageKey() { return 'pageSize:/organizacion/tipo-oficinas'; }
+            function getPreferredPageSize() {
+                try {
+                    const raw = localStorage.getItem(getPageKey());
+                    const n = parseInt(raw, 10);
+                    return Number.isFinite(n) && n > 0 ? n : null;
+                } catch (e) { return null; }
+            }
+            function setPreferredPageSize(size) {
+                try {
+                    const n = parseInt(size, 10);
+                    if (Number.isFinite(n) && n > 0) localStorage.setItem(getPageKey(), String(n));
+                } catch (e) { /* ignore */ }
+            }
+
             function toFragmentUrl(href) {
                 const u = new URL(href, window.location.origin);
                 u.searchParams.set('fragment', 'true');
@@ -154,6 +170,7 @@
                 // Tamaño de página
                 listContainer.querySelector('#pageSizeSelect')?.addEventListener('change', (e) => {
                     const newSize = parseInt(e.target.value, 10);
+                    if (Number.isFinite(newSize) && newSize > 0) setPreferredPageSize(newSize);
                     const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
                     fetchTiposByHref(href);
                 });
@@ -254,8 +271,10 @@
                 }
             })();
 
-            // Cargar lista inicial
-            fetchTiposByHref(buildHrefFromLocation());
+            // Cargar lista inicial, aplicando tamaño guardado si existe
+            const storedSize = getPreferredPageSize();
+            const initialHref = storedSize ? buildHrefFromLocation({ size: storedSize }) : buildHrefFromLocation();
+            fetchTiposByHref(initialHref);
         });
     </script>
 </body>

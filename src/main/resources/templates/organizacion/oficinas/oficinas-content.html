@@ -69,6 +69,22 @@
             let debounceTimer;
             let controller;
 
+            // Persistencia de tamaño de página
+            function getPageKey() { return 'pageSize:/organizacion/oficinas'; }
+            function getPreferredPageSize() {
+                try {
+                    const raw = localStorage.getItem(getPageKey());
+                    const n = parseInt(raw, 10);
+                    return Number.isFinite(n) && n > 0 ? n : null;
+                } catch (e) { return null; }
+            }
+            function setPreferredPageSize(size) {
+                try {
+                    const n = parseInt(size, 10);
+                    if (Number.isFinite(n) && n > 0) localStorage.setItem(getPageKey(), String(n));
+                } catch (e) { /* ignore */ }
+            }
+
             function toFragmentUrl(href) {
                 const u = new URL(href, window.location.origin);
                 u.searchParams.set('fragment', 'true');
@@ -171,6 +187,7 @@
                 // Tamaño de página
                 listContainer.querySelector('#pageSizeSelect')?.addEventListener('change', (e) => {
                     const newSize = parseInt(e.target.value, 10);
+                    if (Number.isFinite(newSize) && newSize > 0) setPreferredPageSize(newSize);
                     const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
                     fetchOficinasByHref(href);
                 });
@@ -276,8 +293,10 @@
                 }
             })();
 
-            // Cargar lista inicial
-            fetchOficinasByHref(buildHrefFromLocation());
+            // Cargar lista inicial aplicando tamaño guardado
+            const storedSize = getPreferredPageSize();
+            const initialHref = storedSize ? buildHrefFromLocation({ size: storedSize }) : buildHrefFromLocation();
+            fetchOficinasByHref(initialHref);
         });
     </script>
 </body>
