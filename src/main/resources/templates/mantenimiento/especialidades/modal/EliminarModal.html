@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="modalEliminarEspecialidad" class="modal fade" id="modalEliminarEspecialidad" tabindex="-1"
+        aria-labelledby="modalEliminarEspecialidadLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-danger text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-alert-triangle fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white">Eliminar Especialidad</h5>
+                            <p class="fs-10 mb-0 text-white-50">Esta acción no se puede deshacer.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <form id="formEliminarEspecialidad" th:action="@{/mantenimiento/especialidades/delete/__ID__}" method="post">
+                    <div class="modal-body p-4">
+                        <p class="mb-2">¿Estás seguro de eliminar la especialidad seleccionada?</p>
+                        <div class="alert alert-warning d-flex align-items-center gap-2 mb-0">
+                            <i class="ti ti-info-circle"></i>
+                            <span>Especialidad: <strong id="nombreEspecialidadEliminar">-</strong></span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="ti ti-trash me-1"></i>Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ </body>
+
+</html>

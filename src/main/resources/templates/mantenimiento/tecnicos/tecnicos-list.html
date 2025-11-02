@@ -67,7 +67,7 @@
                                 </li>
                                 <li sec:authorize="hasAuthority('TECNICOS_EDITAR')">
                                     <form
-                                        th:action="@{/mantenimientos/tecnicos/{id}/cambiar-estado(id=${tecnico.idTecnico})}"
+                                        th:action="@{/mantenimiento/tecnicos/{id}/cambiar-estado(id=${tecnico.idTecnico})}"
                                         method="post" class="d-inline">
                                         <button class="dropdown-item" type="submit">
                                             <i class="ti ti-repeat me-2"></i>Cambiar estado
@@ -106,7 +106,7 @@
     <!-- Paginación -->
     <div class="card-footer" th:if="${!tecnicosPage.empty}">
         <div
-            th:replace="~{fragments/pagination :: pagination(page=${tecnicosPage}, url='/mantenimientos/tecnicos', query=${query}, estado=${estado})}">
+            th:replace="~{fragments/pagination :: pagination(page=${tecnicosPage}, url='/mantenimiento/tecnicos', query=${query}, estado=${estado})}">
         </div>
     </div>
 </div>

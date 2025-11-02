@@ -32,7 +32,7 @@
         </div>
         <div class="card-body">
             <!-- Formulario de Búsqueda y Filtro -->
-            <form id="filterForm" th:action="@{/mantenimientos/tecnicos}" method="get" class="row g-3 py-2">
+            <form id="filterForm" th:action="@{/mantenimiento/tecnicos}" method="get" class="row g-3 py-2">
                 <div class="col-md-8">
                     <input type="text" class="form-control" placeholder="Buscar por dni, nombres, especialidad..."
                         th:value="${query}" name="query" id="searchInput">
@@ -131,8 +131,8 @@
             function buildHrefFromLocation(overrides = {}) {
                 const u = new URL(window.location.href);
                 // Aseguramos que la ruta sea la de técnicos
-                if (!u.pathname.endsWith('/mantenimientos/tecnicos')) {
-                    u.pathname = '/mantenimientos/tecnicos';
+                if (!u.pathname.endsWith('/mantenimiento/tecnicos')) {
+                    u.pathname = '/mantenimiento/tecnicos';
                 }
 
                 if (overrides.query !== undefined) {
@@ -279,7 +279,7 @@
 
                     editarTecnicoContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visualmente-hidden">Cargando...</span></div></div>`;
 
-                    fetch(`/mantenimientos/tecnicos/editar/${tecnicoId}`, {
+                    fetch(`/mantenimiento/tecnicos/editar/${tecnicoId}`, {
                         headers: { 'X-Requested-With': 'XMLHttpRequest' }
                     })
                         .then(async response => {
@@ -340,7 +340,7 @@
                     if (!tecnicoId || !tecnicoNombre) return;
 
                     modalEliminarEl.querySelector('#nombreTecnicoEliminar').textContent = tecnicoNombre;
-                    modalEliminarEl.querySelector('#formEliminarTecnico').action = `/mantenimientos/tecnicos/delete/${tecnicoId}`;
+                    modalEliminarEl.querySelector('#formEliminarTecnico').action = `/mantenimiento/tecnicos/delete/${tecnicoId}`;
 
                     // reset programmatic attributes
                     modalEliminarEl.removeAttribute('data-open-tecnico-id');

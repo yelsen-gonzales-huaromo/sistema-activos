@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="mb-2 h2">Tipos de Mantenimiento</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Mantenimiento</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Tipos</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card" id="tipo-content-wrapper">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Listado de Tipos de Mantenimiento</h5>
+                <p class="mb-0 text-secondary small">Administra los tipos de mantenimiento.</p>
+            </div>
+    <div sec:authorize="hasAuthority('TIPOS_DE_MANTENIMIENTOS_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearTipo">
+                    <i class="ti ti-plus me-1"></i> Nuevo Tipo
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/mantenimiento/tipo_mantenimientos}" method="get" class="row g-3 py-2">
+                <div class="col-md-12">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..."
+                        th:value="${query}" name="query" id="searchInput">
+                </div>
+            </form>
+
+            <div id="tipo-list-container" class="pt-2">
+                <div th:replace="~{mantenimiento/tipo_mantenimientos/tipo_mantenimientos-list :: tipoList}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{mantenimiento/tipo_mantenimientos/modal/CrearModal :: modalCrearTipo}"></div>
+    <div th:replace="~{mantenimiento/tipo_mantenimientos/modal/EditarModal :: modalEditarTipo}"></div>
+    <div th:replace="~{mantenimiento/tipo_mantenimientos/modal/EliminarModal :: modalEliminarTipo}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const listContainer = document.getElementById('tipo-list-container');
+            const searchInput = document.getElementById('searchInput');
+            let debounceTimer;
+
+            const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
+            [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
+
+            function sanitizeUrlForHistory(href) {
+                const url = new URL(href);
+                url.searchParams.delete('fragment');
+                return url.href;
+            }
+
+            function fetchTiposByHref(href) {
+                if (!listContainer) return;
+                listContainer.classList.add('loading');
+                const controller = new AbortController();
+                fetch(href + (href.includes('?') ? '&' : '?') + 'fragment=true', {
+                    signal: controller.signal,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const serverText = await response.text();
+                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                        }
+                        return response.text();
+                    })
+                    .then((html) => {
+                        listContainer.innerHTML = html;
+                        if (window.reinitializeChoices) {
+                            window.reinitializeChoices();
+                        }
+                        const tooltipTriggerList = listContainer.querySelectorAll('[data-tooltip="true"]');
+                        [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
+                        history.pushState(null, '', sanitizeUrlForHistory(href));
+                    })
+                    .catch((error) => {
+                        if (error.name !== 'AbortError') {
+                            console.error('Error al cargar tipos:', error);
+                            listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar los tipos. Por favor, recarga la página.</div>';
+                        }
+                    })
+                    .finally(() => {
+                        listContainer.classList.remove('loading');
+                    });
+            }
+
+            function buildHrefFromLocation(overrides = {}) {
+                const u = new URL(window.location.href);
+                if (!u.pathname.endsWith('/mantenimiento/tipo_mantenimientos')) {
+                    u.pathname = '/mantenimiento/tipo_mantenimientos';
+                }
+
+                if (overrides.query !== undefined) {
+                    const q = (overrides.query || '').trim();
+                    if (q) u.searchParams.set('query', q);
+                    else u.searchParams.delete('query');
+                }
+
+                if (overrides.page !== undefined) {
+                    u.searchParams.set('page', String(overrides.page));
+                } else if (!u.searchParams.has('page')) {
+                    u.searchParams.set('page', '0');
+                }
+
+                if (overrides.size !== undefined) {
+                    u.searchParams.set('size', String(overrides.size));
+                } else if (!u.searchParams.has('size')) {
+                    const defaultSize = window.APP_CONFIG?.pagination?.defaultSize || 10;
+                    u.searchParams.set('size', String(defaultSize));
+                }
+
+                return u.href;
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        const href = buildHrefFromLocation({ query: (searchInput.value || '').trim(), page: 0 });
+                        fetchTiposByHref(href);
+                    }, 350);
+                });
+            }
+
+            if (listContainer) {
+                listContainer.addEventListener('click', (e) => {
+                    const pageLink = e.target.closest('a.page-link');
+                    if (pageLink && !pageLink.closest('.disabled')) {
+                        e.preventDefault();
+                        fetchTiposByHref(pageLink.href);
+                        return;
+                    }
+
+                    const editBtn = e.target.closest('.btn-edit');
+                    if (editBtn) {
+                        e.preventDefault();
+                        const id = editBtn.getAttribute('data-id') || editBtn.dataset.id;
+                        if (id && window.TipoMantenimientosModals?.openEdit) {
+                            window.TipoMantenimientosModals.openEdit(id);
+                        }
+                        return;
+                    }
+
+                    const deleteBtn = e.target.closest('.btn-delete');
+                    if (deleteBtn) {
+                        e.preventDefault();
+                        const id = deleteBtn.getAttribute('data-id') || deleteBtn.dataset.id;
+                        const nombre = deleteBtn.getAttribute('data-nombre') || deleteBtn.dataset.nombre;
+                        if (id && nombre && window.TipoMantenimientosModals?.openDelete) {
+                            window.TipoMantenimientosModals.openDelete(id, nombre);
+                        }
+                        return;
+                    }
+                });
+
+                listContainer.addEventListener('change', (e) => {
+                    if (e.target && e.target.id === 'pageSizeSelect') {
+                        const newSize = parseInt(e.target.value, 10);
+                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
+                        fetchTiposByHref(href);
+                    }
+                });
+            }
+
+            const flashContainer = document.getElementById('flash-messages');
+            if (flashContainer) {
+                const modalCrearError = flashContainer.dataset.modalCrearError;
+                if (modalCrearError) {
+                    const modalCrearEl = document.getElementById('modalCrearTipo');
+                    if (modalCrearEl) {
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorTipoId = flashContainer.dataset.errorTipoId;
+                if (errorTipoId) {
+                    const modalEditarEl = document.getElementById('modalEditarTipo');
+                    if (modalEditarEl) {
+                        modalEditarEl.setAttribute('data-open-tipo-id', errorTipoId);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorTipoDeleteId = flashContainer.dataset.errorTipoDeleteId;
+                const errorTipoDeleteNombre = flashContainer.dataset.errorTipoDeleteNombre;
+                if (errorTipoDeleteId && errorTipoDeleteNombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarTipo');
+                    if (modalEliminarEl) {
+                        modalEliminarEl.setAttribute('data-open-tipo-id', errorTipoDeleteId);
+                        modalEliminarEl.setAttribute('data-open-tipo-nombre', errorTipoDeleteNombre);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                        modalInstance.show();
+                    }
+                }
+            }
+
+            const modalEditarEl = document.getElementById('modalEditarTipo');
+            if (modalEditarEl) {
+                const editarTipoContenido = document.getElementById('editar-tipo-contenido');
+                modalEditarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const tipoId = button?.getAttribute('data-tipo-id') || modalEditarEl.getAttribute('data-open-tipo-id');
+                    if (!tipoId) return;
+
+                    editarTipoContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visualmente-hidden">Cargando...</span></div></div>`;
+
+                    fetch(`/mantenimiento/tipo_mantenimientos/editar/${tipoId}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(async (response) => {
+                            if (!response.ok) {
+                                const serverText = await response.text();
+                                throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                            }
+                            return response.text();
+                        })
+                        .then((html) => {
+                            editarTipoContenido.innerHTML = html;
+                            window.reinitializeChoices && window.reinitializeChoices();
+                        })
+                        .catch((error) => {
+                            console.error('Error al cargar tipo de mantenimiento:', error);
+                            editarTipoContenido.innerHTML = `<div class="alert alert-danger m-3"><i class="ti ti-alert-circle me-2"></i>No se pudo cargar la información.</div>`;
+                        });
+                });
+            }
+
+            const modalEliminarEl = document.getElementById('modalEliminarTipo');
+            if (modalEliminarEl) {
+                modalEliminarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const openId = modalEliminarEl.getAttribute('data-open-tipo-id');
+                    const openNombre = modalEliminarEl.getAttribute('data-open-tipo-nombre');
+                    const tipoId = (button?.getAttribute('data-tipo-id')) || openId;
+                    const tipoNombre = (button?.getAttribute('data-tipo-nombre')) || openNombre;
+                    if (!tipoId || !tipoNombre) return;
+
+                    modalEliminarEl.querySelector('#nombreTipoEliminar').textContent = tipoNombre;
+                    modalEliminarEl.querySelector('#formEliminarTipo').action = `/mantenimiento/tipo_mantenimientos/delete/${tipoId}`;
+
+                    modalEliminarEl.removeAttribute('data-open-tipo-id');
+                    modalEliminarEl.removeAttribute('data-open-tipo-nombre');
+                });
+            }
+
+
+            window.TipoMantenimientosTable = {
+                fetchByUrl: fetchTiposByHref,
+            };
+            window.TipoMantenimientosModals = {
+                openEdit: function (tipoId) {
+                    const modalEditarEl = document.getElementById('modalEditarTipo');
+                    if (!modalEditarEl) return;
+                    modalEditarEl.setAttribute('data-open-tipo-id', tipoId);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                    modalInstance.show();
+                },
+                openDelete: function (tipoId, nombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarTipo');
+                    if (!modalEliminarEl) return;
+                    modalEliminarEl.setAttribute('data-open-tipo-id', tipoId);
+                    modalEliminarEl.setAttribute('data-open-tipo-nombre', nombre);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                    modalInstance.show();
+                },
+                openCreate: function () {
+                    const modalCrearEl = document.getElementById('modalCrearTipo');
+                    if (!modalCrearEl) return;
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                    modalInstance.show();
+                }
+            };
+        });
+    </script>
+
+</body>
+
+</html>

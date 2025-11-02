@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="mb-2 h2">Especialidades</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Mantenimiento</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Especialidades</li>
+                </ol>
+            </nav>
+        </div>
+        <div sec:authorize="hasAuthority('ESPECIALIDADES_CREAR')">
+            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearEspecialidad">
+                <i class="ti ti-plus me-1"></i> Nueva Especialidad
+            </button>
+        </div>
+    </div>
+
+    <div class="card" id="especialidad-content-wrapper">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Listado de Especialidades</h5>
+                <p class="mb-0 text-secondary small">Administra las especialidades de técnicos.</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/mantenimiento/especialidades}" method="get" class="row g-3 py-2">
+                <div class="col-md-12">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..."
+                        th:value="${query}" name="query" id="searchInput">
+                </div>
+            </form>
+
+            <div id="especialidad-list-container" class="pt-2">
+                <div th:replace="~{mantenimiento/especialidades/especialidades-list :: especialidadList}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inclusión de Modales -->
+    <div th:replace="~{mantenimiento/especialidades/modal/CrearModal :: modalCrearEspecialidad}"></div>
+    <div th:replace="~{mantenimiento/especialidades/modal/EditarModal :: modalEditarEspecialidad}"></div>
+    <div th:replace="~{mantenimiento/especialidades/modal/EliminarModal :: modalEliminarEspecialidad}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const listContainer = document.getElementById('especialidad-list-container');
+            const searchInput = document.getElementById('searchInput');
+            let debounceTimer;
+
+            const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
+            [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
+
+            function sanitizeUrlForHistory(href) {
+                const url = new URL(href);
+                url.searchParams.delete('fragment');
+                return url.href;
+            }
+
+            function fetchEspecialidadesByHref(href) {
+                if (!listContainer) return;
+                listContainer.classList.add('loading');
+                fetch(href + (href.includes('?') ? '&' : '?') + 'fragment=true', {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const serverText = await response.text();
+                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                        }
+                        return response.text();
+                    })
+                    .then((html) => {
+                        listContainer.innerHTML = html;
+                        if (window.reinitializeChoices) {
+                            window.reinitializeChoices();
+                        }
+                        const tooltipTriggerList = listContainer.querySelectorAll('[data-tooltip="true"]');
+                        [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
+                        history.pushState(null, '', sanitizeUrlForHistory(href));
+                    })
+                    .catch((error) => {
+                        console.error('Error al cargar especialidades:', error);
+                        listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar las especialidades. Por favor, recarga la página.</div>';
+                    })
+                    .finally(() => {
+                        listContainer.classList.remove('loading');
+                    });
+            }
+
+            function buildHrefFromLocation(overrides = {}) {
+                const u = new URL(window.location.href);
+                if (!u.pathname.endsWith('/mantenimiento/especialidades')) {
+                    u.pathname = '/mantenimiento/especialidades';
+                }
+
+                if (overrides.query !== undefined) {
+                    const q = (overrides.query || '').trim();
+                    if (q) u.searchParams.set('query', q);
+                    else u.searchParams.delete('query');
+                }
+
+                if (overrides.page !== undefined) {
+                    u.searchParams.set('page', String(overrides.page));
+                } else if (!u.searchParams.has('page')) {
+                    u.searchParams.set('page', '0');
+                }
+
+                if (overrides.size !== undefined) {
+                    u.searchParams.set('size', String(overrides.size));
+                } else if (!u.searchParams.has('size')) {
+                    const defaultSize = window.APP_CONFIG?.pagination?.defaultSize || 10;
+                    u.searchParams.set('size', String(defaultSize));
+                }
+
+                return u.href;
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        const href = buildHrefFromLocation({ query: (searchInput.value || '').trim(), page: 0 });
+                        fetchEspecialidadesByHref(href);
+                    }, 350);
+                });
+            }
+
+            if (listContainer) {
+                listContainer.addEventListener('click', (e) => {
+                    const pageLink = e.target.closest('a.page-link');
+                    if (pageLink && !pageLink.closest('.disabled')) {
+                        e.preventDefault();
+                        fetchEspecialidadesByHref(pageLink.href);
+                        return;
+                    }
+
+                    const editBtn = e.target.closest('.btn-edit');
+                    if (editBtn) {
+                        e.preventDefault();
+                        const id = editBtn.getAttribute('data-especialidad-id') || editBtn.dataset.especialidadId;
+                        if (id && window.EspecialidadesModals?.openEdit) {
+                            window.EspecialidadesModals.openEdit(id);
+                        }
+                        return;
+                    }
+
+                    const deleteBtn = e.target.closest('.btn-delete');
+                    if (deleteBtn) {
+                        e.preventDefault();
+                        const id = deleteBtn.getAttribute('data-especialidad-id') || deleteBtn.dataset.especialidadId;
+                        const nombre = deleteBtn.getAttribute('data-especialidad-nombre') || deleteBtn.dataset.especialidadNombre;
+                        if (id && nombre && window.EspecialidadesModals?.openDelete) {
+                            window.EspecialidadesModals.openDelete(id, nombre);
+                        }
+                        return;
+                    }
+                });
+
+                listContainer.addEventListener('change', (e) => {
+                    if (e.target && e.target.id === 'pageSizeSelect') {
+                        const newSize = parseInt(e.target.value, 10);
+                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
+                        fetchEspecialidadesByHref(href);
+                    }
+                });
+            }
+
+            const flashContainer = document.getElementById('flash-messages');
+            if (flashContainer) {
+                const modalCrearError = flashContainer.dataset.modalCrearError;
+                if (modalCrearError) {
+                    const modalCrearEl = document.getElementById('modalCrearEspecialidad');
+                    if (modalCrearEl) {
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorEspecialidadId = flashContainer.dataset.errorEspecialidadId;
+                if (errorEspecialidadId) {
+                    const modalEditarEl = document.getElementById('modalEditarEspecialidad');
+                    if (modalEditarEl) {
+                        modalEditarEl.setAttribute('data-open-especialidad-id', errorEspecialidadId);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorEspecialidadDeleteId = flashContainer.dataset.errorEspecialidadDeleteId;
+                const errorEspecialidadDeleteNombre = flashContainer.dataset.errorEspecialidadDeleteNombre;
+                if (errorEspecialidadDeleteId && errorEspecialidadDeleteNombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarEspecialidad');
+                    if (modalEliminarEl) {
+                        modalEliminarEl.setAttribute('data-open-especialidad-id', errorEspecialidadDeleteId);
+                        modalEliminarEl.setAttribute('data-open-especialidad-nombre', errorEspecialidadDeleteNombre);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                        modalInstance.show();
+                    }
+                }
+            }
+
+            const modalEditarEl = document.getElementById('modalEditarEspecialidad');
+            if (modalEditarEl) {
+                const editarContenido = document.getElementById('editar-especialidad-contenido');
+                modalEditarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const espId = button?.getAttribute('data-especialidad-id') || modalEditarEl.getAttribute('data-open-especialidad-id');
+                    if (!espId) return;
+
+                    editarContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visualmente-hidden">Cargando...</span></div></div>`;
+                    fetch(`/mantenimiento/especialidades/editar/${espId}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(async (response) => {
+                            if (!response.ok) {
+                                const serverText = await response.text();
+                                throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                            }
+                            return response.text();
+                        })
+                        .then((html) => {
+                            editarContenido.innerHTML = html;
+                            window.reinitializeChoices && window.reinitializeChoices();
+                            modalEditarEl.removeAttribute('data-open-especialidad-id');
+                        })
+                        .catch((error) => {
+                            console.error('Error al cargar especialidad:', error);
+                            editarContenido.innerHTML = `<div class="alert alert-danger m-3"><i class="ti ti-alert-circle me-2"></i>No se pudo cargar la información.</div>`;
+                        });
+                });
+            }
+
+            const modalEliminarEl = document.getElementById('modalEliminarEspecialidad');
+            if (modalEliminarEl) {
+                modalEliminarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const openId = modalEliminarEl.getAttribute('data-open-especialidad-id');
+                    const openNombre = modalEliminarEl.getAttribute('data-open-especialidad-nombre');
+                    const espId = (button?.getAttribute('data-especialidad-id')) || openId;
+                    const espNombre = (button?.getAttribute('data-especialidad-nombre')) || openNombre;
+                    if (!espId || !espNombre) return;
+
+                    modalEliminarEl.querySelector('#nombreEspecialidadEliminar').textContent = espNombre;
+                    modalEliminarEl.querySelector('#formEliminarEspecialidad').action = `/mantenimiento/especialidades/delete/${espId}`;
+
+                    modalEliminarEl.removeAttribute('data-open-especialidad-id');
+                    modalEliminarEl.removeAttribute('data-open-especialidad-nombre');
+                });
+            }
+
+
+            window.EspecialidadesTable = {
+                fetchByUrl: fetchEspecialidadesByHref,
+            };
+            window.EspecialidadesModals = {
+                openEdit: function (espId) {
+                    const modalEditarEl = document.getElementById('modalEditarEspecialidad');
+                    if (!modalEditarEl) return;
+                    modalEditarEl.setAttribute('data-open-especialidad-id', espId);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                    modalInstance.show();
+                },
+                openDelete: function (espId, nombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarEspecialidad');
+                    if (!modalEliminarEl) return;
+                    modalEliminarEl.setAttribute('data-open-especialidad-id', espId);
+                    modalEliminarEl.setAttribute('data-open-especialidad-nombre', nombre);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                    modalInstance.show();
+                },
+                openCreate: function () {
+                    const modalCrearEl = document.getElementById('modalCrearEspecialidad');
+                    if (!modalCrearEl) return;
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                    modalInstance.show();
+                }
+            };
+        });
+    </script>
+
+</body>
+
+</html>

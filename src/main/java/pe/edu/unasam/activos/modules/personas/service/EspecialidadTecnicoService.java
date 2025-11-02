@@ -27,6 +27,16 @@ public class EspecialidadTecnicoService {
     }
 
     @Transactional(readOnly = true)
+    public Page<EspecialidadTecnicoDTO.Response> getAllEspecialidades(String query, Pageable pageable) {
+        if (query != null && !query.isBlank()) {
+            return especialidadRepository
+                    .findByNombreEspecialidadContainingIgnoreCase(query.trim(), pageable)
+                    .map(this::convertToDto);
+        }
+        return especialidadRepository.findAll(pageable).map(this::convertToDto);
+    }
+
+    @Transactional(readOnly = true)
     public List<EspecialidadTecnicoDTO.Response> getAllEspecialidadesAsList() {
         return especialidadRepository.findAll().stream().map(this::convertToDto).collect(Collectors.toList());
     }
@@ -60,6 +70,7 @@ public class EspecialidadTecnicoService {
     }
 
     private EspecialidadTecnicoDTO.Response convertToDto(EspecialidadTecnico especialidad) {
-        return new EspecialidadTecnicoDTO.Response(especialidad.getIdEspecialidadTecnico(), especialidad.getNombreEspecialidad());
+        return new EspecialidadTecnicoDTO.Response(especialidad.getIdEspecialidadTecnico(),
+                especialidad.getNombreEspecialidad());
     }
 }

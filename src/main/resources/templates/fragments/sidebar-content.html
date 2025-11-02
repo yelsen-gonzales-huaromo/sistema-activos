@@ -211,19 +211,19 @@
                 </a>
                 <ul class="dropdown-menu flex-column">
                     <li class="nav-item" sec:authorize="hasAuthority('MANTENIMIENTOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/mantenimientos}">Mantenimientos</a>
+                        <a class='nav-link' th:href="@{/mantenimiento}">Mantenimientos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('MANTENIMIENTOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/mantenimientos/calendario}">Calendario</a>
+                        <a class='nav-link' th:href="@{/mantenimiento/calendario}">Calendario</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('TECNICOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/mantenimientos/tecnicos}">Técnicos</a>
+                        <a class='nav-link' th:href="@{/mantenimiento/tecnicos}">Técnicos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('ESPECIALIDADES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/mantenimientos/especialidades}">Especialidades</a>
+                        <a class='nav-link' th:href="@{/mantenimiento/especialidades}">Especialidades</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('TIPOS_DE_MANTENIMIENTOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/mantenimientos/tipos}">Tipos de Mantenimiento</a>
+                        <a class='nav-link' th:href="@{/mantenimiento/tipo_mantenimientos}">Tipos de Mantenimiento</a>
                     </li>
                 </ul>
             </li>

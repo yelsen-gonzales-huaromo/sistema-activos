@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/head :: head(pageTitle='Especialidades')}"></head>
+
+<body>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main id="content">
+        <div th:replace="~{fragments/header :: header}"></div>
+        <div th:replace="~{fragments/search-modal :: searchModal}"></div>
+        <div th:replace="~{fragments/notification-panel :: notificationPanel}"></div>
+
+        <div class="custom-container flex-grow-1 d-flex flex-column pb-4">
+            <div th:replace="~{mantenimiento/especialidades/especialidades-content :: content}"></div>
+        </div>
+
+        <div id="flash-messages" style="display: none;" th:attr="data-success = ${success}, data-error = ${error},
+            data-error-especialidad-id = ${errorEspecialidadId},
+            data-modal-crear-error = ${modalCrearError},
+            data-error-especialidad-delete-id = ${errorEspecialidadDeleteId},
+            data-error-especialidad-delete-nombre = ${errorEspecialidadDeleteNombre}"></div>
+    </main>
+
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

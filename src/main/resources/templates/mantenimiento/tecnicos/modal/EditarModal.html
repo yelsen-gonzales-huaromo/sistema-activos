@@ -29,7 +29,7 @@
 
     <!-- Fragmento del formulario de edición (cargado dinámicamente) -->
     <div th:fragment="editarForm">
-        <form th:action="@{/mantenimientos/tecnicos/update/{id}(id=${tecnico.idTecnico})}" th:object="${tecnico}"
+        <form th:action="@{/mantenimiento/tecnicos/update/{id}(id=${tecnico.idTecnico})}" th:object="${tecnico}"
             method="post" id="formEditarTecnico" class="needs-validation" novalidate>
             <div class="modal-body p-4">
                 <div class="row g-3">

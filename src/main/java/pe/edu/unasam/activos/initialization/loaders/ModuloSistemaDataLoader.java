@@ -66,8 +66,9 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         modulos.add(crearModulo("Mantenimientos", "Registro de mantenimientos", "ti-clipboard-list", "/mantenimientos", 21));
         modulos.add(crearModulo("Calendario de Mantenimientos", "Calendario y programación", "ti-calendar-event", "/mantenimientos/calendario", 22));
         modulos.add(crearModulo("Tecnicos", "Gestión de técnicos de mantenimiento", "ti-user-cog", "/mantenimientos/tecnicos", 23));
-        modulos.add(crearModulo("Especialidades", "Especialidades técnicas", "ti-star", "/mantenimientos/especialidades", 24));
-        modulos.add(crearModulo("Tipos de Mantenimientos", "Tipos de mantenimientos", "ti-category", "/mantenimientos/tipos", 25));
+        modulos.add(crearModulo("Especialidades", "Especialidades técnicas", "ti-star", "/mantenimiento/especialidades", 24));
+        modulos.add(crearModulo("Tipos de Mantenimientos", "Tipos de mantenimientos", "ti-category", "/mantenimiento/tipo_mantenimientos", 25));
+        
 
         // ===================== SECCIÓN ORGANIZACIÓN =====================
         //modulos.add(crearModulo("Personas", "Gestión de personas", "ti-user", "/personas", 26));

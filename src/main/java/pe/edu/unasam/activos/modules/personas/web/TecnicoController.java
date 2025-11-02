@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("isAuthenticated()")
-@RequestMapping({"/mantenimientos/tecnicos", "/organizacion/tecnicos"})
+@RequestMapping({"/mantenimiento/tecnicos", "/organizacion/tecnicos"})
 public class TecnicoController {
 
     private final TecnicoService tecnicoService;
@@ -98,7 +98,7 @@ public class TecnicoController {
             redirectAttributes.addFlashAttribute("tecnico", request);
             redirectAttributes.addFlashAttribute("error", buildErrorMessage(result));
             redirectAttributes.addFlashAttribute("modalCrearError", true);
-            return "redirect:/mantenimientos/tecnicos";
+            return "redirect:/mantenimiento/tecnicos";
         }
         try {
             tecnicoService.createTecnico(request);
@@ -108,15 +108,15 @@ public class TecnicoController {
             redirectAttributes.addFlashAttribute("tecnico", request);
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             redirectAttributes.addFlashAttribute("modalCrearError", true);
-            return "redirect:/mantenimientos/tecnicos";
+            return "redirect:/mantenimiento/tecnicos";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.tecnico", result);
             redirectAttributes.addFlashAttribute("tecnico", request);
             redirectAttributes.addFlashAttribute("error", "Error al crear técnico: " + e.getMessage());
             redirectAttributes.addFlashAttribute("modalCrearError", true);
-            return "redirect:/mantenimientos/tecnicos";
+            return "redirect:/mantenimiento/tecnicos";
         }
-        return "redirect:/mantenimientos/tecnicos";
+        return "redirect:/mantenimiento/tecnicos";
     }
 
     @GetMapping("/editar/{id}")
@@ -147,7 +147,7 @@ public class TecnicoController {
             redirectAttributes.addFlashAttribute("tecnico", request);
             redirectAttributes.addFlashAttribute("errorTecnicoId", id);
             redirectAttributes.addFlashAttribute("error", buildErrorMessage(result));
-            return "redirect:/mantenimientos/tecnicos";
+            return "redirect:/mantenimiento/tecnicos";
         }
         try {
             tecnicoService.updateTecnico(id, request);
@@ -157,15 +157,15 @@ public class TecnicoController {
             redirectAttributes.addFlashAttribute("tecnico", request);
             redirectAttributes.addFlashAttribute("errorTecnicoId", id);
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/mantenimientos/tecnicos";
+            return "redirect:/mantenimiento/tecnicos";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.tecnico", result);
             redirectAttributes.addFlashAttribute("tecnico", request);
             redirectAttributes.addFlashAttribute("errorTecnicoId", id);
             redirectAttributes.addFlashAttribute("error", "Error al actualizar técnico: " + e.getMessage());
-            return "redirect:/mantenimientos/tecnicos";
+            return "redirect:/mantenimiento/tecnicos";
         }
-        return "redirect:/mantenimientos/tecnicos";
+        return "redirect:/mantenimiento/tecnicos";
     }
 
     @PostMapping("/{id}/cambiar-estado")
@@ -177,7 +177,7 @@ public class TecnicoController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al cambiar estado: " + e.getMessage());
         }
-        return "redirect:/mantenimientos/tecnicos";
+        return "redirect:/mantenimiento/tecnicos";
     }
 
     @PostMapping("/delete/{id}")
@@ -205,6 +205,6 @@ public class TecnicoController {
             }
             redirectAttributes.addFlashAttribute("errorTecnicoDeleteId", id);
         }
-        return "redirect:/mantenimientos/tecnicos";
+        return "redirect:/mantenimiento/tecnicos";
     }
 }

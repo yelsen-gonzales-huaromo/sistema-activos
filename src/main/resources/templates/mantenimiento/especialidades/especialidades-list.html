@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="especialidadList">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">N°</th>
+                    <th>Especialidad</th>
+                    <th class="text-center" style="width: 180px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="esp, iter : ${especialidadPage.content}">
+                    <td class="text-muted" th:text="${especialidadPage.number * especialidadPage.size + iter.count}"></td>
+                    <td th:text="${esp.nombreEspecialidad}"></td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-flex justify-content-end gap-3">
+                            <button class="btn btn-primary rounded-circle btn-edit" type="button"
+                                th:attr="data-especialidad-id=${esp.idEspecialidadTecnico}"
+                                sec:authorize="hasAuthority('ESPECIALIDADES_EDITAR')" aria-label="Editar" data-tooltip="true"
+                                data-bs-placement="top" title="Editar" data-bs-container="body" data-bs-trigger="hover">
+                                <i class="ti ti-edit"></i>
+                            </button>
+                            <button class="btn btn-danger rounded-circle btn-delete" type="button"
+                                th:attr="data-especialidad-id=${esp.idEspecialidadTecnico}, data-especialidad-nombre=${esp.nombreEspecialidad}"
+                                sec:authorize="hasAuthority('ESPECIALIDADES_ELIMINAR')" aria-label="Eliminar" data-tooltip="true"
+                                data-bs-placement="top" title="Eliminar" data-bs-container="body" data-bs-trigger="hover">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${especialidadPage.empty}">
+                    <td colspan="3" class="text-center">No se encontraron especialidades con los criterios seleccionados.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer" th:if="${!especialidadPage.empty}">
+        <div th:replace="~{fragments/pagination :: pagination(page=${especialidadPage}, url='/mantenimiento/especialidades', query=${query}, estado=${null})}"></div>
+    </div>
+</body>
+
+</html>
