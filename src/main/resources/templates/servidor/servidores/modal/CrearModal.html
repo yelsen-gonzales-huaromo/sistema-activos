@@ -4,7 +4,7 @@
 <body>
     <!-- Modal Crear con Stepper (2 pasos) -->
     <div th:fragment="modalCrearServidor" class="modal fade" id="modalCrearServidor" tabindex="-1"
-        aria-labelledby="modalCrearServidorLabel" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="modalCrearServidorLabel" role="dialog" aria-modal="true"
         data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-lg">
             <div class="modal-content shadow-lg">
@@ -22,8 +22,6 @@
 
                 <form th:action="@{/servidor/servidores/crear-con-recursos}" th:object="${servidor}" method="post"
                     id="formCrearServidor" class="needs-validation" novalidate>
-                    <input type="hidden" name="recursos" id="recursosJsonInput" />
-
                     <div class="modal-body">
                         <!-- WizardPro (sin dependencias) -->
                         <div id="wizardPro" class="wizard-pro">
@@ -37,6 +35,7 @@
                                     <span class="wizard-label">Recursos</span>
                                 </li>
                             </ol>
+                            <div class="wizard-progress"></div>
                         </div>
 
                         <div class="wizard-content">
@@ -127,7 +126,7 @@
                                             <div class="row g-3">
                                                 <div class="col-md-4">
                                                     <label class="form-label">Recurso</label>
-                                                    <select class="form-select" data-choices required>
+                                                    <select class="form-select" name="recurso" data-choices required>
                                                         <option value="" disabled selected>Seleccione recurso</option>
                                                         <option th:each="rc : ${recursos}" th:value="${rc.idRecurso}"
                                                             th:text="${rc.nombreRecurso}"></option>
@@ -135,12 +134,12 @@
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label">Valor</label>
-                                                    <input type="text" class="form-control" placeholder="Ej: 16"
-                                                        required />
+                                                    <input type="text" class="form-control" name="cantidad"
+                                                        placeholder="Ej: 16" required />
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label">Unidad</label>
-                                                    <select class="form-select" data-choices required>
+                                                    <select class="form-select" name="unidad" data-choices required>
                                                         <option value="" disabled selected>Seleccione unidad</option>
                                                         <option th:each="u : ${unidades}" th:value="${u.idUnidad}"
                                                             th:text="${u.nombreUnidad}"></option>
@@ -171,168 +170,7 @@
                 </form>
             </div>
         </div>
-
-        <script>
-            (function () {
-                const modalEl = document.getElementById('modalCrearServidor');
-                if (!modalEl) return;
-                const formEl = modalEl.querySelector('#formCrearServidor');
-                const recursosList = modalEl.querySelector('#recursosList');
-                const recursosJsonInput = modalEl.querySelector('#recursosJsonInput');
-                const btnAddRecurso = modalEl.querySelector('#btnAddRecurso');
-                const btnPrev = modalEl.querySelector('#btnWizardPrev');
-                const btnNext = modalEl.querySelector('#btnWizardNext');
-                let wizard;
-
-                function updateButtons() {
-                    const idx = wizard?.getIndex?.() ?? 0;
-                    const total = wizard?.getTotalSteps?.() ?? document.querySelectorAll('#wizardPro [data-target]').length;
-                    // Prev habilitado solo si no es el primer paso
-                    if (idx === 0) btnPrev.setAttribute('disabled', 'disabled');
-                    else btnPrev.removeAttribute('disabled');
-
-                    // Siguiente en pasos intermedios, Guardar en el último
-                    if (idx < total - 1) {
-                        btnNext.innerHTML = 'Siguiente';
-                    } else {
-                        btnNext.innerHTML = '<i class="ti ti-device-floppy me-1"></i>Guardar Servidor';
-                    }
-                }
-
-                function initChoices(container) {
-                    if (window.reinitializeChoices) {
-                        window.reinitializeChoices(container || modalEl);
-                    }
-                }
-
-                function validateStep1() {
-                    const paso = modalEl.querySelector('#step-servidor-datos');
-                    if (!paso) return false;
-                    const inputs = paso.querySelectorAll('input, select');
-                    let valid = true;
-                    inputs.forEach(i => { if (!i.checkValidity()) valid = false; });
-                    formEl.classList.add('was-validated');
-                    return valid;
-                }
-
-                function addRecursoCard(initial) {
-                    const tpl = modalEl.querySelector('#recursoCardTpl');
-                    if (!tpl) return;
-                    const fragment = tpl.content.cloneNode(true);
-                    const card = fragment.querySelector('.recurso-card');
-                    recursosList.appendChild(fragment);
-                    initChoices(card);
-                    if (!initial) {
-                        const firstInput = card.querySelector('select, input');
-                        if (firstInput) firstInput.focus();
-                    }
-                }
-
-                function collectRecursosAsJson() {
-                    const cards = [...recursosList.querySelectorAll('.recurso-card')];
-                    const data = cards.map(c => {
-                        const selects = c.querySelectorAll('select');
-                        const inputs = c.querySelectorAll('input');
-                        return {
-                            idRecurso: selects[0]?.value ? parseInt(selects[0].value, 10) : null,
-                            valor: inputs[0]?.value || '',
-                            idUnidad: selects[1]?.value ? parseInt(selects[1].value, 10) : null
-                        };
-                    }).filter(x => x.idRecurso && x.valor && x.idUnidad);
-                    try { return JSON.stringify(data); } catch (e) { return '[]'; }
-                }
-
-                // Inicialización del WizardPro cuando se muestre el modal
-                modalEl.addEventListener('shown.bs.modal', () => {
-                    // Reset de formulario y tabla
-                    formEl.reset();
-                    formEl.classList.remove('was-validated');
-                    recursosList.innerHTML = '';
-                    // Paso 2 inicia vacío (opcional). Se agregan tarjetas solo cuando el usuario quiera.
-                    initChoices();
-
-                    // Inicializa/Resetea el wizard
-                    try {
-                        wizard = new window.WizardPro('#wizardPro', {
-                            steps: ['step-servidor-datos', 'step-servidor-recursos'],
-                            onBeforeNext: (index) => {
-                                if (index === 0) return validateStep1();
-                                return true;
-                            },
-                            onChange: (index) => {
-                                updateButtons();
-
-                                // Actualizar clases para conectores superiores (progress bar por tramo)
-                                const steps = Array.from(document.querySelectorAll('#wizardPro .wizard-step'));
-                                steps.forEach((step, i) => {
-                                    step.classList.toggle('is-active', i === index);
-                                    step.classList.toggle('is-done', i < index);
-                                    step.classList.remove('is-prev-active');
-                                });
-                                if (index > 0 && steps[index - 1]) {
-                                    steps[index - 1].classList.add('is-prev-active');
-                                }
-                            }
-                        });
-                    } catch (e) { console.error('No se pudo iniciar WizardPro', e); }
-                    // Estado inicial de botones (por si el wizard no inicializa)
-                    updateButtons();
-
-                    // Estado inicial de clases para el conector superior (progress bar)
-                    const steps = Array.from(document.querySelectorAll('#wizardPro .wizard-step'));
-                    steps.forEach((step, i) => {
-                        step.classList.toggle('is-active', i === 0);
-                        step.classList.toggle('is-done', i < 0);
-                        step.classList.remove('is-prev-active');
-                    });
-                });
-
-                // Controles externos
-                btnNext.addEventListener('click', () => {
-                    const idx = wizard?.getIndex?.() ?? 0;
-                    const total = wizard?.getTotalSteps?.() ?? document.querySelectorAll('#wizardPro [data-target]').length;
-                    if (idx < total - 1) {
-                        // Avanzar
-                        if (idx === 0 && !validateStep1()) return;
-                        wizard?.next?.();
-                    } else {
-                        // Último paso: guardar
-                        btnNext.setAttribute('disabled', 'disabled');
-                        try {
-                            recursosJsonInput.value = collectRecursosAsJson();
-                            formEl.submit();
-                        } finally {
-                            setTimeout(() => btnNext.removeAttribute('disabled'), 1500);
-                        }
-                    }
-                });
-
-                btnPrev.addEventListener('click', () => {
-                    const idx = wizard?.getIndex?.() ?? 0;
-                    if (idx > 0) {
-                        wizard?.prev?.();
-                    }
-                });
-
-                // Limpieza al cerrar el modal
-                modalEl.addEventListener('hidden.bs.modal', () => {
-                    try { wizard?.reset?.(); } catch { }
-                    recursosList.innerHTML = '';
-                });
-
-                // Gestión de recursos
-                btnAddRecurso?.addEventListener('click', () => addRecursoCard(false));
-                recursosList?.addEventListener('click', (e) => {
-                    const btn = e.target.closest('.btn-remove-recurso');
-                    if (btn) { const card = btn.closest('.recurso-card'); if (card) card.remove(); }
-                });
-
-                // Serialización al enviar
-                formEl.addEventListener('submit', () => {
-                    recursosJsonInput.value = collectRecursosAsJson();
-                });
-            })();
-        </script>
+    </div>
 </body>
 
 </html>

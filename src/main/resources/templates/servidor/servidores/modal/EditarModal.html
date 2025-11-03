@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal contenedor para edición (contenido se carga dinámicamente) -->
+    <div class="modal fade" id="modalEditarServidor" tabindex="-1" aria-labelledby="modalEditarServidorLabel"
+        role="dialog" aria-modal="true" th:fragment="modalEditarServidor">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-pencil fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="modalEditarServidorLabel">Editar Servidor</h5>
+                            <p class="fs-10 mb-0 text-white-50">Actualiza datos del servidor y sus recursos.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="editar-servidor-contenido"><!-- contenido se inyecta aquí --></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento del formulario de edición que devuelve el controlador en /editar/{id} -->
+    <div th:fragment="editarForm">
+        <form th:action="@{/servidor/servidores/update/{id}(id=${idServidor})}" th:object="${servidor}" method="post"
+            id="formEditarServidor" class="needs-validation" novalidate>
+            <div class="modal-body">
+                <!-- WizardPro (Edición) -->
+                <div id="wizardProEdit" class="wizard-pro">
+                    <ol class="wizard-steps">
+                        <li class="wizard-step is-active" data-target="step-servidor-datos-edit">
+                            <span class="wizard-circle"><i class="ti ti-database"></i></span>
+                            <span class="wizard-label">Datos del Servidor</span>
+                        </li>
+                        <li class="wizard-step" data-target="step-servidor-recursos-edit">
+                            <span class="wizard-circle"><i class="ti ti-components"></i></span>
+                            <span class="wizard-label">Recursos</span>
+                        </li>
+                    </ol>
+                    <div class="wizard-progress"></div>
+                </div>
+
+                <div class="wizard-content">
+                    <!-- Paso 1: Datos del Servidor -->
+                    <section id="step-servidor-datos-edit" role="tabpanel">
+                        <div class="step-content">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Nombre del Servidor</label>
+                                    <input type="text" class="form-control" th:field="*{nombreServidor}" required
+                                        placeholder="Ej: SRV-APP-01" />
+                                    <div class="invalid-feedback">Nombre del servidor es requerido.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Hosting</label>
+                                    <input type="text" class="form-control" th:field="*{hosting}"
+                                        placeholder="Ej: AWS / On-Premise" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Dirección IP</label>
+                                    <input type="text" class="form-control" th:field="*{direccionIp}" required
+                                        placeholder="Ej: 192.168.1.10" />
+                                    <div class="invalid-feedback">IP del servidor es requerida.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Puerto Principal</label>
+                                    <input type="number" class="form-control" th:field="*{puertoPrincipal}" min="1"
+                                        required placeholder="Ej: 8080" />
+                                    <div class="invalid-feedback">Puerto principal es requerido.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Usuario Administrador</label>
+                                    <input type="text" class="form-control" th:field="*{usuarioAdmin}" required
+                                        placeholder="Ej: admin" />
+                                    <div class="invalid-feedback">Usuario administrador es requerido.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Rol del Servidor</label>
+                                    <select class="form-select" th:field="*{idRolServidor}" data-choices required>
+                                        <option value="" disabled>Seleccione el rol</option>
+                                        <option th:each="r : ${roles}" th:value="${r.idRolServidor}"
+                                            th:text="${r.rolServidor}"></option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecciona el rol del servidor.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Tipo de Servidor</label>
+                                    <select class="form-select" th:field="*{tipoServidor}" data-choices required>
+                                        <option value="" disabled>Seleccione el tipo</option>
+                                        <option th:each="t : ${tiposServidor}" th:value="${t}" th:text="${t}"></option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecciona el tipo de servidor.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Paso 2: Recursos -->
+                    <section id="step-servidor-recursos-edit" role="tabpanel" style="display:none;">
+                        <div class="step-content">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0">Asignación de Recursos</h6>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddRecursoEdit">
+                                    <i class="ti ti-plus"></i> Agregar recurso
+                                </button>
+                            </div>
+
+                            <!-- Lista de tarjetas de recursos -->
+                            <div id="recursosListEdit" class="d-flex flex-column gap-3"></div>
+                            <!-- Plantilla de tarjeta de recurso -->
+                            <template id="recursoCardTplEdit">
+                                <div class="recurso-card border rounded-3 p-3 shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="ti ti-stack fs-5 text-primary"></i>
+                                            <strong class="card-title small">Recurso</strong>
+                                        </div>
+                                        <button type="button" class="btn btn-ghost-danger btn-sm btn-remove-recurso"
+                                            title="Eliminar recurso">
+                                            <i class="ti ti-x"></i>
+                                        </button>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label">Recurso</label>
+                                            <select class="form-select" name="recurso" data-choices required>
+                                                <option value="" disabled selected>Seleccione recurso</option>
+                                                <option th:each="rc : ${recursos}" th:value="${rc.idRecurso}"
+                                                    th:text="${rc.nombreRecurso}"></option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Valor</label>
+                                            <input type="text" class="form-control" name="cantidad" placeholder="Ej: 16"
+                                                required />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Unidad</label>
+                                            <select class="form-select" name="unidad" data-choices required>
+                                                <option value="" disabled selected>Seleccione unidad</option>
+                                                <option th:each="u : ${unidades}" th:value="${u.idUnidad}"
+                                                    th:text="${u.nombreUnidad}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <p class="text-secondary small mt-2">Actualiza los recursos asignados al servidor.</p>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <div class="modal-footer align-items-center">
+                <button type="button" class="btn btn-outline-primary" id="btnWizardPrevEdit"
+                    aria-label="Paso anterior">Anterior</button>
+                <div class="ms-auto d-flex gap-2">
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnWizardNextEdit"
+                        aria-label="Siguiente">Siguiente</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>

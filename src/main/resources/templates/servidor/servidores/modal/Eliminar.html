@@ -3,7 +3,7 @@
 
 <body th:fragment="modalEliminarServidor">
     <div class="modal fade" id="modalEliminarServidor" tabindex="-1" aria-labelledby="modalEliminarServidorLabel"
-        aria-hidden="true">
+        role="dialog" aria-modal="true">
         <div class="modal-dialog">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-danger text-white position-relative modal-shape-header">
@@ -31,25 +31,6 @@
             </div>
         </div>
     </div>
-
-    <script>
-        (function () {
-            const modalEl = document.getElementById('modalEliminarServidor');
-            if (!modalEl) return;
-            modalEl.addEventListener('show.bs.modal', function () {
-                const id = modalEl.getAttribute('data-open-servidor-id');
-                const nombre = modalEl.getAttribute('data-open-servidor-nombre');
-                const form = document.getElementById('formEliminarServidor');
-                const nameEl = document.getElementById('nombreServidorEliminar');
-                if (form && id) {
-                    form.setAttribute('action', `/servidor/servidores/delete/${id}`);
-                }
-                if (nameEl && nombre) {
-                    nameEl.textContent = nombre;
-                }
-            });
-        })();
-    </script>
 </body>
 
 </html>

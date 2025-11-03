@@ -390,6 +390,48 @@
                     modalEliminarEl.removeAttribute('data-open-responsable-id');
                     modalEliminarEl.removeAttribute('data-open-responsable-nombre');
                 });
+
+                // Manejo del submit con fetch + CSRF para asegurar toasts en redirect
+                const formEliminar = document.getElementById('formEliminarResponsable');
+                if (formEliminar) {
+                    formEliminar.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const submitBtn = formEliminar.querySelector('button[type="submit"]');
+                        if (submitBtn) submitBtn.disabled = true;
+
+                        const action = formEliminar.getAttribute('action');
+                        const csrfTokenEl = document.querySelector('meta[name="_csrf"]');
+                        const csrfHeaderEl = document.querySelector('meta[name="_csrf_header"]');
+                        const headers = { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' };
+                        if (csrfTokenEl && csrfHeaderEl) {
+                            const token = csrfTokenEl.getAttribute('content');
+                            const headerName = csrfHeaderEl.getAttribute('content');
+                            if (token && headerName) headers[headerName] = token;
+                        }
+
+                        fetch(action, {
+                            method: 'POST',
+                            headers,
+                            credentials: 'same-origin',
+                        })
+                            .then(async (resp) => {
+                                if (!resp.ok) {
+                                    const text = await resp.text();
+                                    throw new Error(text || 'Error al eliminar responsable');
+                                }
+                                if (resp.redirected && resp.url) {
+                                    window.location.href = resp.url; // Cargar página con flash y toasts
+                                    return;
+                                }
+                                window.location.href = '/organizacion/responsables';
+                            })
+                            .catch((err) => {
+                                console.error('Error eliminando responsable:', err);
+                                if (window.showToast) window.showToast('No se pudo eliminar el responsable.', 'error');
+                            })
+                            .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+                    });
+                }
             }
         });
 

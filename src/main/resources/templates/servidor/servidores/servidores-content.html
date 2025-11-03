@@ -19,8 +19,7 @@
                 <p class="mb-0 text-secondary small">Administra los servidores de tu infraestructura.</p>
             </div>
             <div sec:authorize="hasAuthority('SERVIDORES_CREAR')">
-                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
-                    data-bs-target="#modalCrearServidor">
+                <button class="btn btn-primary" type="button" id="btnOpenCrearServidor">
                     <i class="bi bi-plus-lg me-1"></i> Nuevo Servidor
                 </button>
             </div>
@@ -48,11 +47,15 @@
         </div>
     </div>
 
-    <!-- Modales -->
+    <!-- Inclusión de Modales -->
     <div th:replace="~{servidor/servidores/modal/CrearModal :: modalCrearServidor}"></div>
     <div th:replace="~{servidor/servidores/modal/DetalleModal :: modalDetalleServidor}"></div>
-    <!--<div th:replace="~{servidor/servidores/modal/EditarModal :: modalEditarServidor}"></div>-->
+    <div th:replace="~{servidor/servidores/modal/EditarModal :: modalEditarServidor}"></div>
     <div th:replace="~{servidor/servidores/modal/Eliminar :: modalEliminarServidor}"></div>
+
+    <!-- Scripts específicos del modal Editar -->
+    <script src="/js/forms/recursos.js"></script>
+    <script src="/js/formsData/form-servidor.js"></script>
 
 
     <script>
@@ -61,6 +64,7 @@
             const searchInput = document.getElementById('searchInputServidores');
             const tipoSelect = document.getElementById('tipoServidorSelect');
             const flashContainer = document.getElementById('flash-messages');
+            const btnOpenCrear = document.getElementById('btnOpenCrearServidor');
             let debounceTimer;
 
             // Persistencia de tamaño de página
@@ -78,6 +82,34 @@
 
             const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
             [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
+
+            // Apertura programática del modal Crear (con verificación defensiva)
+            if (btnOpenCrear) {
+                btnOpenCrear.addEventListener('click', function () {
+                    const modalCrearEl = document.getElementById('modalCrearServidor');
+                    if (!modalCrearEl) {
+                        console.error('Modal Crear (#modalCrearServidor) no está presente en el DOM.');
+                        return;
+                    }
+                    const instance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                    instance.show();
+                });
+            }
+
+            // Inicializar Crear en 'shown' para evitar problemas de foco/aria
+            (function initCrearOnShown() {
+                const modalCrearEl = document.getElementById('modalCrearServidor');
+                if (!modalCrearEl) return;
+                modalCrearEl.addEventListener('shown.bs.modal', function () {
+                    try {
+                        if (window.ServidorForm) {
+                            window.ServidorForm.initCrear(modalCrearEl);
+                        }
+                    } catch (e) {
+                        console.warn('Inicialización de crear servidor falló:', e);
+                    }
+                });
+            })();
 
             function sanitizeUrlForHistory(href) {
                 const url = new URL(href, window.location.origin);
@@ -270,6 +302,60 @@
                 }
             }
 
+            // Eliminar: configurar acción y nombre al mostrar el modal
+            const modalEliminarEl = document.getElementById('modalEliminarServidor');
+            if (modalEliminarEl) {
+                modalEliminarEl.addEventListener('show.bs.modal', function () {
+                    const id = modalEliminarEl.getAttribute('data-open-servidor-id');
+                    const nombre = modalEliminarEl.getAttribute('data-open-servidor-nombre');
+                    const form = document.getElementById('formEliminarServidor');
+                    const nameEl = document.getElementById('nombreServidorEliminar');
+                    if (form && id) {
+                        form.setAttribute('action', `/servidor/servidores/delete/${id}`);
+                    }
+                    if (nameEl && nombre) {
+                        nameEl.textContent = nombre;
+                    }
+                });
+
+                // Manejo robusto del submit (errores y estado de botones)
+                const form = document.getElementById('formEliminarServidor');
+                if (form) {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const submitBtn = form.querySelector('button[type="submit"]');
+                        if (submitBtn) submitBtn.disabled = true;
+                        const action = form.getAttribute('action');
+                        // Incluir CSRF en encabezado para evitar 403
+                        const csrfTokenEl = document.querySelector('meta[name="_csrf"]');
+                        const csrfHeaderEl = document.querySelector('meta[name="_csrf_header"]');
+                        const headers = { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' };
+                        if (csrfTokenEl && csrfHeaderEl) {
+                            const token = csrfTokenEl.getAttribute('content');
+                            const headerName = csrfHeaderEl.getAttribute('content');
+                            if (token && headerName) headers[headerName] = token;
+                        }
+                        fetch(action, { method: (form.method || 'POST').toUpperCase(), headers, credentials: 'same-origin' })
+                            .then(async (resp) => {
+                                if (!resp.ok) {
+                                    const t = await resp.text();
+                                    throw new Error(t || 'Error al eliminar servidor');
+                                }
+                                if (resp.redirected && resp.url) {
+                                    window.location.href = resp.url; // Cargar página con flash y toasts
+                                    return;
+                                }
+                                window.location.href = '/servidor/servidores';
+                            })
+                            .catch((err) => {
+                                console.error('Eliminación falló', err);
+                                alert('No se pudo eliminar el servidor. Intente nuevamente.');
+                            })
+                            .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+                    });
+                }
+            }
+
             // Editar: carga dinámica
             const modalEditarEl = document.getElementById('modalEditarServidor');
             if (modalEditarEl) {
@@ -287,11 +373,29 @@
                             }
                             return response.text();
                         })
-                        .then(html => editarContenido.innerHTML = html)
+                        .then(html => {
+                            editarContenido.innerHTML = html;
+                            try {
+                                if (window.reinitializeChoices) window.reinitializeChoices(editarContenido);
+                            } catch (e) {
+                                console.warn('Inicialización de edición falló:', e);
+                            }
+                        })
                         .catch(error => {
                             console.error('Error al cargar el formulario de edición:', error);
                             editarContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el formulario. Intente nuevamente.</div>';
                         });
+                });
+
+                // Ejecutar initEditar cuando el modal ya está visible
+                modalEditarEl.addEventListener('shown.bs.modal', function () {
+                    try {
+                        if (window.ServidorForm) {
+                            window.ServidorForm.initEditar(editarContenido);
+                        }
+                    } catch (e) {
+                        console.warn('Inicialización de edición falló:', e);
+                    }
                 });
             }
 
@@ -341,5 +445,4 @@
         });
     </script>
 
-    
 </div>

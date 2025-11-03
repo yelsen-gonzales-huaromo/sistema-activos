@@ -128,6 +128,9 @@ public class ServidorController {
             ServidorDTO.Response s = servidorService.getById(id)
                     .orElseThrow(() -> new NotFoundException("Servidor no encontrado con ID: " + id));
             model.addAttribute("servidorDetalle", s);
+            // Recursos asignados (opcional: puede ser lista vacía)
+            List<ServidorRecursoDTO.Response> recursos = servidorRecursoService.getRecursosByServidor(id);
+            model.addAttribute("recursosServidor", recursos);
             return "servidor/servidores/modal/DetalleModal :: detalle";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
@@ -154,6 +157,9 @@ public class ServidorController {
                     .build());
             model.addAttribute("roles", rolServidorService.getAllAsList());
             model.addAttribute("tiposServidor", pe.edu.unasam.activos.common.enums.TipoServidor.values());
+            // Listas necesarias para el step de recursos en el modal Editar
+            model.addAttribute("recursos", recursoService.getAllAsList());
+            model.addAttribute("unidades", unidadService.getAllAsList());
             return "servidor/servidores/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
@@ -249,7 +255,7 @@ public class ServidorController {
         model.addAttribute("recursos", recursoService.getAllAsList());
         model.addAttribute("unidades", unidadService.getAllAsList());
         return "servidor/servidores/servidor-recursos-nuevo";
-     }
+    }
 
     @GetMapping("/{id}/recursos")
     @PreAuthorize("hasAnyAuthority('SERVIDORES_ACCEDER')")
@@ -261,7 +267,7 @@ public class ServidorController {
     @PostMapping("/{id}/recursos")
     @PreAuthorize("hasAnyAuthority('SERVIDORES_EDITAR')")
     @ResponseBody
-    public ResponseEntity<?> asignarRecursos(@PathVariable("id") Integer id, 
+    public ResponseEntity<?> asignarRecursos(@PathVariable("id") Integer id,
             @RequestBody List<ServidorRecursoDTO.Request> recursos) {
         try {
             servidorRecursoService.asignarRecursosAServidor(id, recursos);
@@ -277,7 +283,7 @@ public class ServidorController {
             BindingResult result,
             @RequestParam("recursos") String recursosJson,
             RedirectAttributes redirectAttributes) {
-        
+
         if (result.hasErrors()) {
             // Reabrir el modal Crear en la misma página de listado
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.servidor", result);
@@ -290,21 +296,22 @@ public class ServidorController {
         try {
             // Crear el servidor
             ServidorDTO.Response servidorCreado = servidorService.crear(servidorRequest);
-            
+
             // Procesar recursos si se proporcionaron
             if (recursosJson != null && !recursosJson.trim().isEmpty() && !recursosJson.equals("[]")) {
                 com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-                List<ServidorRecursoDTO.Request> recursos = mapper.readValue(recursosJson, 
-                    mapper.getTypeFactory().constructCollectionType(List.class, ServidorRecursoDTO.Request.class));
-                
+                List<ServidorRecursoDTO.Request> recursos = mapper.readValue(recursosJson,
+                        mapper.getTypeFactory().constructCollectionType(List.class, ServidorRecursoDTO.Request.class));
+
                 if (!recursos.isEmpty()) {
                     servidorRecursoService.asignarRecursosAServidor(servidorCreado.getIdServidor(), recursos);
                 }
             }
-            
-            redirectAttributes.addFlashAttribute("success", "Servidor creado correctamente con sus recursos asignados.");
+
+            redirectAttributes.addFlashAttribute("success",
+                    "Servidor creado correctamente con sus recursos asignados.");
             return "redirect:/servidor/servidores";
-            
+
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("modalCrearError", true);
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
