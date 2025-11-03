@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body th:fragment="modalEliminarServidor">
+    <div class="modal fade" id="modalEliminarServidor" tabindex="-1" aria-labelledby="modalEliminarServidorLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-danger text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-trash fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="modalEliminarServidorLabel">Eliminar Servidor</h5>
+                            <p class="fs-10 mb-0 text-white-50">Esta acción no se puede deshacer.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <form id="formEliminarServidor" th:action="@{/servidor/servidores/delete/__ID__}" method="post">
+                    <div class="modal-body p-4">
+                        <p class="mb-0">¿Está seguro que desea eliminar el servidor
+                            <strong id="nombreServidorEliminar">[nombre]</strong>?
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger"><i class="ti ti-trash me-1"></i>Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modalEl = document.getElementById('modalEliminarServidor');
+            if (!modalEl) return;
+            modalEl.addEventListener('show.bs.modal', function () {
+                const id = modalEl.getAttribute('data-open-servidor-id');
+                const nombre = modalEl.getAttribute('data-open-servidor-nombre');
+                const form = document.getElementById('formEliminarServidor');
+                const nameEl = document.getElementById('nombreServidorEliminar');
+                if (form && id) {
+                    form.setAttribute('action', `/servidor/servidores/delete/${id}`);
+                }
+                if (nameEl && nombre) {
+                    nameEl.textContent = nombre;
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

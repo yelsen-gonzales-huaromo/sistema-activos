@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor 
 @AllArgsConstructor 
 @Builder
-@SQLDelete(sql = "UPDATE servidores SET deleted_at = NOW(), tipo_servidor = 'INACTIVO' WHERE idservidor = ?")
+@SQLDelete(sql = "UPDATE servidores SET deleted_at = NOW() WHERE idservidor = ?")
 @SQLRestriction("deleted_at IS NULL")
 public class Servidor {
     

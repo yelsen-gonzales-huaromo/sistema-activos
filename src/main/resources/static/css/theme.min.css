@@ -4195,6 +4195,7 @@ textarea.form-control-lg {
 .was-validated :valid~.valid-tooltip {
     display: block
 }
+
 .invalid-feedback {
     color: var(--ds-form-invalid-color);
     display: none;
@@ -26642,7 +26643,8 @@ textarea.form-control.is-valid,
 textarea.form-control.is-invalid,
 .was-validated textarea.form-control:valid,
 .was-validated textarea.form-control:invalid {
-    background-position: top 0.75rem right 0.75rem; /* Adjust for multiline inputs */
+    background-position: top 0.75rem right 0.75rem;
+    /* Adjust for multiline inputs */
 }
 
 /* Form Select Validation */
@@ -26652,7 +26654,8 @@ textarea.form-control.is-invalid,
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2322c55e' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
     background-position: right 0.75rem center, right var(--ds-form-validation-padding-right) center;
     background-size: 16px 12px, var(--ds-form-validation-icon-size);
-    padding-right: calc(var(--ds-form-validation-padding-right) + 1.5rem); /* Space for both icons */
+    padding-right: calc(var(--ds-form-validation-padding-right) + 1.5rem);
+    /* Space for both icons */
 }
 
 .form-select.is-invalid,
@@ -26673,6 +26676,7 @@ textarea.form-control.is-invalid,
     background-size: 1rem 1rem;
     padding-right: 3rem;
 }
+
 .choices.is-invalid .choices__inner {
     border-color: var(--ds-danger) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff5630' d='M8 1.333a6.667 6.667 0 100 13.334A6.667 6.667 0 008 1.333zm0 9.334a1 1 0 110 2 1 1 0 010-2zm1-6.667H7v6h2v-6z'/%3E%3C/svg%3E"), none;
@@ -26681,6 +26685,7 @@ textarea.form-control.is-invalid,
     background-size: 1rem 1rem;
     padding-right: 3rem;
 }
+
 /* Ocultar icono cuando el desplegable está abierto */
 .choices.is-open .choices__inner {
     background-image: none !important;
@@ -26689,8 +26694,10 @@ textarea.form-control.is-invalid,
 /* Choices.js Focus states cuando válido/ inválido */
 .choices.is-valid.is-focused .choices__inner,
 .choices.is-invalid.is-focused .choices__inner {
-    box-shadow: 0 0 0 0.25rem rgba(var(--ds-primary-rgb), 0.25) !important; /* Use primary focus ring */
+    box-shadow: 0 0 0 0.25rem rgba(var(--ds-primary-rgb), 0.25) !important;
+    /* Use primary focus ring */
 }
+
 .customTooltip {
     align-items: center;
     background-color: var(--ds-primary-bg-subtle);
@@ -32247,6 +32254,7 @@ div.table-responsive>div.dataTables_wrapper>div.row {
     border-radius: var(--ds-border-radius-sm);
     transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
 }
+
 .choices__list[aria-expanded] .choices__item:last-child {
     border-bottom: none;
 }
@@ -33415,19 +33423,367 @@ html.collapsed .brand-logo .logo-collapsed {
     accent-color: var(--ds-primary);
 }
 
-/* Modo oscuro: texto y placeholder del buscador claramente visibles */
-[data-bs-theme=dark] .choices__list--dropdown .choices__input--cloned {
-    color: #ffffff !important;
+
+/* WizardPro: estilos con barra de progreso continua */
+.wizard-pro {
+    position: relative;
+    padding-bottom: 1rem;
+    --wp-track-thickness: 6px;
+    --wp-edge-gap: 1rem;
 }
 
-[data-bs-theme=dark] .choices__list--dropdown .choices__input--cloned::placeholder {
-    color: var(--choices-placeholder-color) !important;
-    opacity: var(--choices-placeholder-opacity) !important;
+.wizard-pro .wizard-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+    position: relative;
+    counter-reset: wizard-counter;
 }
 
-/* Modo oscuro: placeholder del select cerrado */
-[data-bs-theme=dark] .choices__list--single .choices__item--placeholder,
-[data-bs-theme=dark] .choices__placeholder {
-    color: var(--choices-placeholder-color) !important;
+/* BARRA DE PROGRESO CONTINUA */
+.wizard-pro .wizard-steps::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: var(--wp-track-thickness);
+    background: var(--ds-secondary-border-subtle);
+    border-radius: calc(var(--wp-track-thickness) / 2);
+    z-index: 0;
+    clip-path: inset(0 calc(var(--wp-edge-gap) + var(--wp-node-size) / 2) 0 calc(var(--wp-edge-gap) + var(--wp-node-size) / 2));
 }
 
+/* Relleno de progreso (verde + gradiente) */
+.wizard-pro .wizard-steps::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: var(--wp-track-thickness);
+    border-radius: calc(var(--wp-track-thickness) / 2);
+    z-index: 1;
+    width: calc(var(--wp-green, 0%) + var(--wp-gradient, 0%));
+    background: linear-gradient(to right,
+            var(--ds-success) 0%,
+            var(--ds-success) var(--wp-green, 0%),
+            var(--ds-primary) 100%);
+    transition: width .5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, .3);
+    clip-path: inset(0 calc(var(--wp-edge-gap) + var(--wp-node-size) / 2) 0 calc(var(--wp-edge-gap) + var(--wp-node-size) / 2));
+}
+
+/* Desactivar pista continua para usar conectores por paso */
+.wizard-pro .wizard-steps::before,
+.wizard-pro .wizard-steps::after {
+    display: none !important;
+}
+
+/* Conector entre centros de cada paso (no se sale de los íconos) */
+.wizard-pro .wizard-step::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    right: -50%;
+    height: var(--wp-track-thickness);
+    background: var(--ds-secondary-border-subtle);
+    border-radius: calc(var(--wp-track-thickness) / 2);
+    z-index: 0;
+}
+
+.wizard-pro .wizard-step:last-child::before {
+    display: none;
+}
+
+.wizard-pro .wizard-step.is-done::before {
+    background: var(--ds-success);
+}
+
+.wizard-pro .wizard-step.is-prev-active::before {
+    background: linear-gradient(to right, var(--ds-success) 0%, var(--ds-primary) 100%);
+}
+
+.wizard-pro .wizard-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+    cursor: pointer;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex: 1;
+    padding: 0 var(--wp-edge-gap);
+}
+
+/* CÍRCULOS DE LOS PASOS */
+.wizard-pro .wizard-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--ds-secondary-border-subtle);
+    background: var(--ds-white);
+    color: var(--ds-secondary-color);
+    font-size: 1.25rem;
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+.wizard-pro .wizard-circle i {
+    transition: all .3s ease;
+}
+
+/* Hover en pasos */
+.wizard-pro .wizard-step:hover .wizard-circle {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, .2);
+}
+
+/* Paso activo */
+.wizard-pro .wizard-step.is-active .wizard-circle {
+    border-color: var(--ds-primary);
+    background: var(--ds-primary);
+    color: var(--ds-white);
+    transform: scale(1.15);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, .4);
+    animation: pulseActive 2s ease-in-out infinite;
+}
+
+@keyframes pulseActive {
+
+    0%,
+    100% {
+        box-shadow: 0 8px 24px rgba(37, 99, 235, .4);
+        transform: scale(1.15);
+    }
+
+    50% {
+        box-shadow: 0 8px 32px rgba(37, 99, 235, .6);
+        transform: scale(1.18);
+    }
+}
+
+/* Pasos completados */
+.wizard-pro .wizard-step.is-done .wizard-circle {
+    border-color: var(--ds-success);
+    background: var(--ds-success);
+    color: var(--ds-white);
+    transform: scale(1.05);
+}
+
+.wizard-pro .wizard-step.is-done .wizard-circle::before {
+    content: "\2713";
+    /* ✓ checkmark */
+    position: absolute;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.wizard-pro .wizard-step.is-done .wizard-circle i {
+    opacity: 0;
+    transform: scale(0);
+}
+
+/* ETIQUETAS DE LOS PASOS */
+.wizard-pro .wizard-label {
+    font-weight: 600;
+    color: var(--ds-secondary-color);
+    text-align: center;
+    font-size: .875rem;
+    transition: all .3s ease;
+    line-height: 1.3;
+    max-width: 140px;
+    position: relative;
+    z-index: 2;
+}
+
+.wizard-pro .wizard-step.is-active .wizard-label {
+    color: var(--ds-heading-color);
+    font-weight: 700;
+    font-size: .925rem;
+}
+
+.wizard-pro .wizard-step.is-done .wizard-label {
+    color: var(--ds-success);
+    font-weight: 600;
+}
+
+/* Contenido de pasos */
+.wizard-content {
+    padding: .75rem 0;
+}
+
+.step-content {
+    background: var(--ds-white);
+    border-radius: .75rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--ds-secondary-border-subtle);
+    animation: fadeIn .4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive: en pantallas pequeñas */
+@media (max-width: 768px) {
+    .wizard-pro .wizard-label {
+        font-size: .75rem;
+        max-width: 100px;
+    }
+
+    .wizard-pro .wizard-circle {
+        width: 38px;
+        height: 38px;
+        font-size: 1.1rem;
+    }
+
+    .wizard-pro .wizard-step {
+        /* sincroniza el padding con la variable */
+        padding: 0 var(--wp-edge-gap);
+    }
+
+    /* Ajuste de variables cuando el nodo es más pequeño */
+    .wizard-pro {
+        --wp-node-size: 38px;
+        --wp-track-thickness: 4px;
+        --wp-edge-gap: 0.5rem;
+    }
+
+    .wizard-pro .wizard-step::before {
+        top: 18px;
+    }
+}
+
+@media (max-width: 576px) {
+    .wizard-pro .wizard-label {
+        display: none;
+    }
+
+    .wizard-pro .wizard-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+
+    .wizard-pro {
+        --wp-node-size: 32px;
+        --wp-track-thickness: 3px;
+        --wp-edge-gap: 0.25rem;
+    }
+
+    .wizard-pro .wizard-step::before {
+        top: 14px;
+    }
+}
+
+/* Modo oscuro */
+[data-bs-theme=dark] .wizard-pro .wizard-circle {
+    background: var(--ds-dark-bg-subtle);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-step.is-active .wizard-circle {
+    background: var(--ds-primary);
+    border-color: var(--ds-primary);
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-step.is-done .wizard-circle {
+    background: var(--ds-success);
+    border-color: var(--ds-success);
+}
+
+[data-bs-theme=dark] .step-content {
+    background: var(--ds-dark-bg-subtle);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-steps::before {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-steps::after {
+    background: linear-gradient(to right,
+            var(--ds-success) 0%,
+            var(--ds-success) var(--wp-green, 0%),
+            var(--ds-primary) 100%);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, .5);
+}
+
+/* Animación de entrada inicial */
+.wizard-pro .wizard-step {
+    animation: stepFadeIn .5s ease backwards;
+}
+
+.wizard-pro .wizard-step:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.wizard-pro .wizard-step:nth-child(2) {
+    animation-delay: .1s;
+}
+
+.wizard-pro .wizard-step:nth-child(3) {
+    animation-delay: .2s;
+}
+
+.wizard-pro .wizard-step:nth-child(4) {
+    animation-delay: .3s;
+}
+
+.wizard-pro .wizard-step:nth-child(5) {
+    animation-delay: .4s;
+}
+
+.wizard-pro .wizard-step:nth-child(6) {
+    animation-delay: .5s;
+}
+
+.wizard-pro .wizard-step:nth-child(7) {
+    animation-delay: .6s;
+}
+
+.wizard-pro .wizard-step:nth-child(8) {
+    animation-delay: .7s;
+}
+
+@keyframes stepFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-step::before {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-step.is-done::before {
+    background: var(--ds-success);
+}
+
+[data-bs-theme=dark] .wizard-pro .wizard-step.is-prev-active::before {
+    background: linear-gradient(to right, var(--ds-success) 0%, var(--ds-primary) 100%);
+}

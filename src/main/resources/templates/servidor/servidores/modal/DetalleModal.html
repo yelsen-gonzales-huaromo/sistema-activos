@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- Modal contenedor para detalle (contenido dinámico) -->
+    <div class="modal fade" id="modalDetalleServidor" tabindex="-1" aria-labelledby="modalDetalleServidorLabel"
+        aria-hidden="true" th:fragment="modalDetalleServidor">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-server fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="modalDetalleServidorLabel">Detalle del Servidor</h5>
+                            <p class="fs-10 mb-0 text-white-50">Visualiza la información completa del servidor.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="detalle-servidor-contenido">
+                        <!-- El contenido del detalle se carga dinámicamente aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento que devuelve el controlador para mostrar detalles -->
+    <div class="container-fluid" th:fragment="detalle" th:if="${servidorDetalle}">
+        <div class="row g-4">
+            <div class="col-12">
+                <h6 class="text-primary border-bottom pb-2 fw-semibold">
+                    <i class="ti ti-device-desktop me-2"></i>Información del Servidor
+                </h6>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2"><span class="text-muted">Nombre:</span> <span class="fw-medium"
+                        th:text="${servidorDetalle.nombreServidor}"></span></div>
+                <div class="mb-2"><span class="text-muted">Hosting:</span> <span
+                        th:text="${servidorDetalle.hosting}"></span></div>
+                <div class="mb-2"><span class="text-muted">Dirección IP:</span> <code
+                        th:text="${servidorDetalle.direccionIp}"></code></div>
+                <div class="mb-2"><span class="text-muted">Puerto principal:</span> <span
+                        th:text="${servidorDetalle.puertoPrincipal}"></span></div>
+                <div class="mb-2"><span class="text-muted">Usuario admin:</span> <span
+                        th:text="${servidorDetalle.usuarioAdmin}"></span></div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <span class="text-muted">Rol del servidor:</span>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                        th:text="${servidorDetalle.rolServidorNombre}"></span>
+                </div>
+                <div class="mb-2">
+                    <span class="text-muted">Tipo de servidor:</span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis"
+                        th:text="${servidorDetalle.tipoServidor}"></span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -174,7 +174,7 @@
                 </a>
                 <ul class="dropdown-menu flex-column">
                     <li class="nav-item" sec:authorize="hasAuthority('SERVIDORES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/servidores}">Servidores</a>
+                        <a class='nav-link' th:href="@{/servidor/servidores}">Servidores</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('ROL_SERVIDORES_ACCEDER')">
                         <a class='nav-link' th:href="@{/servidor/rol_servidores}">Roles de Servidores</a>

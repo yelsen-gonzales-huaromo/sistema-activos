@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="list" id="servidor-list-fragment">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">N°</th>
+                    <th>Nombre</th>
+                    <th class="text-nowrap">Hosting</th>
+                    <th class="text-nowrap">IP</th>
+                    <th class="text-nowrap">Puerto</th>
+                    <th class="text-nowrap">Usuario Admin</th>
+                    <th class="text-nowrap">Rol</th>
+                    <th class="text-nowrap">Tipo</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="srv, iter : ${servidorPage.content}">
+                    <td class="text-muted" th:text="${servidorPage.number * servidorPage.size + iter.count}"></td>
+                    <td>
+                        <div class="fw-medium" th:text="${srv.nombreServidor}"></div>
+                        <small class="text-secondary" th:if="${srv.hosting}" th:text="${srv.hosting}"></small>
+                    </td>
+                    <td th:text="${srv.hosting}"></td>
+                    <td>
+                        <code th:text="${srv.direccionIp}"></code>
+                    </td>
+                    <td th:text="${srv.puertoPrincipal}"></td>
+                    <td th:text="${srv.usuarioAdmin}"></td>
+                    <td>
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis" th:text="${srv.rolServidorNombre}"></span>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary-emphasis" th:text="${srv.tipoServidor}"></span>
+                    </td>
+                    <td class="text-center">
+                        <div class="dropdown dropstart">
+                            <button class="btn btn-icon btn-ghost btn-sm rounded-circle bg-secondary-subtle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="ti ti-dots-vertical"></span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li sec:authorize="hasAuthority('SERVIDORES_VER')">
+                                    <button class="dropdown-item btn-detail-servidor" type="button"
+                                        th:attr="data-id=${srv.idServidor}">
+                                        <i class="ti ti-eye me-2"></i>Ver detalle
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('SERVIDORES_EDITAR')">
+                                    <button class="dropdown-item btn-edit-servidor" type="button"
+                                        th:attr="data-id=${srv.idServidor}">
+                                        <i class="ti ti-pencil me-2"></i>Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li sec:authorize="hasAuthority('SERVIDORES_ELIMINAR')">
+                                    <button class="dropdown-item text-danger btn-delete-servidor" type="button"
+                                        th:attr="data-id=${srv.idServidor}, data-nombre=${srv.nombreServidor}">
+                                        <i class="ti ti-trash me-2"></i>Eliminar
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${servidorPage.empty}">
+                    <td colspan="9" class="text-center">No se encontraron servidores con los criterios seleccionados.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="card-footer" th:if="${!servidorPage.empty}">
+        <div th:replace="~{fragments/pagination :: pagination(page=${servidorPage}, url='/servidor/servidores', query=${query}, estado=${tipo})}"></div>
+    </div>
+</body>
+
+</html>
