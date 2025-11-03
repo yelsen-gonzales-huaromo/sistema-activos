@@ -317,43 +317,7 @@
                         nameEl.textContent = nombre;
                     }
                 });
-
-                // Manejo robusto del submit (errores y estado de botones)
-                const form = document.getElementById('formEliminarServidor');
-                if (form) {
-                    form.addEventListener('submit', function (e) {
-                        e.preventDefault();
-                        const submitBtn = form.querySelector('button[type="submit"]');
-                        if (submitBtn) submitBtn.disabled = true;
-                        const action = form.getAttribute('action');
-                        // Incluir CSRF en encabezado para evitar 403
-                        const csrfTokenEl = document.querySelector('meta[name="_csrf"]');
-                        const csrfHeaderEl = document.querySelector('meta[name="_csrf_header"]');
-                        const headers = { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' };
-                        if (csrfTokenEl && csrfHeaderEl) {
-                            const token = csrfTokenEl.getAttribute('content');
-                            const headerName = csrfHeaderEl.getAttribute('content');
-                            if (token && headerName) headers[headerName] = token;
-                        }
-                        fetch(action, { method: (form.method || 'POST').toUpperCase(), headers, credentials: 'same-origin' })
-                            .then(async (resp) => {
-                                if (!resp.ok) {
-                                    const t = await resp.text();
-                                    throw new Error(t || 'Error al eliminar servidor');
-                                }
-                                if (resp.redirected && resp.url) {
-                                    window.location.href = resp.url; // Cargar página con flash y toasts
-                                    return;
-                                }
-                                window.location.href = '/servidor/servidores';
-                            })
-                            .catch((err) => {
-                                console.error('Eliminación falló', err);
-                                alert('No se pudo eliminar el servidor. Intente nuevamente.');
-                            })
-                            .finally(() => { if (submitBtn) submitBtn.disabled = false; });
-                    });
-                }
+                // Envío nativo del formulario de eliminación para respetar RedirectAttributes y toasts
             }
 
             // Editar: carga dinámica

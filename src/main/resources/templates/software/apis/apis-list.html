@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body th:fragment="apiList">
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th class="text-nowrap">N°</th>
+                <th class="text-nowrap">Nombre</th>
+                <th class="text-nowrap">URL</th>
+                <th class="text-nowrap">Versión</th>
+                <th class="text-nowrap">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="api, iter : ${apiPage.content}">
+                <td class="text-muted" th:text="${apiPage.number * apiPage.size + iter.count}"></td>
+                <td th:text="${api.nombreApi}"></td>
+                <td>
+                    <a th:href="${api.urlApi}" th:text="${api.urlApi}" target="_blank"></a>
+                </td>
+                <td th:text="${api.versionApi}"></td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary rounded-circle btn-edit" type="button"
+                                th:attr="data-id=${api.idApi}"
+                                sec:authorize="hasAuthority('APIS_EDITAR')" aria-label="Editar" data-tooltip="true"
+                                data-bs-placement="top" title="Editar" data-bs-container="body" data-bs-trigger="hover">
+                            <i class="ti ti-edit"></i>
+                        </button>
+                        <button class="btn btn-danger rounded-circle btn-delete" type="button"
+                                th:attr="data-id=${api.idApi},data-nombre=${api.nombreApi}"
+                                sec:authorize="hasAuthority('APIS_ELIMINAR')" aria-label="Eliminar" data-tooltip="true"
+                                data-bs-placement="top" title="Eliminar" data-bs-container="body" data-bs-trigger="hover">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${apiPage.empty}">
+                <td colspan="5" class="text-center">No se encontraron APIs con los criterios seleccionados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer" th:if="${!apiPage.empty}">
+        <div th:replace="~{fragments/pagination :: pagination(page=${apiPage}, url='/software/apis', query=${query}, estado=${null})}"></div>
+    </div>
+
+</body>
+</html>

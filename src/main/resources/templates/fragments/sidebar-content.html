@@ -131,20 +131,17 @@
                     <li class="nav-item" sec:authorize="hasAuthority('APLICATIVOS_ACCEDER')">
                         <a class='nav-link' th:href="@{/aplicativos}">Aplicativos</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('INSTALACION_APLICATIVOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/aplicativos/instalaciones}">Instalaciones</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('LICENCIAS_ACCEDER')">
+                        <a class='nav-link' th:href="@{/licencias}">Licencias</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('APIS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/aplicativos/apis}">APIs / Integraciones</a>
-                    </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('LICENCIAS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/aplicativos/licencias}">Licencias</a>
+                        <a class='nav-link' th:href="@{/software/apis}">APIs / Integraciones</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('TIPO_APLICATIVOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/aplicativos/tipo-aplicativos}">Tipos de Aplicativos</a>
+                        <a class='nav-link' th:href="@{/software/tipo_aplicativos}">Tipos de Aplicativos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('TIPO_LICENCIAS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/aplicativos/tipo-licencias}">Tipos de Licencias</a>
+                        <a class='nav-link' th:href="@{/software/tipo_licencias}">Tipos de Licencias</a>
                     </li>
                 </ul>
             </li>

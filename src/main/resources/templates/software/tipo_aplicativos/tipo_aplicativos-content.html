@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="mb-2 h2">Tipos de Aplicativos</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Software</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Tipos de Aplicativos</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card" id="aplicativo-content-wrapper">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Listado de Tipos de Aplicativos</h5>
+                <p class="mb-0 text-secondary small">Administra los tipos de aplicativos.</p>
+            </div>
+            <div sec:authorize="hasAuthority('TIPO_APLICATIVOS_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalCrearAplicativo">
+                    <i class="ti ti-plus me-1"></i> Nuevo Tipo
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/software/tipo_aplicativos}" method="get" class="row g-3 py-2">
+                <div class="col-md-12">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..." th:value="${query}"
+                        name="query" id="searchInput">
+                </div>
+            </form>
+
+            <div id="aplicativo-list-container" class="pt-2">
+                <div th:replace="~{software/tipo_aplicativos/tipo_aplicativos-list :: aplicativoList}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{software/tipo_aplicativos/modal/crearModal :: modalCrearAplicativo}"></div>
+    <div th:replace="~{software/tipo_aplicativos/modal/editarModal :: modalEditarAplicativo}"></div>
+    <div th:replace="~{software/tipo_aplicativos/modal/eliminarModal :: modalEliminarAplicativo}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const listContainer = document.getElementById('aplicativo-list-container');
+            const searchInput = document.getElementById('searchInput');
+            let debounceTimer;
+
+            const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
+            [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
+
+            function sanitizeUrlForHistory(href) {
+                const url = new URL(href);
+                url.searchParams.delete('fragment');
+                return url.href;
+            }
+
+            function fetchByHref(href) {
+                if (!listContainer) return;
+                listContainer.classList.add('loading');
+                const controller = new AbortController();
+                fetch(href + (href.includes('?') ? '&' : '?') + 'fragment=true', {
+                    signal: controller.signal,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const serverText = await response.text();
+                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                        }
+                        return response.text();
+                    })
+                    .then((html) => {
+                        listContainer.innerHTML = html;
+                        if (window.reinitializeChoices) {
+                            window.reinitializeChoices();
+                        }
+                        const tooltipTriggerList = listContainer.querySelectorAll('[data-tooltip="true"]');
+                        [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
+                        history.pushState(null, '', sanitizeUrlForHistory(href));
+                    })
+                    .catch((error) => {
+                        if (error.name !== 'AbortError') {
+                            console.error('Error al cargar tipos de aplicativos:', error);
+                            listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar los tipos. Por favor, recarga la página.</div>';
+                        }
+                    })
+                    .finally(() => {
+                        listContainer.classList.remove('loading');
+                    });
+            }
+
+            function buildHrefFromLocation(overrides = {}) {
+                const u = new URL(window.location.href);
+                if (!u.pathname.endsWith('/software/tipo_aplicativos')) {
+                    u.pathname = '/software/tipo_aplicativos';
+                }
+
+                if (overrides.query !== undefined) {
+                    const q = (overrides.query || '').trim();
+                    if (q) u.searchParams.set('query', q);
+                    else u.searchParams.delete('query');
+                }
+
+                if (overrides.page !== undefined) {
+                    u.searchParams.set('page', String(overrides.page));
+                } else if (!u.searchParams.has('page')) {
+                    u.searchParams.set('page', '0');
+                }
+
+                if (overrides.size !== undefined) {
+                    u.searchParams.set('size', String(overrides.size));
+                } else if (!u.searchParams.has('size')) {
+                    const defaultSize = window.APP_CONFIG?.pagination?.defaultSize || 10;
+                    u.searchParams.set('size', String(defaultSize));
+                }
+
+                return u.href;
+            }
+
+            function getPageKey() {
+                const basePath = '/software/tipo_aplicativos';
+                return 'preferredPageSize:' + basePath;
+            }
+            function getPreferredPageSize() {
+                const raw = localStorage.getItem(getPageKey());
+                const size = parseInt(raw, 10);
+                if (!isNaN(size) && size > 0) return size;
+                return window.APP_CONFIG?.pagination?.defaultSize || 10;
+            }
+            function setPreferredPageSize(size) {
+                if (typeof size === 'number' && size > 0) {
+                    localStorage.setItem(getPageKey(), String(size));
+                }
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        const href = buildHrefFromLocation({ query: (searchInput.value || '').trim(), page: 0 });
+                        fetchByHref(href);
+                    }, 350);
+                });
+            }
+
+            if (listContainer) {
+                listContainer.addEventListener('click', (e) => {
+                    const pageLink = e.target.closest('a.page-link');
+                    if (pageLink && !pageLink.closest('.disabled')) {
+                        e.preventDefault();
+                        fetchByHref(pageLink.href);
+                        return;
+                    }
+
+                    const editBtn = e.target.closest('.btn-edit');
+                    if (editBtn) {
+                        e.preventDefault();
+                        const id = editBtn.getAttribute('data-id') || editBtn.dataset.id;
+                        if (id && window.AplicativosModals?.openEdit) {
+                            window.AplicativosModals.openEdit(id);
+                        }
+                        return;
+                    }
+
+                    const deleteBtn = e.target.closest('.btn-delete');
+                    if (deleteBtn) {
+                        e.preventDefault();
+                        const id = deleteBtn.getAttribute('data-id') || deleteBtn.dataset.id;
+                        const nombre = deleteBtn.getAttribute('data-nombre') || deleteBtn.dataset.nombre;
+                        if (id && nombre && window.AplicativosModals?.openDelete) {
+                            window.AplicativosModals.openDelete(id, nombre);
+                        }
+                        return;
+                    }
+                });
+
+                listContainer.addEventListener('change', (e) => {
+                    if (e.target && e.target.id === 'pageSizeSelect') {
+                        const newSize = parseInt(e.target.value, 10);
+                        if (!isNaN(newSize) && newSize > 0) setPreferredPageSize(newSize);
+                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
+                        fetchByHref(href);
+                    }
+                });
+            }
+
+            const flashContainer = document.getElementById('flash-messages');
+            if (flashContainer) {
+                const modalCrearError = flashContainer.dataset.modalCrearError;
+                if (modalCrearError) {
+                    const modalCrearEl = document.getElementById('modalCrearAplicativo');
+                    if (modalCrearEl) {
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorAplicativoId = flashContainer.dataset.errorAplicativoId;
+                if (errorAplicativoId) {
+                    const modalEditarEl = document.getElementById('modalEditarAplicativo');
+                    if (modalEditarEl) {
+                        modalEditarEl.setAttribute('data-open-aplicativo-id', errorAplicativoId);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorAplicativoDeleteId = flashContainer.dataset.errorAplicativoDeleteId;
+                const errorAplicativoDeleteNombre = flashContainer.dataset.errorAplicativoDeleteNombre;
+                if (errorAplicativoDeleteId && errorAplicativoDeleteNombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarAplicativo');
+                    if (modalEliminarEl) {
+                        modalEliminarEl.setAttribute('data-open-aplicativo-id', errorAplicativoDeleteId);
+                        modalEliminarEl.setAttribute('data-open-aplicativo-nombre', errorAplicativoDeleteNombre);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                        modalInstance.show();
+                    }
+                }
+            }
+
+            const modalEditarEl = document.getElementById('modalEditarAplicativo');
+            if (modalEditarEl) {
+                const editarContenido = document.getElementById('editar-aplicativo-contenido');
+                modalEditarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const aplicaId = button?.getAttribute('data-aplicativo-id') || modalEditarEl.getAttribute('data-open-aplicativo-id');
+                    if (!aplicaId) return;
+
+                    editarContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visualmente-hidden">Cargando...</span></div></div>`;
+
+                    fetch(`/software/tipo_aplicativos/editar/${aplicaId}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(async (response) => {
+                            if (!response.ok) {
+                                const serverText = await response.text();
+                                throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                            }
+                            return response.text();
+                        })
+                        .then((html) => {
+                            editarContenido.innerHTML = html;
+                            window.reinitializeChoices && window.reinitializeChoices();
+                        })
+                        .catch((error) => {
+                            console.error('Error al cargar tipo de aplicativo:', error);
+                            editarContenido.innerHTML = `<div class="alert alert-danger m-3"><i class="ti ti-alert-circle me-2"></i>No se pudo cargar la información.</div>`;
+                        });
+                });
+            }
+
+            const modalEliminarEl = document.getElementById('modalEliminarAplicativo');
+            if (modalEliminarEl) {
+                modalEliminarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const openId = modalEliminarEl.getAttribute('data-open-aplicativo-id');
+                    const openNombre = modalEliminarEl.getAttribute('data-open-aplicativo-nombre');
+                    const aplicaId = (button?.getAttribute('data-aplicativo-id')) || openId;
+                    const aplicaNombre = (button?.getAttribute('data-aplicativo-nombre')) || openNombre;
+                    if (!aplicaId || !aplicaNombre) return;
+
+                    modalEliminarEl.querySelector('#nombreAplicativoEliminar').textContent = aplicaNombre;
+                    modalEliminarEl.querySelector('#formEliminarAplicativo').action = `/software/tipo_aplicativos/delete/${aplicaId}`;
+
+                    modalEliminarEl.removeAttribute('data-open-aplicativo-id');
+                    modalEliminarEl.removeAttribute('data-open-aplicativo-nombre');
+                });
+            }
+
+            (function applyStoredSizeOnLoad() {
+                const preferredSize = getPreferredPageSize();
+                const currentUrl = new URL(window.location.href);
+                const currentSizeParam = parseInt(currentUrl.searchParams.get('size') || '', 10);
+                if (isNaN(currentSizeParam) || currentSizeParam !== preferredSize) {
+                    const href = buildHrefFromLocation({ size: preferredSize, page: 0 });
+                    fetchByHref(href);
+                }
+            })();
+
+            window.AplicativosTable = { fetchByUrl: fetchByHref };
+            window.AplicativosModals = {
+                openEdit: function (id) {
+                    const modalEditarEl = document.getElementById('modalEditarAplicativo');
+                    if (!modalEditarEl) return;
+                    modalEditarEl.setAttribute('data-open-aplicativo-id', id);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                    modalInstance.show();
+                },
+                openDelete: function (id, nombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarAplicativo');
+                    if (!modalEliminarEl) return;
+                    modalEliminarEl.setAttribute('data-open-aplicativo-id', id);
+                    modalEliminarEl.setAttribute('data-open-aplicativo-nombre', nombre);
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                    modalInstance.show();
+                },
+                openCreate: function () {
+                    const modalCrearEl = document.getElementById('modalCrearAplicativo');
+                    if (!modalCrearEl) return;
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                    modalInstance.show();
+                }
+            };
+        });
+    </script>
+
+</body>
+
+</html>

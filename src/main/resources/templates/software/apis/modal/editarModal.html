@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<div th:fragment="modalEditarApi" class="modal fade" id="modalEditarApi" tabindex="-1" aria-labelledby="modalEditarApiLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                <div class="d-flex align-items-center gap-3 position-relative">
+                    <i class="ti ti-edit fs-2"></i>
+                    <div>
+                        <h5 class="mb-0 text-white">Editar API</h5>
+                        <p class="fs-10 mb-0 text-white-50">Actualiza los datos de la API.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div id="editar-api-contenido"></div>
+        </div>
+    </div>
+    </div>
+
+    <div th:fragment="editarForm">
+        <form th:action="@{/software/apis/update/{id}(id=${idApi})}" th:object="${api}" method="post"
+              id="formEditarApi" class="needs-validation" novalidate>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nombreApiEditar" class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nombreApiEditar" th:field="*{nombreApi}" maxlength="100" required>
+                        <div class="invalid-feedback">El nombre es obligatorio.</div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombreApi')}" th:errors="*{nombreApi}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="urlApiEditar" class="form-label">URL</label>
+                        <input type="url" class="form-control" id="urlApiEditar" th:field="*{urlApi}" maxlength="255">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('urlApi')}" th:errors="*{urlApi}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="versionApiEditar" class="form-label">Versión</label>
+                        <input type="text" class="form-control" id="versionApiEditar" th:field="*{versionApi}" maxlength="45">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('versionApi')}" th:errors="*{versionApi}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="metodoAutenticacionEditar" class="form-label">Método de Autenticación</label>
+                        <select class="form-select" id="metodoAutenticacionEditar" th:field="*{metodoAutenticacion}">
+                            <option th:each="m : ${T(pe.edu.unasam.activos.common.enums.MetodoAutenticacion).values()}"
+                                    th:value="${m}" th:text="${m.name()}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="descripcionApiEditar" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcionApiEditar" th:field="*{descripcionApi}" rows="3" maxlength="255"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+
+ </body>
+
+</html>

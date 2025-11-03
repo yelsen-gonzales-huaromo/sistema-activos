@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="modalEditarAplicativo" class="modal fade" id="modalEditarAplicativo" tabindex="-1" aria-labelledby="modalEditarAplicativoLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-edit fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white">Editar Tipo de Aplicativo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Actualiza el nombre y requisitos.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div id="editar-aplicativo-contenido"></div>
+            </div>
+        </div>
+    </div>
+
+    <div th:fragment="editarForm">
+        <form th:action="@{/software/tipo_aplicativos/update/{id}(id=${idAplicativo})}" th:object="${aplicativo}" method="post"
+            id="formEditarAplicativo" class="needs-validation" novalidate>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="tipoAplicativoEditar" class="form-label">
+                            Tipo de Aplicativo <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="tipoAplicativoEditar" th:field="*{tipoAplicativo}"
+                               maxlength="100" required placeholder="Ingrese el tipo de aplicativo">
+                        <div class="invalid-feedback">El tipo de aplicativo es obligatorio.</div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('tipoAplicativo')}" th:errors="*{tipoAplicativo}"></div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="requiereLicenciaEditar" th:field="*{requiereLicencia}">
+                            <label class="form-check-label" for="requiereLicenciaEditar">
+                                Requiere Licencia
+                            </label>
+                        </div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('requiereLicencia')}" th:errors="*{requiereLicencia}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy me-1"></i>Actualizar
+                </button>
+            </div>
+        </form>
+    </div>
+ </body>
+
+</html>

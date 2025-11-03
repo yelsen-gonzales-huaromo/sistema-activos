@@ -51,10 +51,10 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         // ===================== SECCIÓN PRINCIPAL: SOFTWARE =====================
         modulos.add(crearModulo("Aplicativos", "Gestión de aplicativos de software", "ti-app-window", "/aplicativos", 11));
         modulos.add(crearModulo("Instalacion Aplicativos", "Instalaciones de aplicativos", "ti-download", "/aplicativos/instalaciones", 12));
-        modulos.add(crearModulo("APIS", "APIs e integraciones", "ti-plug", "/apis", 13));
+        modulos.add(crearModulo("APIS", "APIs e integraciones", "ti-plug", "/software/apis", 13));
         modulos.add(crearModulo("Licencias", "Gestión de licencias de software", "ti-license", "/licencias", 14));
-        modulos.add(crearModulo("Tipo Aplicativos", "Tipos de aplicativos", "ti-apps", "/aplicativos/tipos", 15));
-        modulos.add(crearModulo("Tipo Licencias", "Tipos de licencias", "ti-id", "/licencias/tipos", 16));
+        modulos.add(crearModulo("Tipo Aplicativos", "Tipos de aplicativos", "ti-apps", "/software/tipo_aplicativos", 15));
+        modulos.add(crearModulo("Tipo Licencias", "Tipos de licencias", "ti-id", "/software/tipo_licencias", 16));
 
         // ===================== SECCIÓN INFRAESTRUCTURA =====================
         modulos.add(crearModulo("Servidores", "Gestión de servidores", "ti-server", "/servidores", 17));
