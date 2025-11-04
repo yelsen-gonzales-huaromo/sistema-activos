@@ -3,15 +3,13 @@ package pe.edu.unasam.activos.initialization.loaders;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-
-import pe.edu.unasam.activos.common.enums.EstadoIntegracion;
 import pe.edu.unasam.activos.common.enums.UsoApi;
 import pe.edu.unasam.activos.initialization.AbstractDataLoader;
 import pe.edu.unasam.activos.modules.apis.domain.Api;
-import pe.edu.unasam.activos.modules.apis.domain.ApiAplicativo;
-import pe.edu.unasam.activos.modules.apis.repository.ApiAplicativoRepository;
 import pe.edu.unasam.activos.modules.apis.repository.ApiRepository;
+import pe.edu.unasam.activos.modules.aplicativos.domain.ApiAplicativo;
 import pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo;
+import pe.edu.unasam.activos.modules.aplicativos.repository.ApiAplicativoRepository;
 import pe.edu.unasam.activos.modules.aplicativos.repository.AplicativoRepository;
 
 import java.util.ArrayList;
@@ -26,6 +24,16 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
     private final AplicativoRepository aplicativoRepository;
     private final ApiRepository apiRepository;
 
+    private Aplicativo app(String nombre) {
+        return aplicativoRepository.findByNombreAplicativo(nombre)
+                .orElseThrow(() -> new IllegalStateException("Aplicativo no encontrado: " + nombre));
+    }
+
+    private Api api(String nombre) {
+        return apiRepository.findByNombreApi(nombre)
+                .orElseThrow(() -> new IllegalStateException("API no encontrada: " + nombre));
+    }
+
     @Override
     protected String getLoaderName() {
         return "Relaciones API-Aplicativo";
@@ -39,38 +47,38 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
     @Override
     protected void loadData() {
         // Buscar aplicativos
-        Aplicativo sigaUnasam = aplicativoRepository.findByNombreAplicativo("SIGA UNASAM").orElseThrow();
-        Aplicativo aulaVirtual = aplicativoRepository.findByNombreAplicativo("Aula Virtual UNASAM").orElseThrow();
-        Aplicativo biblioteca = aplicativoRepository.findByNombreAplicativo("Sistema de Biblioteca").orElseThrow();
-        Aplicativo admision = aplicativoRepository.findByNombreAplicativo("Portal de Admisión").orElseThrow();
-        Aplicativo siaf = aplicativoRepository.findByNombreAplicativo("SIAF Universidad").orElseThrow();
-        Aplicativo rrhh = aplicativoRepository.findByNombreAplicativo("Sistema de Recursos Humanos").orElseThrow();
-        Aplicativo tramite = aplicativoRepository.findByNombreAplicativo("Sistema de Trámite Documentario").orElseThrow();
-        Aplicativo logistica = aplicativoRepository.findByNombreAplicativo("Sistema de Logística").orElseThrow();
-        Aplicativo mesaPartes = aplicativoRepository.findByNombreAplicativo("Sistema de Mesa de Partes").orElseThrow();
+        Aplicativo sigaUnasam = app("SIGA UNASAM");
+        Aplicativo aulaVirtual = app("Aula Virtual UNASAM");
+        Aplicativo biblioteca = app("Sistema de Biblioteca");
+        Aplicativo admision = app("Portal de Admisión");
+        Aplicativo siaf = app("SIAF Universidad");
+        Aplicativo rrhh = app("Sistema de Recursos Humanos");
+        Aplicativo tramite = app("Sistema de Trámite Documentario");
+        Aplicativo logistica = app("Sistema de Logística");
+        Aplicativo mesaPartes = app("Sistema de Mesa de Partes");
 
         // Buscar APIs
-        Api authApi = apiRepository.findByNombreApi("API Autenticación UNASAM").orElseThrow();
-        Api jwtApi = apiRepository.findByNombreApi("API JWT Token Service").orElseThrow();
-        Api reniecApi = apiRepository.findByNombreApi("API RENIEC Consulta DNI").orElseThrow();
-        Api sunatApi = apiRepository.findByNombreApi("API SUNAT RUC").orElseThrow();
-        Api sigaRestApi = apiRepository.findByNombreApi("API SIGA REST").orElseThrow();
-        Api moodleApi = apiRepository.findByNombreApi("API Aula Virtual Moodle").orElseThrow();
-        Api bibliotecaApi = apiRepository.findByNombreApi("API Biblioteca Digital").orElseThrow();
-        Api admisionApi = apiRepository.findByNombreApi("API Admisión").orElseThrow();
-        Api siafApi = apiRepository.findByNombreApi("API SIAF Finanzas").orElseThrow();
-        Api rrhhApi = apiRepository.findByNombreApi("API Recursos Humanos").orElseThrow();
-        Api tramiteApi = apiRepository.findByNombreApi("API Trámite Documentario").orElseThrow();
-        Api logisticaApi = apiRepository.findByNombreApi("API Logística").orElseThrow();
-        Api mesaPartesApi = apiRepository.findByNombreApi("API Mesa de Partes Virtual").orElseThrow();
-        Api niubizApi = apiRepository.findByNombreApi("API Niubiz Pasarela").orElseThrow();
-        Api pagoEfectivoApi = apiRepository.findByNombreApi("API PagoEfectivo").orElseThrow();
-        Api sendgridApi = apiRepository.findByNombreApi("API SendGrid Email").orElseThrow();
-        Api twilioApi = apiRepository.findByNombreApi("API Twilio SMS").orElseThrow();
-        Api whatsappApi = apiRepository.findByNombreApi("API WhatsApp Business").orElseThrow();
-        Api googleDriveApi = apiRepository.findByNombreApi("API Google Drive").orElseThrow();
-        Api jasperApi = apiRepository.findByNombreApi("API JasperReports Server").orElseThrow();
-        Api recaptchaApi = apiRepository.findByNombreApi("API reCAPTCHA v3").orElseThrow();
+        Api authApi = api("API Autenticación UNASAM");
+        Api jwtApi = api("API JWT Token Service");
+        Api reniecApi = api("API RENIEC Consulta DNI");
+        Api sunatApi = api("API SUNAT RUC");
+        Api sigaRestApi = api("API SIGA REST");
+        Api moodleApi = api("API Aula Virtual Moodle");
+        Api bibliotecaApi = api("API Biblioteca Digital");
+        Api admisionApi = api("API Admisión");
+        Api siafApi = api("API SIAF Finanzas");
+        Api rrhhApi = api("API Recursos Humanos");
+        Api tramiteApi = api("API Trámite Documentario");
+        Api logisticaApi = api("API Logística");
+        Api mesaPartesApi = api("API Mesa de Partes Virtual");
+        Api niubizApi = api("API Niubiz Pasarela");
+        Api pagoEfectivoApi = api("API PagoEfectivo");
+        Api sendgridApi = api("API SendGrid Email");
+        Api twilioApi = api("API Twilio SMS");
+        Api whatsappApi = api("API WhatsApp Business");
+        Api googleDriveApi = api("API Google Drive");
+        Api jasperApi = api("API JasperReports Server");
+        Api recaptchaApi = api("API reCAPTCHA v3");
 
         List<ApiAplicativo> relaciones = new ArrayList<>();
 
@@ -80,15 +88,13 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
                 .aplicativo(sigaUnasam)
                 .api(jwtApi)
                 .uso(UsoApi.SESIONES)
-                .versionIntegracion("2.1.3")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
+                .versionIntegracion("2.1.3") 
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -96,7 +102,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(reniecApi)
                 .uso(UsoApi.VALIDACION)
                 .versionIntegracion("2.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -104,7 +109,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sigaRestApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("2.3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -112,7 +116,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sendgridApi)
                 .uso(UsoApi.NOTIFICACIONES)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -120,7 +123,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(jasperApi)
                 .uso(UsoApi.REPORTES)
                 .versionIntegracion("8.2")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Aula Virtual usa
@@ -129,7 +131,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -137,7 +138,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(moodleApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("4.1")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -145,7 +145,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sigaRestApi)
                 .uso(UsoApi.INTEGRACION)
                 .versionIntegracion("2.3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -153,7 +152,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(googleDriveApi)
                 .uso(UsoApi.ALMACENAMIENTO)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Sistema de Biblioteca
@@ -162,7 +160,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -170,7 +167,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(bibliotecaApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("1.4.2")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -178,7 +174,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sigaRestApi)
                 .uso(UsoApi.VALIDACION)
                 .versionIntegracion("2.3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -186,7 +181,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sendgridApi)
                 .uso(UsoApi.NOTIFICACIONES)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Portal de Admisión
@@ -195,7 +189,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(jwtApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("2.1.3")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -203,7 +196,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(admisionApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("1.9.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -211,7 +203,7 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(reniecApi)
                 .uso(UsoApi.VALIDACION)
                 .versionIntegracion("2.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
+                
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -219,7 +211,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(niubizApi)
                 .uso(UsoApi.PAGOS)
                 .versionIntegracion("1.3")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -227,7 +218,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(pagoEfectivoApi)
                 .uso(UsoApi.PAGOS)
                 .versionIntegracion("1.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -235,7 +225,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(recaptchaApi)
                 .uso(UsoApi.SEGURIDAD)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -243,7 +232,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sendgridApi)
                 .uso(UsoApi.NOTIFICACIONES)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -251,7 +239,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(twilioApi)
                 .uso(UsoApi.SMS)
                 .versionIntegracion("2010-04-01")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // SIAF Universidad
@@ -260,7 +247,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -268,7 +254,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(siafApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("3.2.1")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -276,7 +261,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sunatApi)
                 .uso(UsoApi.VALIDACION)
                 .versionIntegracion("1.8")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -284,7 +268,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(jasperApi)
                 .uso(UsoApi.REPORTES)
                 .versionIntegracion("8.2")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Recursos Humanos
@@ -293,7 +276,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -301,7 +283,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(rrhhApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("2.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -309,7 +290,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(reniecApi)
                 .uso(UsoApi.VALIDACION)
                 .versionIntegracion("2.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -317,7 +297,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sendgridApi)
                 .uso(UsoApi.NOTIFICACIONES)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Trámite Documentario
@@ -326,7 +305,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -334,7 +312,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(tramiteApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("1.7.3")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -342,7 +319,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(googleDriveApi)
                 .uso(UsoApi.ALMACENAMIENTO)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -350,7 +326,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(whatsappApi)
                 .uso(UsoApi.NOTIFICACIONES)
                 .versionIntegracion("18.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Sistema de Logística
@@ -359,7 +334,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -367,7 +341,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(logisticaApi)
                 .uso(UsoApi.PRINCIPAL)
                 .versionIntegracion("2.8.1")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -375,7 +348,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sunatApi)
                 .uso(UsoApi.VALIDACION)
                 .versionIntegracion("1.8")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -383,7 +355,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(jasperApi)
                 .uso(UsoApi.REPORTES)
                 .versionIntegracion("8.2")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         // Mesa de Partes
@@ -392,23 +363,20 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(authApi)
                 .uso(UsoApi.AUTENTICACION)
                 .versionIntegracion("1.5.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
                 .aplicativo(mesaPartes)
                 .api(mesaPartesApi)
                 .uso(UsoApi.PRINCIPAL)
-                .versionIntegracion("2.0.5")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
+                .versionIntegracion("2.0.5")  
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
                 .aplicativo(mesaPartes)
                 .api(tramiteApi)
                 .uso(UsoApi.INTEGRACION)
-                .versionIntegracion("1.7.3")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
+                .versionIntegracion("1.7.3") 
                 .build());
 
         relaciones.add(ApiAplicativo.builder()
@@ -416,7 +384,6 @@ public class ApiAplicativosDataLoader extends AbstractDataLoader {
                 .api(sendgridApi)
                 .uso(UsoApi.NOTIFICACIONES)
                 .versionIntegracion("3.0")
-                .estadoIntegracion(EstadoIntegracion.ACTIVO)
                 .build());
 
         apiAplicativoRepository.saveAll(relaciones);

@@ -325,6 +325,28 @@ html.expanded #miniSidebar .sidebar-menu-content {
     --ds-form-valid-border-color: #22c55e;
     --ds-form-invalid-color: #ff5630;
     --ds-form-invalid-border-color: #ff5630;
+
+    /* Choices.js (Selects) - variables de tema en modo claro */
+    --choices-bg-color: var(--ds-white);
+    --choices-bg-color-dropdown: var(--ds-white);
+    --choices-text-color: var(--ds-body-color);
+    --choices-border-color: var(--ds-border-color);
+    --choices-dropdown-border-color: var(--ds-border-color);
+    --choices-border-radius: var(--ds-border-radius);
+    --choices-search-bg: var(--ds-secondary-bg);
+    --choices-search-bg-focus: var(--ds-primary-bg-subtle);
+    --choices-search-border: var(--ds-border-color);
+    --choices-search-border-focus: var(--ds-link-hover-color);
+    --choices-search-shadow: var(--ds-box-shadow-sm);
+    --choices-search-shadow-focus: var(--ds-box-shadow);
+    /* Ícono de búsqueda (claro) como variable para unificar estilos */
+    --choices-search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2395a5a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    --choices-chip-bg: var(--ds-primary-bg-subtle);
+    --choices-chip-border: var(--ds-border-color);
+    --choices-chip-text: var(--ds-body-color);
+    --choices-option-bg-hover: var(--ds-primary-bg-subtle);
+    --choices-option-text-hover: var(--ds-body-color);
+    --choices-placeholder-opacity: 0.6;
 }
 
 [data-bs-theme=dark] {
@@ -337,7 +359,7 @@ html.expanded #miniSidebar .sidebar-menu-content {
     --ds-emphasis-color-rgb: 255, 255, 255;
     --ds-secondary-color: rgba(196, 205, 213, .75);
     --ds-secondary-color-rgb: 196, 205, 213;
-    --ds-secondary-bg: #2e1c1c;
+    --ds-secondary-bg: #3e3e3e;
     --ds-secondary-bg-rgb: 28, 37, 46;
     --ds-tertiary-color: #637381;
     --ds-tertiary-color-rgb: 99, 115, 129;
@@ -352,8 +374,8 @@ html.expanded #miniSidebar .sidebar-menu-content {
     --ds-light-text-emphasis: #f9fafb;
     --ds-dark-text-emphasis: #dfe3e8;
     --ds-primary-bg-subtle: #0c4a6e;
-    --ds-secondary-bg-subtle: #050708;
-    --ds-success-bg-subtle: #021812;
+    --ds-secondary-bg-subtle: #1c252e;
+    --ds-success-bg-subtle: #021a14;
     --ds-info-bg-subtle: #000e1a;
     --ds-warning-bg-subtle: #1f1000;
     --ds-danger-bg-subtle: #1f0206;
@@ -384,6 +406,28 @@ html.expanded #miniSidebar .sidebar-menu-content {
     --ds-form-invalid-border-color: #ff9a83;
     /* fondo del sidebar*/
     --ds-sidebar-bg: #121e2d;
+
+    /* Choices.js (Selects) - variables de tema en modo oscuro */
+    --choices-bg-color: var(--ds-secondary-bg);
+    --choices-bg-color-dropdown: var(--ds-tertiary-bg);
+    --choices-text-color: var(--ds-body-color);
+    --choices-border-color: var(--ds-border-color);
+    --choices-dropdown-border-color: var(--ds-border-color);
+    --choices-border-radius: var(--ds-border-radius);
+    --choices-search-bg: var(--ds-dark);
+    --choices-search-bg-focus: var(--ds-secondary-bg);
+    --choices-search-border: var(--ds-border-color);
+    --choices-search-border-focus: var(--ds-primary-border-subtle);
+    --choices-search-shadow: var(--ds-box-shadow-sm);
+    --choices-search-shadow-focus: var(--ds-box-shadow);
+    /* Ícono de búsqueda (oscuro) con tono acorde al tema */
+    --choices-search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23a1abb3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    --choices-chip-bg: var(--ds-secondary-bg);
+    --choices-chip-border: var(--ds-border-color);
+    --choices-chip-text: var(--ds-body-color);
+    --choices-option-bg-hover: var(--ds-primary-bg-subtle);
+    --choices-option-text-hover: var(--ds-body-color);
+    --choices-placeholder-opacity: 0.6;
 }
 
 *,
@@ -6449,7 +6493,8 @@ Estilos Personalizados para Choices.js
 [data-bs-theme=dark] {
     --choices-bg-color: var(--ds-gray-900);
     --choices-bg-color-dropdown: var(--ds-gray-800);
-    --choices-text-color: var(--ds-gray-200);
+    /* Texto en inputs y chevron del multiselect: blanco para mejor contraste */
+    --choices-text-color: #ffffff;
     --choices-border-color: var(--ds-border-color);
     --choices-border-color-focus: #86b7fe;
 
@@ -33786,4 +33831,14 @@ html.collapsed .brand-logo .logo-collapsed {
 
 [data-bs-theme=dark] .wizard-pro .wizard-step.is-prev-active::before {
     background: linear-gradient(to right, var(--ds-success) 0%, var(--ds-primary) 100%);
+}
+
+/* Optimización de carga de Tabler Icons para redes lentas */
+@font-face {
+    font-family: "tabler-icons";
+    src: url("/libs/@tabler/icons-webfont/fonts/tabler-icons.woff2") format("woff2"),
+        url("/libs/@tabler/icons-webfont/fonts/tabler-icons.woff") format("woff");
+    font-style: normal;
+    font-weight: normal;
+    font-display: swap;
 }

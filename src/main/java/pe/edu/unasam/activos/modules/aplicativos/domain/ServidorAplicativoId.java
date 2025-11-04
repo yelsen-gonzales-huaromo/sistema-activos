@@ -1,13 +1,19 @@
 package pe.edu.unasam.activos.modules.aplicativos.domain;
-import pe.edu.unasam.activos.modules.servidores.domain.Servidor;
-import java.io.Serializable;
-import lombok.*;
 
-@Getter 
+import java.io.Serializable;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
 @Setter
-@NoArgsConstructor 
+@NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode
 public class ServidorAplicativoId implements Serializable {
-    private Servidor servidor;
-    private Aplicativo aplicativo;
+    private static final long serialVersionUID = 1L;
+    private Integer servidor;
+    private Integer aplicativo;
 }

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal Crear Aplicativo con Wizard (3 pasos) -->
+    <div class="modal fade" id="modalCrearAplicativo" tabindex="-1" aria-labelledby="modalCrearAplicativoLabel"
+        role="dialog" aria-modal="true" th:fragment="modalCrearAplicativo" data-bs-backdrop="static"
+        data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-apps fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="modalCrearAplicativoLabel">Crear Nuevo Aplicativo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Registra el aplicativo y sus asociaciones.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <form th:action="@{/software/aplicativos}" method="post" id="formCrearAplicativo"
+                    class="needs-validation" novalidate>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <div class="modal-body">
+                        <!-- WizardPro (3 pasos) -->
+                        <div id="wizardProAplicativo" class="wizard-pro">
+                            <ol class="wizard-steps">
+                                <li class="wizard-step is-active" data-target="step-aplicativo-datos">
+                                    <span class="wizard-circle"><i class="ti ti-database"></i></span>
+                                    <span class="wizard-label">Datos del Aplicativo</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-aplicativo-apis">
+                                    <span class="wizard-circle"><i class="ti ti-api"></i></span>
+                                    <span class="wizard-label">APIs</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-aplicativo-servidores">
+                                    <span class="wizard-circle"><i class="ti ti-server"></i></span>
+                                    <span class="wizard-label">Servidores</span>
+                                </li>
+                            </ol>
+                            <div class="wizard-progress"></div>
+                        </div>
+
+                        <div class="wizard-content">
+                            <!-- Paso 1: Datos del Aplicativo -->
+                            <section id="step-aplicativo-datos" role="tabpanel">
+                                <div class="step-content">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" name="nombreAplicativo" required
+                                                placeholder="Ej: SIAF" />
+                                            <div class="invalid-feedback">El nombre del aplicativo es requerido.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Versión</label>
+                                            <input type="text" class="form-control" name="versionActual"
+                                                placeholder="Ej: 1.0.0" />
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label">Descripción</label>
+                                            <textarea class="form-control" rows="3" name="descripcionAplicativo"
+                                                placeholder="Breve descripción"></textarea>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">URL</label>
+                                            <input type="url" class="form-control" name="urlAplicativo"
+                                                placeholder="https://..." />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Tipo</label>
+                                            <select class="form-select" name="idTipoAplicativo" data-choices required>
+                                                <option value="" disabled selected>Seleccione el tipo</option>
+                                                <option th:each="t : ${tiposAplicativo}" th:value="${t.idTipoAplicativo}"
+                                                    th:text="${t.tipoAplicativo}"></option>
+                                            </select>
+                                            <div class="invalid-feedback">Debe seleccionar un tipo de aplicativo.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Paso 2: Integraciones de APIs -->
+                            <section id="step-aplicativo-apis" role="tabpanel" style="display:none;">
+                                <div class="step-content">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 class="mb-0">Integraciones de API</h6>
+                                        <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddApi">
+                                            <i class="ti ti-plus"></i> Agregar API
+                                        </button>
+                                    </div>
+
+                                    <!-- Lista de tarjetas de APIs -->
+                                    <div id="apisList" class="d-flex flex-column gap-3"></div>
+
+                                    <!-- Plantilla de tarjeta de API -->
+                                    <template id="apiCardTpl">
+                                        <div class="api-card border rounded-3 p-3 shadow-sm">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="ti ti-api fs-5 text-primary"></i>
+                                                    <strong class="card-title small">API</strong>
+                                                </div>
+                                                <button type="button" class="btn btn-ghost-danger btn-sm btn-remove-api" title="Eliminar API">
+                                                    <i class="ti ti-x"></i>
+                                                </button>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">API</label>
+                                                    <select class="form-select" name="idApi" data-choices required placeholder="Seleccione API">
+                                                        <option value="" disabled selected>Seleccione API</option>
+                                                        <option th:each="api : ${apis}" th:value="${api.idApi}" th:text="${api.nombreApi}"></option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Uso</label>
+                                                    <select class="form-select" name="uso" data-choices placeholder="Seleccione uso">
+                                                        <option value="" disabled selected>Seleccione uso</option>
+                                                        <option th:each="u : ${usosApi}" th:value="${u.name()}" th:text="${#strings.capitalize(u.name().toLowerCase())}"></option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label">Versión</label>
+                                                    <input type="text" class="form-control" name="versionIntegracion" placeholder="Ej: 1.0" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <p class="text-secondary small mt-2">
+                                        Puedes agregar integraciones de APIs al aplicativo (Opcional).
+                                    </p>
+                                </div>
+                            </section>
+
+                            <!-- Paso 3: Servidores asociados -->
+                            <section id="step-aplicativo-servidores" role="tabpanel" style="display:none;">
+                                <div class="step-content">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Servidores de Instalación (Opcional)</label>
+                                            <select class="form-select" name="servidorIds" id="servidorIds" data-choices data-choices-multi-pro data-choices-search
+                                                multiple placeholder="Buscar servidor">
+                                                <option th:each="servidor : ${servidores}"
+                                                    th:value="${servidor.idServidor}"
+                                                    th:text="${servidor.nombreServidor}"></option>
+                                            </select>
+                                            <p class="text-secondary small mt-2">
+                                                <i class="ti ti-server me-1"></i>
+                                                Selecciona los servidores donde se instalará este aplicativo. Puedes seleccionar uno, varios o ninguno según corresponda.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer align-items-center">
+                        <button type="button" class="btn btn-outline-primary" id="btnWizardPrevAplicativo"
+                            aria-label="Paso anterior">Anterior</button>
+                        <div class="ms-auto d-flex gap-2">
+                            <button type="button" class="btn btn-ghost-secondary"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-primary" id="btnWizardNextAplicativo"
+                                aria-label="Siguiente">Siguiente</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,10 +1,9 @@
-package pe.edu.unasam.activos.modules.apis.domain;
+package pe.edu.unasam.activos.modules.aplicativos.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
 import pe.edu.unasam.activos.common.enums.UsoApi;
-import pe.edu.unasam.activos.common.enums.EstadoIntegracion;
-import pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo;
+import pe.edu.unasam.activos.modules.apis.domain.Api;
 
 @Entity
 @Table(name = "api_aplicativos")
@@ -32,8 +31,5 @@ public class ApiAplicativo {
     
     @Column(name = "version_integracion", length = 45)
     private String versionIntegracion;
-    
-    @Enumerated(EnumType.STRING)
-    @Column(name = "estado_integracion")
-    private EstadoIntegracion estadoIntegracion;
+
 }

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal contenedor para detalle (contenido dinámico) -->
+    <div class="modal fade" id="modalDetalleAplicativo" tabindex="-1" aria-labelledby="modalDetalleAplicativoLabel"
+        role="dialog" aria-modal="true" th:fragment="modalDetalleAplicativo">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-info-circle fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="modalDetalleAplicativoLabel">Detalle del Aplicativo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Información general y relaciones.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="detalle-aplicativo-contenido"><!-- contenido se inyecta aquí --></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento que devuelve el controlador para mostrar detalles -->
+    <div class="container-fluid" th:fragment="detalle" th:if="${aplicativo}">
+        <div class="row g-4">
+            <div class="col-12">
+                <h6 class="text-primary border-bottom pb-2 fw-semibold">
+                    <i class="ti ti-apps me-2"></i>Información del Aplicativo
+                </h6>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2"><span class="text-muted">Nombre:</span> <span class="fw-medium"
+                        th:text="${aplicativo.nombreAplicativo}"></span></div>
+                <div class="mb-2"><span class="text-muted">Descripción:</span> <span
+                        th:text="${aplicativo.descripcionAplicativo}"></span></div>
+                <div class="mb-2"><span class="text-muted">URL:</span>
+                    <a th:if="${aplicativo.urlAplicativo}" th:href="${aplicativo.urlAplicativo}"
+                        th:text="${aplicativo.urlAplicativo}" target="_blank"></a>
+                    <span th:if="${aplicativo.urlAplicativo == null}">—</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2"><span class="text-muted">Versión:</span> <span
+                        th:text="${aplicativo.versionActual}"></span></div>
+                <div class="mb-2">
+                    <span class="text-muted">Estado:</span>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                        th:text="${aplicativo.estadoAplicativo}"></span>
+                </div>
+                <div class="mb-2">
+                    <span class="text-muted">Tipo:</span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis"
+                        th:text="${aplicativo.nombreTipoAplicativo}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asociaciones: APIs y Servidores -->
+        <div class="row g-4 mt-1">
+            <div class="col-12 d-flex align-items-center justify-content-between">
+                <h6 class="text-primary border-bottom pb-2 fw-semibold mb-0">
+                    <i class="ti ti-api me-2"></i>APIs asociadas
+                </h6>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                    th:text="${apiCards != null ? #lists.size(apiCards) : 0} + ' items'"></span>
+            </div>
+            <div class="col-12" th:if="${apiCards} == null or ${apiCards.size()} == 0">
+                <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+                    <i class="ti ti-info-circle"></i>
+                    <div>Este aplicativo no tiene APIs asociadas.</div>
+                </div>
+            </div>
+            <div class="col-12" th:if="${apiCards} != null and ${apiCards.size()} > 0">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6" th:each="api : ${apiCards}">
+                        <div class="card h-100">
+                            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-api text-primary"></i>
+                                    <span class="fw-semibold" th:text="${api['nombreApi']}">API</span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <span class="badge bg-info-subtle text-info-emphasis" th:if="${api['uso']}"
+                                        th:text="${api['uso']}">Uso</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex gap-2 align-items-baseline mb-1">
+                                    <span class="text-secondary">Descripción:</span>
+                                    <span th:text="${api['descripcionApi']} ?: '—'"></span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1">
+                                    <span class="text-secondary">URL:</span>
+                                    <a th:if="${api['urlApi']}" th:href="${api['urlApi']}" th:text="${api['urlApi']}"
+                                        target="_blank"></a>
+                                    <span th:unless="${api['urlApi']}">—</span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1">
+                                    <span class="text-secondary">Versión API:</span>
+                                    <span th:text="${api['versionApi']} ?: '—'"></span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1">
+                                    <span class="text-secondary">Autenticación:</span>
+                                    <span class="badge bg-primary-subtle text-primary-emphasis"
+                                        th:if="${api['metodoAutenticacion']}"
+                                        th:text="${api['metodoAutenticacion']}">Método</span>
+                                    <span th:unless="${api['metodoAutenticacion']}">—</span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1">
+                                    <span class="text-secondary">Versión Integración:</span>
+                                    <span th:text="${api['versionIntegracion']} ?: '—'"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 d-flex align-items-center justify-content-between mt-3">
+                <h6 class="text-primary border-bottom pb-2 fw-semibold mb-0">
+                    <i class="ti ti-server me-2"></i>Servidores asociados
+                </h6>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                    th:text="${servidoresCards != null ? #lists.size(servidoresCards) : 0} + ' items'"></span>
+            </div>
+            <div class="col-12" th:if="${servidoresCards} == null or ${servidoresCards.size()} == 0">
+                <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+                    <i class="ti ti-info-circle"></i>
+                    <div>Este aplicativo no tiene servidores asociados.</div>
+                </div>
+            </div>
+            <div class="col-12" th:if="${servidoresCards} != null and ${servidoresCards.size()} > 0">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6" th:each="srv : ${servidoresCards}">
+                        <div class="card h-100">
+                            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-server text-primary"></i>
+                                    <span class="fw-semibold" th:text="${srv['nombreServidor']}">Servidor</span>
+                                </div>
+                                <span class="badge bg-success-subtle text-success-emphasis"
+                                    th:if="${srv['estadoInstalacion']}"
+                                    th:text="${srv['estadoInstalacion']}">Estado</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
+                                        class="text-secondary">Hosting:</span> <span
+                                        th:text="${srv['hosting']} ?: '—'"></span></div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
+                                        class="text-secondary">IP:</span> <span
+                                        th:text="${srv['direccionIp']} ?: '—'"></span></div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
+                                        class="text-secondary">Puerto:</span> <span
+                                        th:text="${srv['puertoPrincipal']} ?: '—'"></span></div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1"><span class="text-secondary">Usuario
+                                        admin:</span> <span th:text="${srv['usuarioAdmin']} ?: '—'"></span></div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
+                                        class="text-secondary">Tipo:</span> <span
+                                        class="badge bg-primary-subtle text-primary-emphasis"
+                                        th:if="${srv['tipoServidor']}" th:text="${srv['tipoServidor']}">Tipo</span>
+                                    <span th:unless="${srv['tipoServidor']}">—</span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
+                                        class="text-secondary">Rol:</span> <span
+                                        th:text="${srv['rolServidorNombre']} ?: '—'"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

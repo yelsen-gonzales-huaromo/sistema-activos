@@ -1,0 +1,79 @@
+<div th:fragment="aplicativosList">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-nowrap">N°</th>
+                    <th>Nombre</th>
+                    <th class="text-nowrap">URL</th>
+                    <th class="text-nowrap">Versión</th>
+                    <th class="text-nowrap">Tipo</th>
+                    <th class="text-nowrap">Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="a, iter : ${aplicativosPage.content}">
+                    <td class="text-muted" th:text="${aplicativosPage.number * aplicativosPage.size + iter.count}"></td>
+                    <td>
+                        <div class="fw-medium" th:text="${a.nombreAplicativo}"></div>
+                        <small class="text-secondary" th:if="${a.descripcionAplicativo}" th:text="${a.descripcionAplicativo}"></small>
+                    </td>
+                    <td>
+                        <a th:if="${a.urlAplicativo}" th:href="${a.urlAplicativo}" th:text="${a.urlAplicativo}" target="_blank"></a>
+                        <span th:if="${a.urlAplicativo == null}">—</span>
+                    </td>
+                    <td th:text="${a.versionActual}"></td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary-emphasis" th:text="${a.nombreTipoAplicativo}"></span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis" th:text="${a.estadoAplicativo}"></span>
+                    </td>
+                    <td class="text-center">
+                        <div class="dropdown dropstart">
+                            <button class="btn btn-icon btn-ghost btn-sm rounded-circle bg-secondary-subtle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="ti ti-dots-vertical"></span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li sec:authorize="hasAuthority('APLICATIVOS_ACCEDER')">
+                                    <button class="dropdown-item btn-detail-aplicativo" type="button" th:attr="data-id=${a.idAplicativo}">
+                                        <i class="ti ti-eye me-2"></i>Ver detalle
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('APLICATIVOS_EDITAR')">
+                                    <button class="dropdown-item btn-edit-aplicativo" type="button" th:attr="data-id=${a.idAplicativo}">
+                                        <i class="ti ti-pencil me-2"></i>Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li sec:authorize="hasAuthority('APLICATIVOS_ELIMINAR')">
+                                    <button class="dropdown-item text-danger btn-delete-aplicativo" type="button" th:attr="data-id=${a.idAplicativo}, data-nombre=${a.nombreAplicativo}">
+                                        <i class="ti ti-trash me-2"></i>Eliminar
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${aplicativosPage.empty}">
+                    <td colspan="7" class="text-center py-5">
+                        <div class="d-flex flex-column align-items-center">
+                            <i class="ti ti-package fs-1 text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No se encontraron aplicativos</p>
+                            <small class="text-muted">Prueba con otros criterios de búsqueda o crea uno nuevo</small>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="card-footer" th:if="${!aplicativosPage.empty}">
+        <div th:replace="~{fragments/pagination :: pagination(page=${aplicativosPage}, url='/software/aplicativos', query=${query}, estado=${estado})}"></div>
+    </div>
+</div>

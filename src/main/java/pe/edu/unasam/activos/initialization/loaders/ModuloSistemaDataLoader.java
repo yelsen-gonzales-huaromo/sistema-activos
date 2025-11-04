@@ -49,7 +49,7 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         modulos.add(crearModulo("Unidades", "Unidades de medida", "ti-scale", "/equipos/unidades", 10));
 
         // ===================== SECCIÓN PRINCIPAL: SOFTWARE =====================
-        modulos.add(crearModulo("Aplicativos", "Gestión de aplicativos de software", "ti-app-window", "/aplicativos", 11));
+        modulos.add(crearModulo("Aplicativos", "Gestión de aplicativos de software", "ti-app-window", "/software/aplicativos", 11));
         modulos.add(crearModulo("Instalacion Aplicativos", "Instalaciones de aplicativos", "ti-download", "/aplicativos/instalaciones", 12));
         modulos.add(crearModulo("APIS", "APIs e integraciones", "ti-plug", "/software/apis", 13));
         modulos.add(crearModulo("Licencias", "Gestión de licencias de software", "ti-license", "/licencias", 14));

@@ -73,6 +73,8 @@ function initializeChoices() {
     // Detectar modificadores
     const hasSearch = element.hasAttribute('data-choices-search');
     const isMultiple = element.hasAttribute('data-choices-multiple') || element.hasAttribute('multiple');
+    // Nuevo modo: select múltiple profesional (no afecta los demás)
+    const isProfessionalMulti = element.hasAttribute('data-choices-multi-pro');
 
     // Configuración base
     const placeholder = element.getAttribute('placeholder');
@@ -82,7 +84,10 @@ function initializeChoices() {
     const instance = new Choices(element, {
       allowHTML: true,
       removeItemButton: removeButton,
-      searchEnabled: hasSearch,
+      // Para el modo profesional, el buscador sigue habilitado pero lo reubicamos al panel
+      searchEnabled: hasSearch || isProfessionalMulti,
+      searchChoices: hasSearch || isProfessionalMulti,
+      searchFields: ['label', 'value'],
       searchPlaceholderValue: searchPlaceholder,
       shouldSort: false,
       placeholder: !!placeholder,
@@ -94,7 +99,7 @@ function initializeChoices() {
     });
     // ADJUNTAR INSTANCIA PARA CONTROLAR ENABLE/DISABLE DESDE LA UI
     element.choices = instance;
-    if (hasSearch) {
+    if (hasSearch || isProfessionalMulti) {
       unifySearchInputBehavior(element, instance);
     }
 
@@ -117,6 +122,122 @@ function initializeChoices() {
         console.warn('Choices highlight sync warning:', err);
       }
     });
+
+    // Multiselect con búsqueda: usar un input propio en el header y sincronizar con el interno de Choices
+    if (isMultiple && (hasSearch || isProfessionalMulti)) {
+      try {
+        const container = element.closest('.choices');
+        if (container) {
+          container.classList.add('choices--multi', 'choices--panel');
+        }
+
+        const ensureDropdownHead = () => {
+          const cont = element.closest('.choices');
+          if (!cont) return null;
+          const dropdown = cont.querySelector('.choices__list--dropdown, .choices__list[aria-expanded]');
+          if (!dropdown) return null;
+          let head = dropdown.querySelector('.choices__dropdown-head');
+          if (!head) {
+            head = document.createElement('div');
+            head.className = 'choices__dropdown-head';
+            dropdown.prepend(head);
+          }
+          return head;
+        };
+
+        const getInternalSearchInput = () => {
+          const cont = element.closest('.choices');
+          return cont?.querySelector('.choices__inner .choices__input') || null;
+        };
+
+        const ensureHeaderSearchInput = () => {
+          const head = ensureDropdownHead();
+          if (!head) return null;
+          let headerInput = head.querySelector('.choices-search-input');
+          if (!headerInput) {
+            headerInput = document.createElement('input');
+            headerInput.type = 'search';
+            headerInput.className = 'choices-search-input';
+            headerInput.placeholder = element.dataset.searchPlaceholder || 'Buscar...';
+            head.appendChild(headerInput);
+          }
+          return headerInput;
+        };
+
+        const wireSync = () => {
+          let internal = getInternalSearchInput();
+          let header = ensureHeaderSearchInput();
+          if (!header) return;
+
+          // Reintentar obtener el input interno si aún no existe
+          const ensureInternal = () => {
+            internal = getInternalSearchInput();
+            return !!internal;
+          };
+
+          // Sincronizar valor hacia el input interno y disparar eventos que Choices escucha
+          const syncToInternal = () => {
+            if (!ensureInternal()) return;
+            try {
+              internal.value = header.value;
+              // Choices escucha 'input' y/o 'keyup' según el modo
+              internal.dispatchEvent(new Event('input', { bubbles: true }));
+              internal.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Unidentified' }));
+              // Algunos navegadores usan 'search' en inputs type=search
+              internal.dispatchEvent(new Event('search', { bubbles: true }));
+            } catch (_) {}
+
+            // Filtro manual como respaldo: no interfiere con el select simple
+            try {
+              const cont = element.closest('.choices');
+              const dropdown = cont?.querySelector('.choices__list--dropdown, .choices__list[aria-expanded]');
+              const list = dropdown?.querySelector('.choices__list');
+              if (dropdown && list) {
+                const q = (header.value || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+                let visibleCount = 0;
+                dropdown.querySelectorAll('.choices__item--choice').forEach((node) => {
+                  const text = (node.textContent || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+                  const match = !q || text.includes(q);
+                  node.style.display = match ? '' : 'none';
+                  if (match) visibleCount++;
+                });
+                // Marcar estado de "sin resultados"
+                cont?.classList.toggle('has-no-results', visibleCount === 0);
+              }
+            } catch (_) {}
+          };
+
+          header.addEventListener('input', syncToInternal);
+          header.addEventListener('keyup', syncToInternal);
+
+          // Sincronizar al abrir y enfocar
+          element.addEventListener('showDropdown', () => {
+            try {
+              header = ensureHeaderSearchInput() || header;
+              ensureInternal();
+              if (header && internal) {
+                header.value = internal.value || '';
+                setTimeout(() => { try { header.focus(); } catch (_) {} }, 0);
+              }
+            } catch (_) {}
+          });
+
+          // Mantener placeholder visible cuando no hay chips seleccionados
+          element.addEventListener('change', () => {
+            const cont = element.closest('.choices');
+            const listMultiple = cont?.querySelector('.choices__list--multiple');
+            if (listMultiple) {
+              const ph = element.getAttribute('placeholder') || 'Selecciona opciones';
+              listMultiple.setAttribute('data-placeholder', ph);
+            }
+          });
+        };
+
+        wireSync();
+      } catch (err) {
+        console.warn('Multi profesional init warning:', err);
+      }
+    }
   });
 
   // Inicializar selects con colores (si los tienes)
