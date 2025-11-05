@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalEditarLicencia" tabindex="-1" aria-labelledby="editarLicenciaLabel"
+        aria-hidden="true" th:fragment="modalEditarLicencia">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-license fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="editarLicenciaLabel">Editar licencia</h5>
+                            <p class="fs-10 mb-0 text-white-50">Actualiza la información de la licencia.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="editar-licencia-contenido">
+                    <!-- El contenido del formulario de edición se carga dinámicamente vía AJAX -->
+                    <div class="d-flex justify-content-center p-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento de formulario de edición (servido por el controlador) -->
+    <div th:fragment="editarForm(editForm, tipoLicencias, activos, estadoLicencias)">
+        <form th:action="@{/software/licencias/update/{id}(id=${editForm.idLicencia})}" method="post"
+            th:object="${editForm}" id="formEditarLicencia" class="needs-validation" novalidate
+            data-create-activo-url="/software/activos/create-inline">
+            <input type="hidden" th:field="*{idLicencia}" />
+            <div class="mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="mb-0">Registrar nuevo Activo <span class="badge bg-info ms-2">Opcional</span></h6>
+                    <button type="button" class="btn btn-sm btn-outline-info" id="toggleInlineActivoEditar">
+                        <i class="ti ti-plus"></i>
+                        <span class="ms-1">Mostrar</span>
+                    </button>
+                </div>
+                <div id="inlineActivoWrapperEditar" class="card border-info d-none">
+                    <div class="card-body">
+                        <form id="formCrearActivoInlineEditar" class="row g-3 needs-validation" novalidate>
+                            <div class="col-md-4">
+                                <label class="form-label">Código de activo</label>
+                                <input type="text" class="form-control" name="codigoActivo" maxlength="30" required
+                                    placeholder="Ej. ACT-0001">
+                                <div class="invalid-feedback">Ingresa el código del activo</div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Observaciones</label>
+                                <textarea class="form-control" name="observaciones" rows="2"
+                                    placeholder="Notas opcionales"></textarea>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-info" id="btnGuardarActivoInlineEditar">
+                                    <span class="spinner-border spinner-border-sm me-2 d-none"
+                                        id="spinnerActivoInlineEditar" role="status" aria-hidden="true"></span>
+                                    <i class="ti ti-device-floppy me-1"></i>Guardar activo y seleccionar
+                                </button>
+                            </div>
+                        </form>
+                        <div class="alert alert-danger mt-3 d-none" id="errorInlineActivoEditar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Tipo de licencia</label>
+                    <select class="form-select" th:field="*{idTipoLicencia}" data-choices required>
+                        <option value="">Seleccione un tipo</option>
+                        <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
+                            th:text="${t.nombreTipoLicencia}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{idTipoLicencia}">Campo requerido</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Activo</label>
+                    <select class="form-select" th:field="*{idActivo}" data-choices required>
+                        <option value="">Seleccione un activo</option>
+                        <option th:each="a : ${activos}" th:value="${a.idActivo}" th:text="${a.codigoActivo}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{idActivo}">Campo requerido</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Aplicativo</label>
+                    <select class="form-select" th:field="*{idAplicativo}" data-choices>
+                        <option value="">Seleccione un aplicativo</option>
+                        <option th:each="ap : ${aplicativos}" th:value="${ap.idAplicativo}"
+                                th:text="${ap.nombreAplicativo}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{idAplicativo}">Seleccione un aplicativo</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Clave de licencia</label>
+                    <input type="text" class="form-control" th:field="*{claveLicencia}" placeholder="Ej. XXXX-XXXX-XXXX"
+                        maxlength="60" required>
+                    <div class="invalid-feedback" th:errors="*{claveLicencia}">Campo requerido</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Cantidad total</label>
+                    <input type="number" class="form-control" th:field="*{cantidadLicencia}" min="1" step="1" required>
+                    <div class="invalid-feedback" th:errors="*{cantidadLicencia}">Ingrese un número válido</div>
+                </div>
+                <!-- Disponible se ajusta automáticamente según la nueva cantidad en backend -->
+
+                <!-- Campo de precio de licencia eliminado: se gestiona en Activo -->
+                <!-- Fechas pertenecen al Activo; no se gestionan en la licencia -->
+
+                <!-- Estado de licencia es ACTIVO por defecto y no editable -->
+
+                <!-- Descripción no soportada en Licencia -->
+            </div>
+            <div class="mt-4 d-flex justify-content-end">
+                <button type="button" class="btn btn-ghost-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btnActualizarLicencia">
+                    <i class="ti ti-device-floppy me-1"></i>Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('modalEditarLicencia');
+            if (!modalEl) return;
+            modalEl.addEventListener('shown.bs.modal', function () {
+                const form = modalEl.querySelector('#formEditarLicencia');
+                if (!form) return;
+                const activoSelect = form.querySelector("select[name='idActivo']");
+                const toggleBtn = form.querySelector('#toggleInlineActivoEditar');
+                const wrapper = form.querySelector('#inlineActivoWrapperEditar');
+                const activoForm = form.querySelector('#formCrearActivoInlineEditar');
+                const spinner = form.querySelector('#spinnerActivoInlineEditar');
+                const errorBox = form.querySelector('#errorInlineActivoEditar');
+
+                function showInline(b) {
+                    if (b) { wrapper.classList.remove('d-none'); toggleBtn.querySelector('span').textContent = 'Ocultar'; }
+                    else { wrapper.classList.add('d-none'); toggleBtn.querySelector('span').textContent = 'Mostrar'; }
+                }
+                toggleBtn?.addEventListener('click', () => {
+                    const isHidden = wrapper.classList.contains('d-none');
+                    showInline(isHidden);
+                });
+
+                activoForm?.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    errorBox.classList.add('d-none');
+                    const fd = new FormData(activoForm);
+                    const payload = {
+                        codigoActivo: (fd.get('codigoActivo') || '').toString().trim(),
+                        observaciones: (fd.get('observaciones') || '').toString().trim()
+                    };
+
+                    if (!payload.codigoActivo) {
+                        activoForm.classList.add('was-validated');
+                        return;
+                    }
+
+                    const url = form.getAttribute('data-create-activo-url') || '/software/activos/create-inline';
+                    spinner.classList.remove('d-none');
+                    fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        body: JSON.stringify(payload)
+                    })
+                        .then(async (res) => {
+                            const text = await res.text();
+                            let data;
+                            try { data = JSON.parse(text); } catch (_) { data = null; }
+                            if (!res.ok) throw new Error(data?.message || text || ('Error ' + res.status));
+                            if (!data?.idActivo) throw new Error('Respuesta inválida del servidor');
+
+                            const option = document.createElement('option');
+                            option.value = String(data.idActivo);
+                            option.textContent = (data.codigoActivo || 'Activo');
+                            activoSelect?.appendChild(option);
+                            activoSelect.value = option.value;
+                            if (window.reinitializeChoices) window.reinitializeChoices();
+                            showInline(false);
+                        })
+                        .catch((err) => {
+                            errorBox.textContent = 'No se pudo registrar el activo: ' + (err?.message || err);
+                            errorBox.classList.remove('d-none');
+                        })
+                        .finally(() => {
+                            spinner.classList.add('d-none');
+                        });
+                });
+            });
+        });
+    </script>
+    <!-- Cierra el documento natural de Thymeleaf -->
+</body>
+
+</html>

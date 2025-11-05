@@ -33842,3 +33842,72 @@ html.collapsed .brand-logo .logo-collapsed {
     font-weight: normal;
     font-display: swap;
 }
+
+/* =============================================
+   Dropzone: variables de color por tema (Light/Dark)
+   Todas las UI de Dropzone deben usar estas vars.
+   ============================================= */
+:root,
+[data-bs-theme="light"] {
+    /* Contenedor */
+    --dz-container-bg: var(--ds-white);
+    --dz-container-border: var(--ds-border-color);
+    --dz-hover-border: var(--ds-primary);
+    --dz-hover-bg: var(--ds-primary-bg-subtle);
+    --dz-hover-ring: 0 0 0 3px rgba(var(--ds-primary-rgb), 0.12) inset;
+
+    /* Mensaje / ícono */
+    --dz-message-color: var(--ds-secondary-color);
+    --dz-icon-color: var(--ds-primary);
+
+    /* Tarjeta de preview */
+    --dz-card-bg: var(--ds-gray-100);
+    --dz-card-border: var(--ds-border-color);
+    --dz-card-text: var(--ds-gray-800);
+    --dz-card-subtext: var(--ds-gray-600);
+
+    /* Progreso */
+    --dz-progress-bg: var(--ds-gray-200);
+    --dz-progress-fill: linear-gradient(90deg, var(--ds-link-color), var(--ds-link-hover-color));
+
+    /* Botón eliminar */
+    --dz-remove-bg: var(--ds-gray-200);
+    --dz-remove-bg-hover: var(--ds-gray-300);
+    --dz-remove-color: var(--ds-gray-800);
+
+    /* Errores */
+    --dz-error-bg: var(--ds-danger);
+    --dz-error-color: #fff;
+}
+
+[data-bs-theme="dark"] {
+    /* Contenedor */
+    --dz-container-bg: var(--ds-tertiary-bg);
+    --dz-container-border: var(--ds-border-color);
+    --dz-hover-border: var(--ds-link-hover-color);
+    --dz-hover-bg: var(--ds-primary-bg-subtle);
+    --dz-hover-ring: 0 0 0 3px rgba(var(--ds-link-color-rgb, 0,74,153), 0.18) inset;
+
+    /* Mensaje / ícono */
+    --dz-message-color: var(--ds-secondary-color);
+    --dz-icon-color: var(--ds-link-color);
+
+    /* Tarjeta de preview */
+    --dz-card-bg: rgba(255, 255, 255, 0.06);
+    --dz-card-border: rgba(255, 255, 255, 0.1);
+    --dz-card-text: rgba(255, 255, 255, 0.85);
+    --dz-card-subtext: rgba(255, 255, 255, 0.6);
+
+    /* Progreso */
+    --dz-progress-bg: rgba(255, 255, 255, 0.12);
+    --dz-progress-fill: linear-gradient(90deg, var(--ds-link-color), var(--ds-link-hover-color));
+
+    /* Botón eliminar */
+    --dz-remove-bg: rgba(255, 255, 255, 0.08);
+    --dz-remove-bg-hover: rgba(255, 255, 255, 0.12);
+    --dz-remove-color: rgba(255, 255, 255, 0.85);
+
+    /* Errores */
+    --dz-error-bg: #b10606;
+    --dz-error-color: #fff;
+}

@@ -10,7 +10,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import pe.edu.unasam.activos.common.enums.EstadoLicencia;
 import pe.edu.unasam.activos.modules.activos.domain.Activo;
 import pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -30,17 +29,14 @@ public class Licencia {
     @Column(name = "idlicencia")
     private Integer idLicencia;
     
-    @Column(name = "clave_licencia", length = 100)
+    @Column(name = "clave_licencia", length = 100, nullable = false, unique = true)
     private String claveLicencia;
     
-    @Column(name = "cantidad_licencia")
+    @Column(name = "cantidad_licencia", nullable = false)
     private Integer cantidadLicencia;
 
-    @Column(name = "cantidad_disponible")
+    @Column(name = "cantidad_disponible", nullable = false)
     private Integer cantidadDisponible;
-    
-    @Column(name = "precio_licencia", precision = 9, scale = 2)
-    private BigDecimal precioLicencia;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_licencia")

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="licenciaList" id="licencia-list-fragment">
+
+    <!-- Tabla de Licencias -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:60px">N°</th>
+                    <th>Aplicativo</th>
+                    <th>Clave</th>
+                    <th class="text-end">Cantidad</th>
+                    <th>Compra</th>
+                    <th>Expira</th>
+                    <th>Tipo de licencia</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="licencia, iter : ${licenciaPage.content}">
+                    <td>
+                        <span th:text="${(licenciaPage.number * licenciaPage.size) + iter.index + 1}">1</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-column">
+                            <span th:text="${licencia.nombreAplicativo}">Aplicativo</span>
+                            <small class="text-secondary" th:text="${licencia.nombreTipoAplicativo}">Tipo</small>
+                            <small class="text-secondary" th:text="${licencia.nombreOrigen} ?: '—'">Origen</small>
+                            <small class="text-secondary" th:text="${licencia.nombreProveedor} ?: '—'">Proveedor</small>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="#" class="text-decoration-none" data-bs-toggle="modal"
+                            data-bs-target="#modalDetalleLicencia" th:attr="data-id=${licencia.idLicencia}"
+                            th:attrappend="data-licencia-clave=${licencia.claveLicencia}">
+                            <i class="ti ti-key me-1"></i>
+                            <span th:text="${licencia.claveLicencia}">ABC-123</span>
+                        </a>
+                    </td>
+                    <td class="text-end" th:text="${licencia.cantidadLicencia}">0</td>
+                    <td th:text="${#temporals.format(licencia.fechaAdquisicionActivo, 'dd/MM/yyyy')}">--/--/----</td>
+                    <td th:text="${#temporals.format(licencia.fechaExpiracionActivo, 'dd/MM/yyyy')}">--/--/----</td>
+                    <td th:text="${licencia.tipoLicencia}">Tipo</td>
+                    <td>
+                        <span class="badge" th:classappend="${licencia.estadoLicencia == 'VIGENTE' 
+                                ? 'bg-success-subtle text-success-emphasis' 
+                                : (licencia.estadoLicencia == 'EXPIRADA' 
+                                    ? 'bg-danger-subtle text-danger-emphasis' 
+                                    : 'bg-secondary-subtle text-secondary-emphasis') }"
+                            th:text="${licencia.estadoLicencia}">Estado</span>
+                    </td>
+                    <td class="text-center">
+                        <div class="dropdown dropstart">
+                            <button class="btn btn-icon btn-ghost btn-sm rounded-circle bg-secondary-subtle"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="ti ti-dots-vertical"></span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalDetalleLicencia" th:attr="data-id=${licencia.idLicencia}"
+                                        th:attrappend="data-licencia-clave=${licencia.claveLicencia}">
+                                        <i class="ti ti-eye me-2"></i>Ver detalle
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('LICENCIAS_EDITAR')">
+                                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalEditarLicencia" th:attr="data-id=${licencia.idLicencia}">
+                                        <i class="ti ti-pencil me-2"></i>Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li sec:authorize="hasAuthority('LICENCIAS_ELIMINAR')">
+                                    <button class="dropdown-item text-danger" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalEliminarLicencia" th:attr="data-id=${licencia.idLicencia}"
+                                        th:attrappend="data-licencia-clave=${licencia.claveLicencia}">
+                                        <i class="ti ti-trash me-2"></i>Eliminar
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Mensaje cuando no hay resultados -->
+                <tr th:if="${licenciaPage.empty}">
+                    <td colspan="9" class="text-center py-5">
+                        <div class="d-flex flex-column align-items-center">
+                            <i class="ti ti-key-off fs-1 text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No se encontraron licencias</p>
+                            <small class="text-muted">Intenta ajustar los filtros de búsqueda</small>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación propia de Licencias -->
+    <div class="card-footer" th:if="${!licenciaPage.empty}">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pagination-controls"
+            th:attr="data-current-page=${licenciaPage.number}, data-current-size=${licenciaPage.size}">
+            <!-- Info -->
+            <div class="text-secondary small d-none d-md-block">
+                Mostrando
+                <span class="fw-semibold"
+                    th:text="${licenciaPage.empty ? 0 : licenciaPage.number * licenciaPage.size + 1}"></span>
+                a
+                <span class="fw-semibold"
+                    th:text="${licenciaPage.number * licenciaPage.size + licenciaPage.numberOfElements}"></span>
+                de
+                <span class="fw-semibold" th:text="${licenciaPage.totalElements}"></span>
+                resultados
+            </div>
+
+            <!-- Controles -->
+            <div class="d-flex flex-column flex-sm-row align-items-center gap-3">
+                <div class="d-flex align-items-center">
+                    <label for="pageSizeSelect"
+                        class="form-label text-nowrap me-2 mb-0 small d-none d-sm-block">Mostrar:</label>
+                    <select id="pageSizeSelect" name="size" class="form-select" data-choices>
+                        <option th:each="s : ${pageSizes}" th:value="${s}" th:text="${s}"
+                            th:selected="${s == licenciaPage.size}"></option>
+                    </select>
+                </div>
+
+                <ul class="pagination pagination-sm mb-0">
+                    <!-- Anterior -->
+                    <li class="page-item" th:classappend="${licenciaPage.first ? 'disabled' : ''}">
+                        <a class="page-link"
+                            th:href="@{/software/licencias(page=${licenciaPage.number - 1}, size=${licenciaPage.size}, query=${query}, estado=${estado}, tipoLicenciaId=${tipoLicenciaId})}">Anterior</a>
+                    </li>
+
+                    <!-- Números -->
+                    <th:block th:with="
+                        totalPages=${licenciaPage.totalPages},
+                        currentPage=${licenciaPage.number},
+                        startPage=${T(java.lang.Math).max(0, currentPage - 1)},
+                        endPage=${T(java.lang.Math).min(totalPages - 1, currentPage + 1)}">
+
+                        <li class="page-item" th:if="${startPage > 0}">
+                            <a class="page-link"
+                                th:href="@{/software/licencias(page=0, size=${licenciaPage.size}, query=${query}, estado=${estado}, tipoLicenciaId=${tipoLicenciaId})}">1</a>
+                        </li>
+                        <li class="page-item disabled" th:if="${startPage > 1}"><span class="page-link">...</span></li>
+
+                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                            th:classappend="${i == currentPage ? 'active' : ''}">
+                            <a class="page-link"
+                                th:href="@{/software/licencias(page=${i}, size=${licenciaPage.size}, query=${query}, estado=${estado}, tipoLicenciaId=${tipoLicenciaId})}"
+                                th:text="${i + 1}"></a>
+                        </li>
+
+                        <li class="page-item disabled" th:if="${endPage < totalPages - 2}"><span
+                                class="page-link">...</span></li>
+                        <li class="page-item" th:if="${endPage < totalPages - 1}">
+                            <a class="page-link"
+                                th:href="@{/software/licencias(page=${totalPages - 1}, size=${licenciaPage.size}, query=${query}, estado=${estado}, tipoLicenciaId=${tipoLicenciaId})}"
+                                th:text="${totalPages}"></a>
+                        </li>
+                    </th:block>
+
+                    <!-- Siguiente -->
+                    <li class="page-item" th:classappend="${licenciaPage.last ? 'disabled' : ''}">
+                        <a class="page-link"
+                            th:href="@{/software/licencias(page=${licenciaPage.number + 1}, size=${licenciaPage.size}, query=${query}, estado=${estado}, tipoLicenciaId=${tipoLicenciaId})}">Siguiente</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

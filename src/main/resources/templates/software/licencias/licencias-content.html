@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="mb-2 h2">Gestión de Licencias</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Software</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Licencias</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card" id="licencia-content-wrapper">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Listado de Licencias</h5>
+                <p class="mb-0 text-secondary small">Administra las licencias de software asociadas a activos.</p>
+            </div>
+            <div sec:authorize="hasAuthority('LICENCIAS_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalCrearLicencia">
+                    <i class="ti ti-plus me-1"></i> Nueva Licencia
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/software/licencias}" method="get" class="row g-3 py-2">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" placeholder="Buscar por aplicativo, clave de licencia..."
+                        th:value="${query}" name="query" id="searchInput">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="tipoLicenciaId" name="tipoLicenciaId" data-choices>
+                        <option value="">Tipo de licencias</option>
+                        <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
+                            th:text="${t.tipoLicencia}" th:selected="${tipoLicenciaId == t.idTipoLicencia}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="estado" name="estado" data-choices>
+                        <option value="">Todos los estados</option>
+                        <option th:each="e : ${estadoLicencias}" th:value="${e.name()}" th:text="${e.name()}"
+                            th:selected="${estado == e}">
+                        </option>
+                    </select>
+                </div>
+            </form>
+
+            <div id="licencia-list-container" class="pt-2">
+                <div th:replace="~{software/licencias/licencias-list :: licenciaList}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!--
+    <div th:replace="~{software/licencias/modal/crearModal :: modalCrear}"></div>
+    <div th:replace="~{software/licencias/modal/editarModal :: modalEditarLicencia}"></div>
+    <div th:replace="~{software/licencias/modal/eliminarModal :: modalEliminar}"></div>
+    <div th:replace="~{software/licencias/modal/detalleModal :: modalDetalle}"></div>
+    -->
+
+    <div th:replace="~{software/licencias/modal/crearModal :: modalCrear}"></div>
+    <div th:replace="~{software/licencias/modal/detalleModal :: modalDetalle}"></div>
+    <div th:replace="~{software/licencias/modal/eliminarModal :: modalEliminar}"></div>
+
+    <!-- Script del wizard de licencias -->
+    <script src="/js/formsData/form-licencia.js"></script>
+    <script src="/js/common/dropzone-helper.js"></script>
+    <script src="/js/modules/licencias-dropzone.js"></script>
+    
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const listContainer = document.getElementById('licencia-list-container');
+            const searchInput = document.getElementById('searchInput');
+            const tipoSelect = document.getElementById('tipoLicenciaId');
+            const activoSelect = document.getElementById('activoId');
+            const estadoSelect = document.getElementById('estado');
+
+            let debounceTimer;
+            let controller;
+
+            function getPageKey() { return 'pageSize:/software/licencias'; }
+            function getPreferredPageSize() {
+                try { const raw = localStorage.getItem(getPageKey()); const n = parseInt(raw, 10); return Number.isFinite(n) && n > 0 ? n : null; } catch (e) { return null; }
+            }
+            function setPreferredPageSize(size) {
+                try { const n = parseInt(size, 10); if (Number.isFinite(n) && n > 0) localStorage.setItem(getPageKey(), String(n)); } catch (e) { }
+            }
+
+            function toFragmentUrl(href) {
+                const u = new URL(href, window.location.origin);
+                u.searchParams.set('fragment', 'true');
+                return u.pathname + '?' + u.searchParams.toString();
+            }
+            function sanitizeUrlForHistory(href) {
+                const u = new URL(href, window.location.origin);
+                u.searchParams.delete('fragment');
+                const params = u.searchParams.toString();
+                return u.pathname + (params ? ('?' + params) : '');
+            }
+
+            function fetchLicenciasByHref(href) {
+                if (!listContainer) return;
+                if (controller) controller.abort();
+                controller = new AbortController();
+
+                listContainer.classList.add('loading');
+                const fragmentUrl = toFragmentUrl(href);
+
+                return fetch(fragmentUrl, {
+                    signal: controller.signal,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const serverText = await response.text();
+                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                        }
+                        return response.text();
+                    })
+                    .then((html) => {
+                        listContainer.innerHTML = html;
+                        if (window.reinitializeChoices) window.reinitializeChoices();
+                        const tooltipTriggerList = listContainer.querySelectorAll('[data-bs-toggle="tooltip"]');
+                        [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
+                        history.pushState(null, '', sanitizeUrlForHistory(href));
+                    })
+                    .catch((error) => {
+                        if (error.name !== 'AbortError') {
+                            console.error('Error al cargar licencias:', error);
+                            listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar las licencias. Por favor, recarga la página.</div>';
+                        }
+                    })
+                    .finally(() => {
+                        listContainer.classList.remove('loading');
+                    });
+            }
+
+            function buildHrefFromLocation(overrides = {}) {
+                const u = new URL(window.location.href);
+                if (!u.pathname.endsWith('/software/licencias')) u.pathname = '/software/licencias';
+
+                if (overrides.query !== undefined) {
+                    const q = (overrides.query || '').trim();
+                    if (q) u.searchParams.set('searchKey', q);
+                    else u.searchParams.delete('searchKey');
+                }
+                // Mantener compatibilidad: usar 'query' como parámetro en servidor
+                if (u.searchParams.has('searchKey')) {
+                    const v = u.searchParams.get('searchKey');
+                    u.searchParams.delete('searchKey');
+                    if (v) u.searchParams.set('query', v);
+                }
+
+                if (overrides.tipoLicenciaId !== undefined) {
+                    const v = overrides.tipoLicenciaId;
+                    if (v) u.searchParams.set('tipoLicenciaId', v);
+                    else u.searchParams.delete('tipoLicenciaId');
+                }
+                if (overrides.estado !== undefined) {
+                    const v = overrides.estado;
+                    if (v) u.searchParams.set('estado', v);
+                    else u.searchParams.delete('estado');
+                }
+
+                if (overrides.page !== undefined) u.searchParams.set('page', String(overrides.page));
+                else if (!u.searchParams.has('page')) u.searchParams.set('page', '0');
+
+                if (overrides.size !== undefined) u.searchParams.set('size', String(overrides.size));
+                else if (!u.searchParams.has('size')) {
+                    const defaultSize = window.APP_CONFIG?.pagination?.defaultSize || 10;
+                    u.searchParams.set('size', String(defaultSize));
+                }
+
+                return u.href;
+            }
+
+            (function applyStoredSizeOnLoad() {
+                const stored = getPreferredPageSize();
+                if (!stored) return;
+                const url = new URL(window.location.href);
+                let currentSize = parseInt(url.searchParams.get('size') || '', 10);
+                if (!Number.isFinite(currentSize) || currentSize <= 0) {
+                    const selectEl = document.getElementById('pageSizeSelect');
+                    currentSize = selectEl ? parseInt(selectEl.value, 10) : (window.APP_CONFIG?.pagination?.defaultSize || 10);
+                }
+                if (stored && stored !== currentSize) {
+                    const selectEl = document.getElementById('pageSizeSelect');
+                    if (selectEl) selectEl.value = String(stored);
+                    const href = buildHrefFromLocation({ size: stored, page: 0 });
+                    fetchLicenciasByHref(href);
+                }
+            })();
+
+            searchInput?.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const href = buildHrefFromLocation({ query: (searchInput.value || '').trim(), page: 0 });
+                    fetchLicenciasByHref(href);
+                }, 350);
+            });
+            tipoSelect?.addEventListener('change', () => {
+                const href = buildHrefFromLocation({ tipoLicenciaId: tipoSelect.value || '', page: 0 });
+                fetchLicenciasByHref(href);
+            });
+            // activoSelect no se usa en Licencias; dejar seguro
+            estadoSelect?.addEventListener('change', () => {
+                const href = buildHrefFromLocation({ estado: estadoSelect.value || '', page: 0 });
+                fetchLicenciasByHref(href);
+            });
+
+            listContainer?.addEventListener('click', (e) => {
+                const pageLink = e.target.closest('a.page-link');
+                if (pageLink && !pageLink.closest('.disabled')) {
+                    e.preventDefault();
+                    fetchLicenciasByHref(pageLink.href);
+                }
+            });
+            listContainer?.addEventListener('change', (e) => {
+                if (e.target && e.target.id === 'pageSizeSelect') {
+                    const newSize = parseInt(e.target.value, 10);
+                    if (Number.isFinite(newSize) && newSize > 0) setPreferredPageSize(newSize);
+                    const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
+                    fetchLicenciasByHref(href);
+                }
+            });
+
+            window.LicenciasTable = { fetchByUrl: fetchLicenciasByHref };
+        });
+    </script>
+
+    
+    <!-- Scripts de manejo de modales y mensajes (paridad con Responsables) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Inicializa el wizard al mostrar el modal de creación
+            const modalCrearEl = document.getElementById('modalCrearLicencia');
+            if (modalCrearEl) {
+                modalCrearEl.addEventListener('show.bs.modal', function () {
+                    // Cargar opciones dinámicas para los selects desde el backend
+                    (function loadLicenciaSelectOptions(modalEl){
+                        const selAplicativo = modalEl.querySelector('select[name="idAplicativo"]');
+                        const selTipo = modalEl.querySelector('select[name="idTipoLicencia"]');
+                        const selOrigen = modalEl.querySelector('select[name="idOrigen"]');
+                        const selProveedor = modalEl.querySelector('select[name="idProveedor"]');
+                        if (!selAplicativo && !selTipo && !selOrigen && !selProveedor) return;
+
+                        function setOptions(selectEl, items, placeholder){
+                            if (!selectEl) return;
+                            const prev = selectEl.value || '';
+                            const data = [{ value: '', label: placeholder, selected: !prev }].concat((items||[]).map(i => ({ value: String(i.id), label: i.label })));
+                            try {
+                                if (selectEl.choices && typeof selectEl.choices.clearChoices === 'function'){
+                                    selectEl.choices.clearChoices();
+                                    selectEl.choices.setChoices(data, 'value', 'label', true);
+                                } else {
+                                    selectEl.innerHTML = data.map(d => `<option value="${d.value}"${d.selected? ' selected':''}>${d.label}</option>`).join('');
+                                }
+                                if (prev){
+                                    if (selectEl.choices && typeof selectEl.choices.setChoiceByValue === 'function') selectEl.choices.setChoiceByValue(String(prev));
+                                    else selectEl.value = String(prev);
+                                }
+                            } catch(e) { /* noop */ }
+                        }
+
+                        fetch('/software/licencias/options', { headers: { 'X-Requested-With': 'XMLHttpRequest' }})
+                            .then(r => r.json())
+                            .then(json => {
+                                setOptions(selAplicativo, json?.aplicativos, 'Seleccione aplicativo');
+                                setOptions(selTipo, json?.tipoLicencias, 'Seleccione tipo');
+                                setOptions(selOrigen, json?.origenes, 'Seleccione origen');
+                                setOptions(selProveedor, json?.proveedores, 'Seleccione proveedor');
+                                if (window.reinitializeChoices) window.reinitializeChoices(modalEl);
+                            })
+                            .catch(() => { if (window.reinitializeChoices) window.reinitializeChoices(modalEl); });
+                    })(modalCrearEl);
+                    if (window.LicenciaForm && typeof window.LicenciaForm.initCrear === 'function') {
+                        window.LicenciaForm.initCrear(modalCrearEl);
+                    }
+                });
+            }
+
+            const flashContainer = document.getElementById('flash-messages');
+            if (flashContainer) {
+                const errorLicenciaId = flashContainer.dataset.errorLicenciaId;
+                if (errorLicenciaId) {
+                    const modalEditarEl = document.getElementById('modalEditarLicencia');
+                    if (modalEditarEl) {
+                        modalEditarEl.setAttribute('data-open-licencia-id', errorLicenciaId);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEditarEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const modalCrearError = flashContainer.dataset.modalCrearError;
+                if (modalCrearError) {
+                    const modalCrearEl = document.getElementById('modalCrearLicencia');
+                    if (modalCrearEl) {
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
+                        modalInstance.show();
+                    }
+                }
+
+                const errorLicenciaDeleteId = flashContainer.dataset.errorLicenciaDeleteId;
+                const errorLicenciaDeleteNombre = flashContainer.dataset.errorLicenciaDeleteNombre;
+                if (errorLicenciaDeleteId && errorLicenciaDeleteNombre) {
+                    const modalEliminarEl = document.getElementById('modalEliminarLicencia');
+                    if (modalEliminarEl) {
+                        modalEliminarEl.setAttribute('data-open-licencia-id', errorLicenciaDeleteId);
+                        modalEliminarEl.setAttribute('data-open-licencia-nombre', errorLicenciaDeleteNombre);
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEliminarEl);
+                        modalInstance.show();
+                    }
+                }
+            }
+
+            // Detalle: carga dinámica del contenido
+            const modalDetalleEl = document.getElementById('modalDetalleLicencia');
+            if (modalDetalleEl) {
+                const detalleContenido = document.getElementById('detalle-licencia-contenido');
+                modalDetalleEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const licenciaId = button?.getAttribute('data-id');
+                    if (!licenciaId || !detalleContenido) return;
+                    detalleContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>`;
+                    fetch(`/software/licencias/detalle/${licenciaId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(async (response) => {
+                            if (!response.ok) {
+                                const serverText = await response.text();
+                                throw new Error(serverText || ('Error ' + response.status));
+                            }
+                            return response.text();
+                        })
+                        .then(html => {
+                            detalleContenido.innerHTML = html;
+                            if (window.reinitializeChoices) window.reinitializeChoices(detalleContenido);
+                        })
+                        .catch(err => {
+                            detalleContenido.innerHTML = `<div class="alert alert-danger m-3"><i class="ti ti-alert-circle me-2"></i>No se pudo cargar el detalle: ${err?.message || err}</div>`;
+                        });
+                });
+            }
+
+            // Editar: carga dinámica del formulario
+            const modalEditarEl = document.getElementById('modalEditarLicencia');
+            if (modalEditarEl) {
+                const editarContenido = document.getElementById('editar-licencia-contenido');
+                modalEditarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const openId = modalEditarEl.getAttribute('data-open-licencia-id');
+                    const licenciaId = button?.getAttribute('data-id') || openId;
+                    if (!licenciaId || !editarContenido) return;
+                    editarContenido.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>`;
+                    fetch(`/software/licencias/editar/${licenciaId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(async (response) => {
+                            if (!response.ok) {
+                                const serverText = await response.text();
+                                throw new Error(serverText || ('Error ' + response.status));
+                            }
+                            return response.text();
+                        })
+                        .then(html => {
+                            editarContenido.innerHTML = html;
+                            if (window.reinitializeChoices) window.reinitializeChoices(editarContenido);
+                            modalEditarEl.removeAttribute('data-open-licencia-id');
+                        })
+                        .catch(err => {
+                            editarContenido.innerHTML = `<div class="alert alert-danger m-3"><i class="ti ti-alert-circle me-2"></i>No se pudo cargar la información: ${err?.message || err}</div>`;
+                        });
+                });
+            }
+
+            // Eliminar: asigna nombre dinámico y action del form; soporta apertura programática
+            const modalEliminarEl = document.getElementById('modalEliminarLicencia');
+            if (modalEliminarEl) {
+                modalEliminarEl.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    const openId = modalEliminarEl.getAttribute('data-open-licencia-id');
+                    const openNombre = modalEliminarEl.getAttribute('data-open-licencia-nombre');
+                    const licenciaId = (button?.getAttribute('data-id')) || openId;
+                    const licenciaNombre = (button?.getAttribute('data-licencia-clave')) || openNombre;
+                    if (!licenciaId) return;
+                    const nombreEl = modalEliminarEl.querySelector('#claveLicenciaEliminar');
+                    const formEl = modalEliminarEl.querySelector('#formEliminarLicencia');
+                    if (nombreEl && licenciaNombre) nombreEl.textContent = licenciaNombre;
+                    if (formEl) formEl.action = `/software/licencias/delete/${licenciaId}`;
+                    modalEliminarEl.removeAttribute('data-open-licencia-id');
+                    modalEliminarEl.removeAttribute('data-open-licencia-nombre');
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

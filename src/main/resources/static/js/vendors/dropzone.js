@@ -1,36 +1,25 @@
-// Verificar si Dropzone está disponible y si existe el elemento
-if (typeof Dropzone !== 'undefined') {
-  Dropzone.autoDiscover = !1;
-  
-  const dropzoneElement = document.querySelector("#my-dropzone");
-  
-  if (dropzoneElement) {
-    const myDropzone = new Dropzone("#my-dropzone", {
-      url: "https://httpbin.org/post",
-      maxFilesize: 5,
-      acceptedFiles: "image/*",
-      addRemoveLinks: !0,
-      autoProcessQueue: !0,
-    });
-    
-    myDropzone.on("addedfile", function (o) {
-      console.log("File added: " + o.name),
-        setTimeout(() => {
-          var e = o.previewElement.querySelector(".dz-remove");
-          e && e.classList.add("btn", "btn-subtle-primary", "btn-sm", "mt-1");
-        }, 10);
-    });
-    
-    myDropzone.on("removedfile", function (e) {
-      console.log("File removed: " + e.name);
-    });
-    
-    myDropzone.on("success", function (e, o) {
-      console.log("File uploaded successfully:", o);
-    });
-  } else {
-    console.info('Elemento #my-dropzone no encontrado. Saltando inicialización de Dropzone.');
+// Utilidades para mejorar Dropzone sin auto-inicializaciones globales
+(function () {
+  if (typeof window === 'undefined') return;
+  if (typeof Dropzone !== 'undefined') {
+    Dropzone.autoDiscover = false;
   }
-} else {
-  console.warn('Dropzone no está cargado. Saltando inicialización.');
-}
+
+  // Helpers públicos para aplicar pequeñas mejoras visuales
+  window.ModernDropzone = {
+    enhanceRemoveLink(previewEl) {
+      try {
+        const removeBtn = previewEl?.querySelector?.('[data-dz-remove]');
+        if (removeBtn) {
+          removeBtn.classList.add('btn', 'btn-outline-danger', 'btn-sm');
+        }
+      } catch (_) { /* noop */ }
+    },
+    wireBasicLogging(dz) {
+      if (!dz) return;
+      dz.on('addedfile', (file) => { /* console.log('Añadido:', file.name); */ });
+      dz.on('removedfile', (file) => { /* console.log('Quitado:', file?.name); */ });
+      dz.on('success', (file) => { /* console.log('Subido:', file?.name); */ });
+    }
+  };
+})();

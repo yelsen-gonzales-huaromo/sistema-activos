@@ -38,7 +38,7 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         modulos.add(crearModulo("Reportes", "Generación de reportes e informes", "ti-chart-bar", "/reportes", 1));
 
         // ===================== SECCIÓN PRINCIPAL: INVENTARIO =====================
-        modulos.add(crearModulo("Activos", "Gestión de activos tecnológicos", "ti-device-laptop", "/activos", 2));
+        modulos.add(crearModulo("Activos", "Gestión de activos tecnológicos", "ti-device-laptop", "/inventario/activos", 2));
         modulos.add(crearModulo("Equipos", "Gestión de equipos físicos", "ti-cpu", "/equipos", 3));
         modulos.add(crearModulo("Asignacion Activos", "Asignaciones de activos", "ti-user-check", "/activos/asignaciones", 4));
         modulos.add(crearModulo("Categorias", "Categorías de equipos", "ti-tag", "/equipos/categorias", 5));
@@ -52,7 +52,7 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         modulos.add(crearModulo("Aplicativos", "Gestión de aplicativos de software", "ti-app-window", "/software/aplicativos", 11));
         modulos.add(crearModulo("Instalacion Aplicativos", "Instalaciones de aplicativos", "ti-download", "/aplicativos/instalaciones", 12));
         modulos.add(crearModulo("APIS", "APIs e integraciones", "ti-plug", "/software/apis", 13));
-        modulos.add(crearModulo("Licencias", "Gestión de licencias de software", "ti-license", "/licencias", 14));
+        modulos.add(crearModulo("Licencias", "Gestión de licencias de software", "ti-license", "/software/licencias", 14));
         modulos.add(crearModulo("Tipo Aplicativos", "Tipos de aplicativos", "ti-apps", "/software/tipo_aplicativos", 15));
         modulos.add(crearModulo("Tipo Licencias", "Tipos de licencias", "ti-id", "/software/tipo_licencias", 16));
 

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalCrearLicencia" tabindex="-1" aria-labelledby="crearLicenciaLabel"
+        aria-hidden="true" th:fragment="modalCrear" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-license fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="crearLicenciaLabel">Registrar nueva licencia</h5>
+                            <p class="fs-10 mb-0 text-white-50">Registra el activo y su licencia en dos pasos.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <form th:action="@{/software/licencias/create-with-activo}" method="post" th:object="${licencia}"
+                    id="formCrearLicencia" class="needs-validation" novalidate>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <div class="modal-body">
+                        <!-- WizardPro (2 pasos) -->
+                        <div id="wizardProLicencia" class="wizard-pro">
+                            <ol class="wizard-steps">
+                                <li class="wizard-step is-active" data-target="step-licencia-activo">
+                                    <span class="wizard-circle"><i class="ti ti-license"></i></span>
+                                    <span class="wizard-label">Datos de Licencia</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-licencia-datos">
+                                    <span class="wizard-circle"><i class="ti ti-box"></i></span>
+                                    <span class="wizard-label">Datos opcionales</span>
+                                </li>
+                            </ol>
+                            <div class="wizard-progress"></div>
+                        </div>
+
+                        <div class="wizard-content">
+                            <!-- Paso 1: Activo -->
+                            <section id="step-licencia-activo" role="tabpanel">
+                                <div class="step-content">
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Aplicativo <span
+                                                    class="text-danger">*</span></label>
+                                            <select class="form-select" th:field="*{idAplicativo}" data-choices
+                                                required>
+                                                <option value="">Seleccione aplicativo</option>
+                                                <option th:each="a : ${aplicativos}" th:value="${a.idAplicativo}"
+                                                    th:text="${a.nombreAplicativo}"></option>
+                                            </select>
+                                            <div class="invalid-feedback" th:errors="*{idAplicativo}">Debe seleccionar
+                                                un aplicativo.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Tipo de Licencia <span
+                                                    class="text-danger">*</span></label>
+                                            <select class="form-select" th:field="*{idTipoLicencia}" data-choices
+                                                required>
+                                                <option value="">Seleccione tipo</option>
+                                                <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
+                                                    th:text="${t.tipoLicencia}"></option>
+                                            </select>
+                                            <div class="invalid-feedback" th:errors="*{idTipoLicencia}">Debe seleccionar
+                                                el tipo.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Precio del Activo <span
+                                                    class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">S/</span>
+                                                <input type="number" class="form-control" name="precioActivo" min="0"
+                                                    step="0.01" placeholder="0.00" required />
+                                            </div>
+                                            <div class="invalid-feedback">Ingrese un precio válido mayor o igual a 0.
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">
+                                                Clave de Licencia <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="text" class="form-control" th:field="*{claveLicencia}"
+                                                maxlength="60" placeholder="XXXX-XXXX-XXXX-XX" required
+                                                pattern="^[A-Za-z0-9-]{8,60}$"
+                                                title="Use letras, números y guiones (mínimo 8 caracteres)" />
+                                            <div class="invalid-feedback" th:errors="*{claveLicencia}">La clave de
+                                                licencia es requerida.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Cantidad de Licencias <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" th:field="*{cantidadLicencia}"
+                                                min="1" step="1" required />
+                                            <div class="invalid-feedback" th:errors="*{cantidadLicencia}">Ingrese una
+                                                cantidad válida.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Origen <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="idOrigen" data-choices
+                                                data-choices-sorting="true" required>
+                                                <option value="" selected>Seleccione origen</option>
+                                                <option th:each="o : ${origenes}" th:value="${o.idOrigen}"
+                                                    th:text="${o.nombreOrigen}"></option>
+                                            </select>
+                                            <div class="invalid-feedback">Debe seleccionar el origen.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Proveedor <span
+                                                    class="text-danger">*</span></label>
+                                            <select class="form-select" name="idProveedor" data-choices
+                                                data-choices-sorting="true" required>
+                                                <option value="" selected>Seleccione proveedor</option>
+                                                <option th:each="p : ${proveedores}" th:value="${p.idProveedor}"
+                                                    th:text="${p.nombreProveedor}"></option>
+                                            </select>
+                                            <div class="invalid-feedback">Debe seleccionar el proveedor.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Fecha de Adquisición <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" name="fechaAdquisicion" required />
+                                            <div class="invalid-feedback">Seleccione una fecha de adquisición válida.
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Fecha de Expiración</label>
+                                            <input type="date" class="form-control" name="fechaExpiracion"
+                                                data-validate-after="fechaAdquisicion" />
+                                            <div class="invalid-feedback">La fecha de expiración debe ser posterior a la
+                                                de adquisición.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Paso 2: Licencia -->
+                            <section id="step-licencia-datos" role="tabpanel" style="display:none;">
+                                <div class="step-content">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Documento de Adquisición</label>
+                                            <input type="text" class="form-control" name="rutaDocumento"
+                                                   data-upload-url="/software/licencias/upload/documento"
+                                                   data-accepted-files=".pdf,.doc,.docx,.xlsx,.ppt,.pptx,image/*" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Imagen de Adquisición</label>
+                                            <input type="text" class="form-control" name="rutaImagen"
+                                                   data-upload-url="/software/licencias/upload/imagen"
+                                                   data-accepted-files="image/*" />
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="form-label">Observaciones</label>
+                                            <textarea class="form-control" name="observaciones" rows="2"
+                                                placeholder="Observaciones adicionales sobre el activo"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer align-items-center">
+                        <button type="button" class="btn btn-outline-primary" id="btnWizardPrevLicencia"
+                            aria-label="Paso anterior">Anterior</button>
+                        <div class="ms-auto d-flex gap-2">
+                            <button type="button" class="btn btn-ghost-secondary"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-primary" id="btnWizardNextLicencia"
+                                aria-label="Siguiente">Siguiente</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

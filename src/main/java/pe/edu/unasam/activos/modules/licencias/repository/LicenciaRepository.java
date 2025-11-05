@@ -1,12 +1,46 @@
 package pe.edu.unasam.activos.modules.licencias.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import pe.edu.unasam.activos.modules.licencias.domain.Licencia;
+import pe.edu.unasam.activos.common.enums.EstadoLicencia;
 
 @Repository
 public interface LicenciaRepository extends JpaRepository<Licencia, Integer> {
-    
+
+  @Query("""
+          SELECT DISTINCT l FROM Licencia l
+          LEFT JOIN l.tipoLicencia tl
+          LEFT JOIN l.activo a
+          LEFT JOIN a.origen org
+          LEFT JOIN a.proveedor prv
+          LEFT JOIN l.aplicativo ap
+          LEFT JOIN ap.tipoAplicativo tap
+          LEFT JOIN AsignacionActivo aa ON aa.activo = a
+          WHERE (:estado IS NULL OR l.estadoLicencia = :estado)
+            AND (:tipoId IS NULL OR tl.idTipoLicencia = :tipoId)
+            AND (
+                  :q IS NULL OR :q = '' OR
+                  LOWER(l.claveLicencia) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  LOWER(tl.tipoLicencia) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  LOWER(ap.nombreAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  LOWER(tap.tipoAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  LOWER(org.nombreOrigen) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  LOWER(prv.nombreProveedor) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  prv.rucProveedor LIKE CONCAT('%', :q, '%') OR
+                  LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%')) OR
+                  LOWER(aa.oficina.nombreOficina) LIKE LOWER(CONCAT('%', :q, '%'))
+                )
+          ORDER BY l.createdAt DESC
+      """)
+  Page<Licencia> findAllWithFilters(@Param("q") String query,
+      @Param("estado") EstadoLicencia estado,
+      @Param("tipoId") Integer tipoId,
+      Pageable pageable);
 
 }

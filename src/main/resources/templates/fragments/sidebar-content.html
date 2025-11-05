@@ -79,7 +79,7 @@
                 </a>
                 <ul class="dropdown-menu flex-column">
                     <li class="nav-item" sec:authorize="hasAuthority('ACTIVOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/activos}">Activos</a>
+                        <a class='nav-link' th:href="@{/inventario/activos}">Activos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_ACTIVOS_ACCEDER')">
                         <a class='nav-link' th:href="@{/activos/asignaciones}">Asignaciones</a>
@@ -132,7 +132,7 @@
                         <a class='nav-link' th:href="@{/software/aplicativos}">Aplicativos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('LICENCIAS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/licencias}">Licencias</a>
+                        <a class='nav-link' th:href="@{/software/licencias}">Licencias</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('APIS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/apis}">APIs / Integraciones</a>
