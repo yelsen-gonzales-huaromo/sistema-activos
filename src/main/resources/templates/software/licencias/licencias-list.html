@@ -15,6 +15,7 @@
                     <th>Compra</th>
                     <th>Expira</th>
                     <th>Tipo de licencia</th>
+                    <th>Asignación</th>
                     <th>Estado</th>
                     <th class="text-center">Acciones</th>
                 </tr>
@@ -36,7 +37,6 @@
                         <a href="#" class="text-decoration-none" data-bs-toggle="modal"
                             data-bs-target="#modalDetalleLicencia" th:attr="data-id=${licencia.idLicencia}"
                             th:attrappend="data-licencia-clave=${licencia.claveLicencia}">
-                            <i class="ti ti-key me-1"></i>
                             <span th:text="${licencia.claveLicencia}">ABC-123</span>
                         </a>
                     </td>
@@ -44,6 +44,13 @@
                     <td th:text="${#temporals.format(licencia.fechaAdquisicionActivo, 'dd/MM/yyyy')}">--/--/----</td>
                     <td th:text="${#temporals.format(licencia.fechaExpiracionActivo, 'dd/MM/yyyy')}">--/--/----</td>
                     <td th:text="${licencia.tipoLicencia}">Tipo</td>
+                    <td>
+                        <span th:if="${licencia.nombreOficina == null}"
+                            class="badge bg-success-subtle text-success-emphasis">Sin asignar</span>
+                        <span th:if="${licencia.nombreOficina != null}"
+                            class="badge bg-secondary-subtle text-secondary-emphasis"
+                            th:text="${licencia.nombreOficina}">Oficina</span>
+                    </td>
                     <td>
                         <span class="badge" th:classappend="${licencia.estadoLicencia == 'VIGENTE' 
                                 ? 'bg-success-subtle text-success-emphasis' 
@@ -66,10 +73,18 @@
                                         <i class="ti ti-eye me-2"></i>Ver detalle
                                     </button>
                                 </li>
-                                <li sec:authorize="hasAuthority('LICENCIAS_EDITAR')">
+                                <li sec:authorize="hasAuthority('LICENCIAS_EDITAR')"
+                                    th:if="${licencia.cantidadDisponible > 0}">
                                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
                                         data-bs-target="#modalAsignarLicencia" th:attr="data-id=${licencia.idLicencia}"
                                         th:attrappend="data-licencia-clave=${licencia.claveLicencia}">
+                                        <i class="ti ti-building-community me-2"></i>Asignar a oficina
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('LICENCIAS_EDITAR')"
+                                    th:if="${licencia.cantidadDisponible == 0}">
+                                    <button class="dropdown-item disabled" type="button" aria-disabled="true"
+                                        title="Sin stock disponible">
                                         <i class="ti ti-building-community me-2"></i>Asignar a oficina
                                     </button>
                                 </li>
@@ -96,7 +111,7 @@
 
                 <!-- Mensaje cuando no hay resultados -->
                 <tr th:if="${licenciaPage.empty}">
-                    <td colspan="9" class="text-center py-5">
+                    <td colspan="10" class="text-center py-5">
                         <div class="d-flex flex-column align-items-center">
                             <i class="ti ti-key-off fs-1 text-muted mb-3"></i>
                             <p class="text-muted mb-0">No se encontraron licencias</p>

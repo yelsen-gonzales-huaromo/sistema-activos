@@ -29,10 +29,18 @@ public class LicenciaAsignacionService {
             throw new BusinessException("La cantidad a asignar debe ser mayor a 0.");
         }
 
-        Licencia licencia = licenciaRepository.findById(licenciaId)
+        // Bloqueo pesimista para evitar asignaciones concurrentes que dejen stock
+        // negativo
+        Licencia licencia = licenciaRepository.findByIdForUpdate(licenciaId)
                 .orElseThrow(() -> new NotFoundException("Licencia no encontrada"));
         Oficina oficina = oficinaRepository.findById(oficinaId)
                 .orElseThrow(() -> new NotFoundException("Oficina no encontrada"));
+
+        // Validar estado de la licencia
+        if (licencia.getEstadoLicencia() == null
+                || licencia.getEstadoLicencia() != pe.edu.unasam.activos.common.enums.EstadoLicencia.ACTIVO) {
+            throw new BusinessException("La licencia no está activa y no puede asignarse.");
+        }
 
         Integer disponible = licencia.getCantidadDisponible() != null ? licencia.getCantidadDisponible() : 0;
         if (disponible < cantidad) {
