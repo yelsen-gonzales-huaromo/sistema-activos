@@ -24,27 +24,24 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
         // Servir archivos de uploads desde múltiples ubicaciones para entorno dev y prod
         registry.addResourceHandler("/uploads/**")
-                // Carpeta externa raíz (recomendada para producción)
-                .addResourceLocations("file:uploads/",
-                        // Ubicación del proyecto durante desarrollo (cuando los controladores guardan en src/main/resources/static)
-                        "file:src/main/resources/static/uploads/",
-                        // Clase estática por si existen recursos empacados
-                        "classpath:/static/uploads/");
+                .addResourceLocations("file:uploads/", "file:src/main/resources/static/uploads/", "classpath:/static/uploads/");
         
         // Configuración para librerías con @ en el nombre
         registry.addResourceHandler("/libs/@tabler/**")
                 .addResourceLocations("classpath:/static/libs/@tabler/")
-                .setCachePeriod(3600)
                 .resourceChain(true);
         
         registry.addResourceHandler("/libs/@popperjs/**")
                 .addResourceLocations("classpath:/static/libs/@popperjs/")
-                .setCachePeriod(3600)
                 .resourceChain(true);
         
         registry.addResourceHandler("/libs/@yaireo/**")
                 .addResourceLocations("classpath:/static/libs/@yaireo/")
-                .setCachePeriod(3600)
+                .resourceChain(true);
+
+        // Handler general para recursos estáticos con cache y versionado por contenido
+        registry.addResourceHandler("/**")
+                .addResourceLocations("classpath:/static/")
                 .resourceChain(true);
     }
 

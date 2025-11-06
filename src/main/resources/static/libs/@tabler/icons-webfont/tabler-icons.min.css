@@ -6,13 +6,13 @@
     font-family: "tabler-icons";
     font-style: normal;
     font-weight: 400;
+    font-display: block;
     src: url("fonts/tabler-icons8d6f.eot?v2.47.0");
     src: url("fonts/tabler-iconsd41d.eot?#iefix-v2.47.0") format("embedded-opentype"), url("fonts/tabler-icons8d6f.woff2?v2.47.0") format("woff2"), url("fonts/tabler-iconsd41d.woff?") format("woff"), url("fonts/tabler-icons8d6f.ttf?v2.47.0") format("truetype")
 }
 
 .ti {
     font-family: "tabler-icons" !important;
-    speak: none;
     font-style: normal;
     font-weight: normal;
     font-variant: normal;
