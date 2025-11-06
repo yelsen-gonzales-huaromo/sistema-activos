@@ -37,7 +37,7 @@ public class RecursoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('RECURSOS_SERVIDORES_ACCEDER')")
+    @PreAuthorize("hasAnyAuthority('RECURSO_DE_SERVIDORES_ACCEDER')")
     public String listar(Model model, Pageable pageable,
             @RequestParam(required = false) Integer editarId,
             @RequestParam(required = false) Integer eliminarId,
@@ -89,7 +89,7 @@ public class RecursoController {
     }
 
     @GetMapping("/editar/{id}")
-    @PreAuthorize("hasAnyAuthority('RECURSOS_SERVIDORES_EDITAR')")
+    @PreAuthorize("hasAnyAuthority('RECURSO_DE_SERVIDORES_EDITAR')")
     public String editar(@PathVariable("id") Integer id, Model model) {
         try {
             RecursoDTO.Response r = recursoService.getById(id)
@@ -109,14 +109,14 @@ public class RecursoController {
     }
 
     @GetMapping("/eliminar/{id}")
-    @PreAuthorize("hasAnyAuthority('RECURSOS_SERVIDORES_ELIMINAR')")
+    @PreAuthorize("hasAnyAuthority('RECURSO_DE_SERVIDORES_ELIMINAR')")
     public String eliminar(@PathVariable("id") Integer id, Model model, Pageable pageable) {
         model.addAttribute("eliminarId", id);
         return listar(model, pageable, null, id, null, false);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('RECURSOS_SERVIDORES_CREAR')")
+    @PreAuthorize("hasAnyAuthority('RECURSO_DE_SERVIDORES_CREAR')")
     public String crear(@Valid @ModelAttribute("recurso") RecursoDTO.Request request,
             BindingResult result,
             RedirectAttributes redirectAttributes) {
@@ -141,7 +141,7 @@ public class RecursoController {
     }
 
     @PostMapping("/update/{id}")
-    @PreAuthorize("hasAnyAuthority('RECURSOS_SERVIDORES_EDITAR')")
+    @PreAuthorize("hasAnyAuthority('RECURSO_DE_SERVIDORES_EDITAR')")
     public String actualizar(@PathVariable("id") Integer id,
             @Valid @ModelAttribute("recurso") RecursoDTO.Request request,
             BindingResult result,
@@ -168,7 +168,7 @@ public class RecursoController {
     }
 
     @PostMapping("/delete/{id}")
-    @PreAuthorize("hasAnyAuthority('RECURSOS_SERVIDORES_ELIMINAR')")
+    @PreAuthorize("hasAnyAuthority('RECURSO_DE_SERVIDORES_ELIMINAR')")
     public String borrar(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
         try {
             RecursoDTO.Response r = recursoService.getById(id)

@@ -61,8 +61,14 @@
             </li>
 
             <!-- Menú Inventario (Consolidado) -->
-            <li class="nav-item dropdown"
-                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''ACTIVOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''EQUIPOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''CATEGORIAS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''MARCAS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''MODELOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''ESPECIFICACIONES_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''CATEGORIA_COMPONENTES_ACCEDER'')') ? {'1'} : {})}">
+            <li class="nav-item dropdown" th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''EQUIPOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''ASIGNACION_DE_EQUIPOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''CATEGORIA_DE_EQUIPOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''MARCAS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''MODELOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''COMPONENTES_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''CATEGORIA_DE_COMPONENTES_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''UNIDAD_DE_MEDIDA_ACCEDER'')') ? {'1'} : {})}">
                 <a th:if="${subItems > 0}" class="nav-link dropdown-toggle" href="#" role="button"
                     data-bs-toggle="dropdown" aria-expanded="false" title="Inventario">
                     <span class="nav-icon">
@@ -78,17 +84,14 @@
                     <span class="text">Inventario</span>
                 </a>
                 <ul class="dropdown-menu flex-column">
-                    <li class="nav-item" sec:authorize="hasAuthority('ACTIVOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/inventario/activos}">Activos</a>
-                    </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_ACTIVOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/activos/asignaciones}">Asignaciones</a>
-                    </li>
                     <li class="nav-item" sec:authorize="hasAuthority('EQUIPOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/equipos}">Equipos</a>
+                        <a class='nav-link' th:href="@{/equipos/equipos}">Equipos</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('CATEGORIAS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/equipos/categorias}">Categorías de Equipos</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_DE_EQUIPOS_ACCEDER')">
+                        <a class='nav-link' th:href="@{/equipos/asignacion-equipos}">Asignación de Equipos</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('CATEGORIA_DE_EQUIPOS_ACCEDER')">
+                        <a class='nav-link' th:href="@{/equipos/categorias}">Categoría de Equipos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('MARCAS_ACCEDER')">
                         <a class='nav-link' th:href="@{/equipos/marcas}">Marcas</a>
@@ -96,21 +99,26 @@
                     <li class="nav-item" sec:authorize="hasAuthority('MODELOS_ACCEDER')">
                         <a class='nav-link' th:href="@{/equipos/modelos}">Modelos</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('ESPECIFICACIONES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/equipos/especificaciones}">Especificaciones</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('COMPONENTES_ACCEDER')">
+                        <a class='nav-link' th:href="@{/equipos/componentes}">Componentes</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('CATEGORIA_COMPONENTES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/equipos/categoria-componentes}">Categorías de Componentes</a>
+
+                    <li class="nav-item" sec:authorize="hasAuthority('CATEGORIA_DE_COMPONENTES_ACCEDER')">
+                        <a class='nav-link' th:href="@{/equipos/categoria-componentes}">Categoría de Componentes</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('UNIDADES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/equipos/unidades}">Unidades de Medida</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('UNIDAD_DE_MEDIDA_ACCEDER')">
+                        <a class='nav-link' th:href="@{/equipos/unidades}">Unidad de Medida</a>
                     </li>
                 </ul>
             </li>
 
             <!-- Menú Software y APIs (Consolidado) -->
-            <li class="nav-item dropdown"
-                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''APLICATIVOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''INSTALACION_APLICATIVOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''APIS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''LICENCIAS_ACCEDER'')') ? {'1'} : {})}">
+            <li class="nav-item dropdown" th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''APLICATIVOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''LICENCIAS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''ASIGNACION_DE_LICENCIAS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''APIS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''TIPO_DE_APLICATIVOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''TIPO_DE_LICENCIAS_ACCEDER'')') ? {'1'} : {})}">
                 <a th:if="${subItems > 0}" class="nav-link dropdown-toggle" href="#" role="button"
                     data-bs-toggle="dropdown" aria-expanded="false" title="Software">
                     <span class="nav-icon">
@@ -134,17 +142,17 @@
                     <li class="nav-item" sec:authorize="hasAuthority('LICENCIAS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/licencias}">Licencias</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_ACCEDER')">
-                        <a class='nav-link' th:href="@{/software/asignacion}">Asignacion de Licencias</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_DE_LICENCIAS_ACCEDER')">
+                        <a class='nav-link' th:href="@{/software/asignacion-licencias}">Asignación de Licencias</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('APIS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/apis}">APIs / Integraciones</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_APLICATIVOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/software/tipo_aplicativos}">Tipos de Aplicativos</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_DE_APLICATIVOS_ACCEDER')">
+                        <a class='nav-link' th:href="@{/software/tipo_aplicativos}">Tipo de Aplicativos</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_LICENCIAS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/software/tipo_licencias}">Tipos de Licencias</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_DE_LICENCIAS_ACCEDER')">
+                        <a class='nav-link' th:href="@{/software/tipo_licencias}">Tipo de Licencias</a>
                     </li>
                 </ul>
             </li>
@@ -156,7 +164,9 @@
 
             <!-- Menú Servidores (Completo) -->
             <li class="nav-item dropdown"
-                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''SERVIDORES_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''ROL_SERVIDORES_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''RECURSOS_SERVIDORES_ACCEDER'')') ? {'1'} : {})}">
+                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''SERVIDORES_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''ROL_DE_SERVIDORES_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''RECURSO_DE_SERVIDORES_ACCEDER'')') ? {'1'} : {})}">
                 <a th:if="${subItems > 0}" class="nav-link dropdown-toggle" href="#" role="button"
                     data-bs-toggle="dropdown" aria-expanded="false" title="Servidores">
                     <span class="nav-icon">
@@ -176,11 +186,11 @@
                     <li class="nav-item" sec:authorize="hasAuthority('SERVIDORES_ACCEDER')">
                         <a class='nav-link' th:href="@{/servidor/servidores}">Servidores</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('ROL_SERVIDORES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/servidor/rol_servidores}">Roles de Servidores</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('ROL_DE_SERVIDORES_ACCEDER')">
+                        <a class='nav-link' th:href="@{/servidor/rol_servidores}">Rol de Servidores</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('RECURSOS_SERVIDORES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/servidor/recurso_servidores}">Recursos de Servidores</a>
+                    <li class="nav-item" sec:authorize="hasAuthority('RECURSO_DE_SERVIDORES_ACCEDER')">
+                        <a class='nav-link' th:href="@{/servidor/recurso_servidores}">Recurso de Servidores</a>
                     </li>
                 </ul>
             </li>
@@ -192,7 +202,11 @@
 
             <!-- Menú Mantenimiento (Consolidado) -->
             <li class="nav-item dropdown"
-                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''MANTENIMIENTOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''TECNICOS_ACCEDER'')') ? {'1'} : {})}">
+                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''MANTENIMIENTOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''CALENDARIO_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''TECNICOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''ESPECIALIDADES_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''TIPO_DE_MANTENIMIENTO_ACCEDER'')') ? {'1'} : {})}">
                 <a th:if="${subItems > 0}" class="nav-link dropdown-toggle" href="#" role="button"
                     data-bs-toggle="dropdown" aria-expanded="false" title="Mantenimiento">
                     <span class="nav-icon">
@@ -219,7 +233,7 @@
                     <li class="nav-item" sec:authorize="hasAuthority('ESPECIALIDADES_ACCEDER')">
                         <a class='nav-link' th:href="@{/mantenimiento/especialidades}">Especialidades</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('TIPOS_DE_MANTENIMIENTOS_ACCEDER')">
+                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_DE_MANTENIMIENTO_ACCEDER')">
                         <a class='nav-link' th:href="@{/mantenimiento/tipo_mantenimientos}">Tipos de Mantenimiento</a>
                     </li>
                 </ul>
@@ -231,8 +245,11 @@
             </li>
 
             <!-- Menú Personas y Ubicaciones (Consolidado) -->
-            <li class="nav-item dropdown"
-                th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''RESPONSABLES_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''OFICINAS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''DEPARTAMENTOS_ACCEDER'')') ? {'1'} : {}) + #lists.size(#authorization.expression('hasAuthority(''CARGOS_ACCEDER'')') ? {'1'} : {})}">
+            <li class="nav-item dropdown" th:with="subItems=${#lists.size(#authorization.expression('hasAuthority(''RESPONSABLES_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''OFICINAS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''DEPARTAMENTOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''CARGOS_ACCEDER'')') ? {'1'} : {})
+                + #lists.size(#authorization.expression('hasAuthority(''TIPO_DE_OFICINAS_ACCEDER'')') ? {'1'} : {})}">
                 <a th:if="${subItems > 0}" class="nav-link dropdown-toggle" href="#" role="button"
                     data-bs-toggle="dropdown" aria-expanded="false" title="Organización">
                     <span class="nav-icon">
@@ -261,7 +278,7 @@
                     <li class="nav-item" sec:authorize="hasAuthority('CARGOS_ACCEDER')">
                         <a class='nav-link' th:href="@{/organizacion/cargos}">Cargos</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_OFICINAS_ACCEDER')">
+                    <li class="nav-item" sec:authorize="hasAuthority('TIPO_DE_OFICINAS_ACCEDER')">
                         <a class='nav-link' th:href="@{/organizacion/tipo-oficinas}">Tipos de Oficinas</a>
                     </li>
                 </ul>

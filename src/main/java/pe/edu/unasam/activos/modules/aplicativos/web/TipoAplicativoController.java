@@ -37,7 +37,7 @@ public class TipoAplicativoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('TIPO_APLICATIVOS_ACCEDER')")
+    @PreAuthorize("hasAuthority('TIPO_DE_APLICATIVOS_ACCEDER')")
     public String listar(
             Model model,
             @RequestParam(required = false) String query,
@@ -69,7 +69,7 @@ public class TipoAplicativoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('TIPO_APLICATIVOS_CREAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_APLICATIVOS_CREAR')")
     public String crear(@Valid @ModelAttribute("aplicativo") TipoAplicativoDTO.Request request,
                         BindingResult result,
                         RedirectAttributes redirectAttributes) {
@@ -94,7 +94,7 @@ public class TipoAplicativoController {
     }
 
     @GetMapping("/editar/{id}")
-    @PreAuthorize("hasAuthority('TIPO_APLICATIVOS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_APLICATIVOS_EDITAR')")
     public String editar(@PathVariable("id") Integer id, Model model) {
         try {
             TipoAplicativoDTO.Response resp = service.getById(id);
@@ -113,7 +113,7 @@ public class TipoAplicativoController {
     }
 
     @PostMapping("/update/{id}")
-    @PreAuthorize("hasAuthority('TIPO_APLICATIVOS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_APLICATIVOS_EDITAR')")
     public String actualizar(@PathVariable("id") Integer id,
                              @Valid @ModelAttribute("aplicativo") TipoAplicativoDTO.Request request,
                              BindingResult result,
@@ -143,7 +143,7 @@ public class TipoAplicativoController {
     }
 
     @PostMapping("/delete/{id}")
-    @PreAuthorize("hasAuthority('TIPO_APLICATIVOS_ELIMINAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_APLICATIVOS_ELIMINAR')")
     public String eliminar(@PathVariable("id") Integer id,
                            RedirectAttributes redirectAttributes) {
         try {

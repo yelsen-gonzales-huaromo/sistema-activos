@@ -20,13 +20,13 @@
                         <div class="d-flex justify-content-end gap-3">
                             <button class="btn btn-primary rounded-circle btn-edit" type="button"
                                 th:attr="data-id=${tipo.idTipoOficina}"
-                                sec:authorize="hasAuthority('TIPO_OFICINAS_EDITAR')" aria-label="Editar"
+                                sec:authorize="hasAuthority('TIPO_DE_OFICINAS_EDITAR')" aria-label="Editar"
                                 data-tooltip="true" data-bs-placement="top" title="Editar" data-bs-container="body" data-bs-trigger="hover">
                                 <i class="ti ti-edit"></i>
                             </button>
                             <button class="btn btn-danger rounded-circle btn-delete" type="button"
                                 th:attr="data-id=${tipo.idTipoOficina}, data-nombre=${tipo.tipoOficina}"
-                                sec:authorize="hasAuthority('TIPO_OFICINAS_ELIMINAR')" aria-label="Eliminar"
+                                sec:authorize="hasAuthority('TIPO_DE_OFICINAS_ELIMINAR')" aria-label="Eliminar"
                                 data-tooltip="true" data-bs-placement="top" title="Eliminar" data-bs-container="body" data-bs-trigger="hover">
                                 <i class="ti ti-trash"></i>
                             </button>

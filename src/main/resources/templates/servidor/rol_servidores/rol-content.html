@@ -20,7 +20,7 @@
                 <h5 class="card-title mb-0">Listado de Roles</h5>
                 <p class="mb-0 text-secondary small">Define y administra los roles asignados a servidores.</p>
             </div>
-            <div sec:authorize="hasAuthority('ROL_SERVIDORES_CREAR')">
+            <div sec:authorize="hasAuthority('ROL_DE_SERVIDORES_CREAR')">
                 <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearRol">
                     <i class="bi bi-plus-lg me-1"></i> Nuevo Rol
                 </button>

@@ -14,11 +14,6 @@
                 </ol>
             </nav>
         </div>
-        <div sec:authorize="hasAuthority('ACCIONES_CREAR')">
-            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearAccion">
-                <i class="ti ti-plus me-1"></i> Nueva Acción
-            </button>
-        </div>
     </div>
 
     <!-- Contenido principal -->
@@ -27,6 +22,11 @@
             <div>
                 <h5 class="card-title mb-0">Listado de Acciones</h5>
                 <p class="mb-0 text-secondary small">Administra las acciones del sistema.</p>
+            </div>
+            <div sec:authorize="hasAuthority('ACCIONES_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearAccion">
+                    <i class="ti ti-plus me-1"></i> Nueva Acción
+                </button>
             </div>
         </div>
         <div class="card-body">

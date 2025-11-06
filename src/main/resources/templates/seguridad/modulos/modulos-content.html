@@ -14,11 +14,6 @@
                 </ol>
             </nav>
         </div>
-        <div sec:authorize="hasAuthority('MODULOS_CREAR')">
-            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearModulo">
-                <i class="ti ti-plus me-1"></i> Nuevo Módulo
-            </button>
-        </div>
     </div>
 
     <!-- Contenido principal -->
@@ -27,6 +22,11 @@
             <div>
                 <h5 class="card-title mb-0">Listado de Módulos</h5>
                 <p class="mb-0 text-secondary small">Administra los módulos del sistema.</p>
+            </div>
+            <div sec:authorize="hasAuthority('MODULOS_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearModulo">
+                    <i class="ti ti-plus me-1"></i> Nuevo Módulo
+                </button>
             </div>
         </div>
         <div class="card-body">
@@ -49,7 +49,7 @@
     <div th:replace="~{seguridad/modulos/modal/CrearModal :: modalCrearModulo}"></div>
     <div th:replace="~{seguridad/modulos/modal/EditarModal :: modalEditarModulo}"></div>
     <div th:replace="~{seguridad/modulos/modal/EliminarModal :: modalEliminarModulo}"></div>
- 
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const listContainer = document.getElementById('modulo-list-container');

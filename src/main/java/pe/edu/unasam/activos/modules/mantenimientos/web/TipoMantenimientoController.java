@@ -36,7 +36,7 @@ public class TipoMantenimientoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('TIPOS_DE_MANTENIMIENTOS_ACCEDER')")
+    @PreAuthorize("hasAuthority('TIPO_DE_MANTENIMIENTO_ACCEDER')")
     public String listar(
             Model model,
             @RequestParam(required = false) String query,
@@ -69,7 +69,7 @@ public class TipoMantenimientoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('TIPOS_DE_MANTENIMIENTOS_CREAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_MANTENIMIENTO_CREAR')")
     public String crear(@Valid @ModelAttribute("tipo") TipoMantenimientoDTO.Request request,
                         BindingResult result,
                         RedirectAttributes redirectAttributes) {
@@ -94,7 +94,7 @@ public class TipoMantenimientoController {
     }
 
     @GetMapping("/editar/{id}")
-    @PreAuthorize("hasAuthority('TIPOS_DE_MANTENIMIENTOS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_MANTENIMIENTO_EDITAR')")
     public String editar(@PathVariable("id") Integer id, Model model) {
         try {
             TipoMantenimientoDTO.Response tipo = tipoService.getTipoById(id);
@@ -110,7 +110,7 @@ public class TipoMantenimientoController {
     }
 
     @PostMapping("/update/{id}")
-    @PreAuthorize("hasAuthority('TIPOS_DE_MANTENIMIENTOS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_MANTENIMIENTO_EDITAR')")
     public String updateTipo(
             @PathVariable("id") Integer id,
             @Valid @ModelAttribute("tipo") TipoMantenimientoDTO.Request request,
@@ -141,7 +141,7 @@ public class TipoMantenimientoController {
     }
 
     @PostMapping("/delete/{id}")
-    @PreAuthorize("hasAuthority('TIPOS_DE_MANTENIMIENTOS_ELIMINAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_MANTENIMIENTO_ELIMINAR')")
     public String eliminar(@PathVariable("id") Integer id,
                            RedirectAttributes redirectAttributes) {
         try {

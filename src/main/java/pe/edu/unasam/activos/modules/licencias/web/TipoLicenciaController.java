@@ -37,7 +37,7 @@ public class TipoLicenciaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('TIPO_LICENCIAS_ACCEDER')")
+    @PreAuthorize("hasAuthority('TIPO_DE_LICENCIAS_ACCEDER')")
     public String listar(
             Model model,
             @RequestParam(required = false) String query,
@@ -71,7 +71,7 @@ public class TipoLicenciaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('TIPO_LICENCIAS_CREAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_LICENCIAS_CREAR')")
     public String crear(@Valid @ModelAttribute("licencia") TipoLicenciaDTO.Request request,
             BindingResult result,
             RedirectAttributes redirectAttributes) {
@@ -96,7 +96,7 @@ public class TipoLicenciaController {
     }
 
     @GetMapping("/editar/{id}")
-    @PreAuthorize("hasAuthority('TIPO_LICENCIAS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_LICENCIAS_EDITAR')")
     public String editar(@PathVariable("id") Integer id, Model model) {
         try {
             TipoLicenciaDTO.Response resp = service.getById(id);
@@ -116,7 +116,7 @@ public class TipoLicenciaController {
     }
 
     @PostMapping("/update/{id}")
-    @PreAuthorize("hasAuthority('TIPO_LICENCIAS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_LICENCIAS_EDITAR')")
     public String actualizar(@PathVariable("id") Integer id,
             @Valid @ModelAttribute("licencia") TipoLicenciaDTO.Request request,
             BindingResult result,
@@ -146,7 +146,7 @@ public class TipoLicenciaController {
     }
 
     @PostMapping("/delete/{id}")
-    @PreAuthorize("hasAuthority('TIPO_LICENCIAS_ELIMINAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_LICENCIAS_ELIMINAR')")
     public String eliminar(@PathVariable("id") Integer id,
             RedirectAttributes redirectAttributes) {
         try {

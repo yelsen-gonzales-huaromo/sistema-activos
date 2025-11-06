@@ -55,6 +55,8 @@ public interface ModuloSistemaRepository extends JpaRepository<ModuloSistema, In
 
         boolean existsByRutaModuloAndIdModuloSistemasNot(String rutaModulo, Integer id);
 
+        Optional<ModuloSistema> findByRutaModulo(String rutaModulo);
+
         @Query("SELECT COALESCE(MAX(m.ordenModulo), 0) FROM ModuloSistema m")
         Integer findMaxOrden();
 

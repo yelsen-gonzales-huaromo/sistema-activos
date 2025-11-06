@@ -23,13 +23,13 @@
                         <div class="d-flex justify-content-end gap-3">
                             <button class="btn btn-primary rounded-circle btn-edit-recurso" type="button"
                                     th:attr="data-id=${r.idRecurso}"
-                                    sec:authorize="hasAuthority('RECURSOS_SERVIDORES_EDITAR')" aria-label="Editar" data-tooltip="true"
+                                    sec:authorize="hasAuthority('RECURSO_DE_SERVIDORES_EDITAR')" aria-label="Editar" data-tooltip="true"
                                     data-bs-placement="top" title="Editar" data-bs-container="body" data-bs-trigger="hover">
                                 <i class="ti ti-edit"></i>
                             </button>
                             <button class="btn btn-danger rounded-circle btn-delete-recurso" type="button"
                                     th:attr="data-id=${r.idRecurso}, data-nombre=${r.nombreRecurso}"
-                                    sec:authorize="hasAuthority('RECURSOS_SERVIDORES_ELIMINAR')" aria-label="Eliminar"
+                                    sec:authorize="hasAuthority('RECURSO_DE_SERVIDORES_ELIMINAR')" aria-label="Eliminar"
                                     data-tooltip="true" data-bs-placement="top" title="Eliminar" data-bs-container="body" data-bs-trigger="hover">
                                 <i class="ti ti-trash"></i>
                             </button>

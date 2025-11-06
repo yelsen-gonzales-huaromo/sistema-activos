@@ -21,7 +21,7 @@
                 <h5 class="card-title mb-0">Listado de Tipos de Mantenimiento</h5>
                 <p class="mb-0 text-secondary small">Administra los tipos de mantenimiento.</p>
             </div>
-    <div sec:authorize="hasAuthority('TIPOS_DE_MANTENIMIENTOS_CREAR')">
+            <div sec:authorize="hasAuthority('TIPO_DE_MANTENIMIENTO_CREAR')">
                 <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearTipo">
                     <i class="ti ti-plus me-1"></i> Nuevo Tipo
                 </button>
@@ -30,8 +30,8 @@
         <div class="card-body">
             <form id="filterForm" th:action="@{/mantenimiento/tipo_mantenimientos}" method="get" class="row g-3 py-2">
                 <div class="col-md-12">
-                    <input type="text" class="form-control" placeholder="Buscar por nombre..."
-                        th:value="${query}" name="query" id="searchInput">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..." th:value="${query}"
+                        name="query" id="searchInput">
                 </div>
             </form>
 

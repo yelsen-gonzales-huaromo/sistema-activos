@@ -14,11 +14,6 @@
                 </ol>
             </nav>
         </div>
-        <div sec:authorize="hasAuthority('ORIGENES_CREAR')">
-            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearOrigen">
-                <i class="ti ti-plus me-1"></i> Nuevo Origen
-            </button>
-        </div>
     </div>
 
     <!-- Contenido principal -->
@@ -28,13 +23,18 @@
                 <h5 class="card-title mb-0">Listado de Origenes</h5>
                 <p class="mb-0 text-secondary small">Administra los origenes de activos.</p>
             </div>
+            <div sec:authorize="hasAuthority('ORIGENES_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearOrigen">
+                    <i class="ti ti-plus me-1"></i> Nuevo Origen
+                </button>
+            </div>
         </div>
         <div class="card-body">
             <!-- Formulario de Búsqueda -->
             <form id="filterForm" th:action="@{/proveedores/origenes}" method="get" class="row g-3 py-2">
                 <div class="col-md-12">
-                    <input type="text" class="form-control" placeholder="Buscar por nombre..."
-                           th:value="${query}" name="query" id="searchInput">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..." th:value="${query}"
+                        name="query" id="searchInput">
                 </div>
             </form>
 
@@ -56,7 +56,7 @@
             const searchInput = document.getElementById('searchInput');
             let debounceTimer;
             let controller;
-            
+
             // Persistencia de tamaño de página (por ruta) usando localStorage
             const PAGE_SIZE_STORAGE_PREFIX = 'pageSize:';
             function getPageKey() { return window.location.pathname; }
@@ -71,7 +71,7 @@
                     localStorage.setItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey(), String(n));
                 }
             }
-            
+
             const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
             [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
 
@@ -251,7 +251,7 @@
                 }
             }
 
-           
+
             [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
             const modalEditarEl = document.getElementById('modalEditarOrigen');
             if (modalEditarEl) {
@@ -261,7 +261,7 @@
                     const origenId = (button?.getAttribute('data-origen-id')) || openId;
                     if (!origenId) return;
                     try {
-            const res = await fetch(`/proveedores/origenes/editar/${origenId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                        const res = await fetch(`/proveedores/origenes/editar/${origenId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                         const html = await res.text();
                         const target = modalEditarEl.querySelector('#editar-origen-contenido');
                         if (target) {
@@ -288,7 +288,7 @@
                     if (!origenId || !origenNombre) return;
 
                     modalEliminarEl.querySelector('#nombreOrigenEliminar').textContent = origenNombre;
-            modalEliminarEl.querySelector('#formEliminarOrigen').action = `/proveedores/origenes/delete/${origenId}`;
+                    modalEliminarEl.querySelector('#formEliminarOrigen').action = `/proveedores/origenes/delete/${origenId}`;
 
                     modalEliminarEl.removeAttribute('data-open-origen-id');
                     modalEliminarEl.removeAttribute('data-open-origen-nombre');

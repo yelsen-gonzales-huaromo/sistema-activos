@@ -20,7 +20,7 @@
                 <h5 class="card-title mb-0">Listado de Recursos</h5>
                 <p class="mb-0 text-secondary small">Administra los recursos físicos y lógicos del servidor.</p>
             </div>
-            <div sec:authorize="hasAuthority('RECURSOS_SERVIDORES_CREAR')">
+            <div sec:authorize="hasAuthority('RECURSO_DE_SERVIDORES_CREAR')">
                 <button class="btn btn-primary" type="button" data-bs-toggle="modal"
                     data-bs-target="#modalCrearRecurso">
                     <i class="bi bi-plus-lg me-1"></i> Nuevo Recurso

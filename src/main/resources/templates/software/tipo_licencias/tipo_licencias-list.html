@@ -27,13 +27,13 @@
                         <div class="d-flex justify-content-end gap-3">
                             <button class="btn btn-primary rounded-circle btn-edit" type="button"
                                     th:attr="data-id=${licencia.idTipoLicencia}"
-                                    sec:authorize="hasAuthority('TIPO_LICENCIAS_EDITAR')" aria-label="Editar" data-tooltip="true"
+                                    sec:authorize="hasAuthority('TIPO_DE_LICENCIAS_EDITAR')" aria-label="Editar" data-tooltip="true"
                                     data-bs-placement="top" title="Editar" data-bs-container="body" data-bs-trigger="hover">
                                 <i class="ti ti-edit"></i>
                             </button>
                             <button class="btn btn-danger rounded-circle btn-delete" type="button"
                                     th:attr="data-id=${licencia.idTipoLicencia}, data-nombre=${licencia.tipoLicencia}"
-                                    sec:authorize="hasAuthority('TIPO_LICENCIAS_ELIMINAR')" aria-label="Eliminar"
+                                    sec:authorize="hasAuthority('TIPO_DE_LICENCIAS_ELIMINAR')" aria-label="Eliminar"
                                     data-tooltip="true" data-bs-placement="top" title="Eliminar" data-bs-container="body" data-bs-trigger="hover">
                                 <i class="ti ti-trash"></i>
                             </button>

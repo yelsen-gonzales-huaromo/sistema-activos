@@ -40,7 +40,7 @@ public class TipoOficinaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('TIPO_OFICINAS_ACCEDER')")
+    @PreAuthorize("hasAuthority('TIPO_DE_OFICINAS_ACCEDER')")
     public String listar(
             Model model,
             @RequestParam(required = false) String query,
@@ -81,7 +81,7 @@ public class TipoOficinaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('TIPO_OFICINAS_CREAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_OFICINAS_CREAR')")
     public String crear(@Valid @ModelAttribute("tipoOficina") TipoOficinaDTO.Request request,
             BindingResult result,
             RedirectAttributes redirectAttributes) {
@@ -106,7 +106,7 @@ public class TipoOficinaController {
     }
 
     @GetMapping("/editar/{id}")
-    @PreAuthorize("hasAuthority('TIPO_OFICINAS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_OFICINAS_EDITAR')")
     public String editar(@PathVariable("id") Integer id, Model model) {
         try {
             TipoOficinaDTO.Response tipo = tipoOficinaService.getById(id);
@@ -123,7 +123,7 @@ public class TipoOficinaController {
     }
 
     @PostMapping("/update/{id}")
-    @PreAuthorize("hasAuthority('TIPO_OFICINAS_EDITAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_OFICINAS_EDITAR')")
     public String actualizar(@PathVariable("id") Integer id,
             @Valid @ModelAttribute("tipoOficina") TipoOficinaDTO.Request request,
             BindingResult result,
@@ -153,7 +153,7 @@ public class TipoOficinaController {
     }
 
     @PostMapping("/delete/{id}")
-    @PreAuthorize("hasAuthority('TIPO_OFICINAS_ELIMINAR')")
+    @PreAuthorize("hasAuthority('TIPO_DE_OFICINAS_ELIMINAR')")
     public String eliminar(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
         try {
             TipoOficinaDTO.Response resp = tipoOficinaService.getById(id);

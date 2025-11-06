@@ -14,11 +14,6 @@
                 </ol>
             </nav>
         </div>
-        <div sec:authorize="hasAuthority('PROVEEDORES_CREAR')">
-            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearProveedor">
-                <i class="ti ti-plus me-1"></i> Nuevo Proveedor
-            </button>
-        </div>
     </div>
 
     <!-- Contenido principal -->
@@ -28,13 +23,19 @@
                 <h5 class="card-title mb-0">Listado de Proveedores</h5>
                 <p class="mb-0 text-secondary small">Administra los proveedores.</p>
             </div>
+            <div sec:authorize="hasAuthority('PROVEEDORES_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalCrearProveedor">
+                    <i class="ti ti-plus me-1"></i> Nuevo Proveedor
+                </button>
+            </div>
         </div>
         <div class="card-body">
             <!-- Formulario de Búsqueda -->
             <form id="filterForm" th:action="@{/proveedores}" method="get" class="row g-3 py-2">
                 <div class="col-md-12">
-                    <input type="text" class="form-control" placeholder="Buscar por nombre o RUC..."
-                           th:value="${query}" name="query" id="searchInput">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre o RUC..." th:value="${query}"
+                        name="query" id="searchInput">
                 </div>
             </form>
 
@@ -297,7 +298,7 @@
                     if (!proveedorId || !proveedorNombre) return;
 
                     modalEliminarEl.querySelector('#nombreProveedorEliminar').textContent = proveedorNombre;
-            modalEliminarEl.querySelector('#formEliminarProveedor').action = `/proveedores/delete/${proveedorId}`;
+                    modalEliminarEl.querySelector('#formEliminarProveedor').action = `/proveedores/delete/${proveedorId}`;
 
                     modalEliminarEl.removeAttribute('data-open-proveedor-id');
                     modalEliminarEl.removeAttribute('data-open-proveedor-nombre');

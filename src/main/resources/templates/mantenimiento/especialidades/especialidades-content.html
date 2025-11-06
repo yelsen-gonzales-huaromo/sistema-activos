@@ -13,11 +13,6 @@
                 </ol>
             </nav>
         </div>
-        <div sec:authorize="hasAuthority('ESPECIALIDADES_CREAR')">
-            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearEspecialidad">
-                <i class="ti ti-plus me-1"></i> Nueva Especialidad
-            </button>
-        </div>
     </div>
 
     <div class="card" id="especialidad-content-wrapper">
@@ -26,12 +21,18 @@
                 <h5 class="card-title mb-0">Listado de Especialidades</h5>
                 <p class="mb-0 text-secondary small">Administra las especialidades de técnicos.</p>
             </div>
+            <div sec:authorize="hasAuthority('ESPECIALIDADES_CREAR')">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalCrearEspecialidad">
+                    <i class="ti ti-plus me-1"></i> Nueva Especialidad
+                </button>
+            </div>
         </div>
         <div class="card-body">
             <form id="filterForm" th:action="@{/mantenimiento/especialidades}" method="get" class="row g-3 py-2">
                 <div class="col-md-12">
-                    <input type="text" class="form-control" placeholder="Buscar por nombre..."
-                        th:value="${query}" name="query" id="searchInput">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre..." th:value="${query}"
+                        name="query" id="searchInput">
                 </div>
             </form>
 

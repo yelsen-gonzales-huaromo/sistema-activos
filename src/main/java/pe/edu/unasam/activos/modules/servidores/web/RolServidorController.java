@@ -37,7 +37,7 @@ public class RolServidorController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROL_SERVIDORES_ACCEDER')")
+    @PreAuthorize("hasAnyAuthority('ROL_DE_SERVIDORES_ACCEDER')")
     public String listar(Model model, Pageable pageable,
             @RequestParam(required = false) Integer editarId,
             @RequestParam(required = false) Integer eliminarId,
@@ -87,7 +87,7 @@ public class RolServidorController {
     }
 
     @GetMapping("/editar/{id}")
-    @PreAuthorize("hasAnyAuthority('ROL_SERVIDORES_EDITAR')")
+    @PreAuthorize("hasAnyAuthority('ROL_DE_SERVIDORES_EDITAR')")
     public String editar(@PathVariable("id") Integer id, Model model) {
         try {
             RolServidorDTO.Response r = rolServidorService.getById(id)
@@ -107,14 +107,14 @@ public class RolServidorController {
     }
 
     @GetMapping("/eliminar/{id}")
-    @PreAuthorize("hasAnyAuthority('ROL_SERVIDORES_ELIMINAR')")
+    @PreAuthorize("hasAnyAuthority('ROL_DE_SERVIDORES_ELIMINAR')")
     public String eliminar(@PathVariable("id") Integer id, Model model, Pageable pageable) {
         model.addAttribute("eliminarId", id);
         return listar(model, pageable, null, id, null, false);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ROL_SERVIDORES_CREAR')")
+    @PreAuthorize("hasAnyAuthority('ROL_DE_SERVIDORES_CREAR')")
     public String crear(@Valid @ModelAttribute("rol") RolServidorDTO.Request request,
             BindingResult result,
             RedirectAttributes redirectAttributes) {
@@ -139,7 +139,7 @@ public class RolServidorController {
     }
 
     @PostMapping("/update/{id}")
-    @PreAuthorize("hasAnyAuthority('ROL_SERVIDORES_EDITAR')")
+    @PreAuthorize("hasAnyAuthority('ROL_DE_SERVIDORES_EDITAR')")
     public String actualizar(@PathVariable("id") Integer id,
             @Valid @ModelAttribute("rol") RolServidorDTO.Request request,
             BindingResult result,
@@ -165,7 +165,7 @@ public class RolServidorController {
     }
 
     @PostMapping("/delete/{id}")
-    @PreAuthorize("hasAnyAuthority('ROL_SERVIDORES_ELIMINAR')")
+    @PreAuthorize("hasAnyAuthority('ROL_DE_SERVIDORES_ELIMINAR')")
     public String borrar(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
         try {
             RolServidorDTO.Response r = rolServidorService.getById(id)
