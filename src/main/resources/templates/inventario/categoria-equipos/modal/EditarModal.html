@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <div th:fragment="modalEditarCategoriaEquipo" class="modal fade" id="modalEditarCategoriaEquipo" tabindex="-1"
+        aria-labelledby="modalEditarCategoriaEquipoLabel">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-edit fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white">Editar Categoría de Equipo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Actualiza el nombre de la categoría.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <div id="editar-categoria-equipo-contenido"></div>
+            </div>
+        </div>
+    </div>
+
+    <div th:fragment="editarForm">
+        <form th:action="@{/equipos/categoria-equipos/update/{id}(id=${idCategoriaEquipos})}"
+            th:object="${categoria}" method="post" id="formEditarCategoriaEquipo" class="needs-validation"
+            novalidate>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="categoriaEquipoEditar" class="form-label">
+                            Nombre de Categoría <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="categoriaEquipoEditar" th:field="*{categoriaEquipo}"
+                    maxlength="50" required placeholder="Ingrese el nombre de la categoría">
+                        <div class="invalid-feedback">El nombre de la categoría es obligatorio.</div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('categoriaEquipo')}"
+                            th:errors="*{categoriaEquipo}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label for="descripcionCategoriaEquipoEditar" class="form-label">
+                            Descripción
+                        </label>
+                        <textarea class="form-control" id="descripcionCategoriaEquipoEditar"
+                            th:field="*{descripcionCategoriaEquipo}" maxlength="1000" rows="3"
+                            placeholder="Ingrese una descripción (opcional)"></textarea>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('descripcionCategoriaEquipo')}"
+                            th:errors="*{descripcionCategoriaEquipo}"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy me-1"></i>Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+
+</body>
+
+</html>

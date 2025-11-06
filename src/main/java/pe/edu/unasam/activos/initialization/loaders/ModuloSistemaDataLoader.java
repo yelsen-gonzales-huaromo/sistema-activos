@@ -40,7 +40,7 @@ public class ModuloSistemaDataLoader extends AbstractDataLoader {
         // ===================== SECCIÓN PRINCIPAL: INVENTARIO =====================
         modulos.add(crearModulo("Equipos", "Gestión de equipos físicos", "ti-cpu", "/equipos/equipos", 2));
         modulos.add(crearModulo("Asignación de Equipos", "Asignaciones de equipos", "ti-user-check", "/equipos/asignacion-equipos", 3));
-        modulos.add(crearModulo("Categoría de Equipos", "Categorías de equipos", "ti-tag", "/equipos/categorias", 4));
+        modulos.add(crearModulo("Categoría de Equipos", "Categorías de equipos", "ti-tag", "/equipos/categoria_equipos", 4));
         modulos.add(crearModulo("Marcas", "Marcas de equipos", "ti-tags", "/equipos/marcas", 5));
         modulos.add(crearModulo("Modelos", "Modelos de equipos", "ti-devices-pc", "/equipos/modelos", 6));
         modulos.add(crearModulo("Componentes", "Componentes de equipos", "ti-cpu", "/equipos/componentes", 7));

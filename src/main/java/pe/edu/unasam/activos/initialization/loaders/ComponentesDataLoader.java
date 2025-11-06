@@ -7,7 +7,7 @@ import pe.edu.unasam.activos.initialization.AbstractDataLoader;
 import pe.edu.unasam.activos.modules.equipos.domain.CategoriaComponente;
 import pe.edu.unasam.activos.modules.equipos.domain.Componente;
 import pe.edu.unasam.activos.modules.equipos.repository.CategoriaComponenteRepository;
-import pe.edu.unasam.activos.modules.equipos.repository.ComponentesRepository;
+import pe.edu.unasam.activos.modules.equipos.repository.ComponenteRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ComponentesDataLoader extends AbstractDataLoader {
 
-    private final ComponentesRepository componentesRepository;
+    private final ComponenteRepository componentesRepository;
     private final CategoriaComponenteRepository categoriaComponenteRepository;
 
     @Override

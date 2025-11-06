@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="componenteList">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">N°</th>
+                    <th>Nombre de Componente</th>
+                    <th>Descripción</th>
+                    <th>Categoría</th>
+                    <th class="text-center" style="width: 180px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="comp, iter : ${componentePage.content}">
+                    <td class="text-muted" th:text="${componentePage.number * componentePage.size + iter.count}"></td>
+                    <td th:text="${comp.nombreComponente}"></td>
+                    <td th:text="${comp.descripcionComponente}"></td>
+                    <td th:text="${comp.nombreCategoriaComponente}"></td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-flex justify-content-end gap-3">
+                            <button class="btn btn-primary rounded-circle btn-edit" type="button"
+                                th:attr="data-id=${comp.idComponente}" data-bs-toggle="modal"
+                                data-bs-target="#modalEditarComponente"
+                                sec:authorize="hasAuthority('COMPONENTES_EDITAR')" aria-label="Editar"
+                                data-tooltip="true" data-bs-placement="top" title="Editar" data-bs-container="body"
+                                data-bs-trigger="hover">
+                                <i class="ti ti-edit"></i>
+                            </button>
+                            <button class="btn btn-danger rounded-circle btn-delete" type="button"
+                                th:attr="data-id=${comp.idComponente}, data-nombre=${comp.nombreComponente}"
+                                data-bs-toggle="modal" data-bs-target="#modalEliminarComponente"
+                                sec:authorize="hasAuthority('COMPONENTES_ELIMINAR')" aria-label="Eliminar"
+                                data-tooltip="true" data-bs-placement="top" title="Eliminar" data-bs-container="body"
+                                data-bs-trigger="hover">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${componentePage.empty}">
+                    <td colspan="5" class="text-center">No se encontraron componentes con los criterios seleccionados.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer" th:if="${!componentePage.empty}">
+        <div
+            th:replace="~{fragments/pagination :: pagination(page=${componentePage}, url='/equipos/componentes', query=${query}, estado=${null})}">
+        </div>
+    </div>
+</body>
+
+</html>

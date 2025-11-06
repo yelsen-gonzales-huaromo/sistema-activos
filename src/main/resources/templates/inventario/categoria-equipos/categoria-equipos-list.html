@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="categoriaEquipoList">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">N°</th>
+                    <th>Nombre de Categoría</th>
+                    <th>Descripción</th>
+                    <th class="text-center" style="width: 180px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="cat, iter : ${categoriaEquipoPage.content}" th:if="${!categoriaEquipoPage.empty}">
+                    <td class="text-muted"
+                        th:text="${(categoriaEquipoPage.number * categoriaEquipoPage.size) + iter.index + 1}"></td>
+                    <td th:text="${cat.categoriaEquipo}"></td>
+                    <td th:text="${cat.descripcionCategoriaEquipo}"></td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-flex justify-content-end gap-3">
+                            <button class="btn btn-primary rounded-circle btn-edit" type="button"
+                                th:attr="data-id=${cat.idCategoriaEquipos}" data-bs-toggle="modal"
+                                data-bs-target="#modalEditarCategoriaEquipo"
+                                sec:authorize="hasAuthority('CATEGORIA_DE_EQUIPOS_EDITAR')" aria-label="Editar"
+                                data-tooltip="true" data-bs-placement="top" title="Editar" data-bs-container="body"
+                                data-bs-trigger="hover">
+                                <i class="ti ti-edit"></i>
+                            </button>
+                            <button class="btn btn-danger rounded-circle btn-delete" type="button"
+                                th:attr="data-id=${cat.idCategoriaEquipos}, data-nombre=${cat.categoriaEquipo}"
+                                data-bs-toggle="modal" data-bs-target="#modalEliminarCategoriaEquipo"
+                                sec:authorize="hasAuthority('CATEGORIA_DE_EQUIPOS_ELIMINAR')" aria-label="Eliminar"
+                                data-tooltip="true" data-bs-placement="top" title="Eliminar" data-bs-container="body"
+                                data-bs-trigger="hover">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${categoriaEquipoPage.empty}">
+                    <td colspan="5" class="text-center">No se encontraron categorías con los criterios seleccionados.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer" th:if="${!categoriaEquipoPage.empty}">
+        <div
+            th:replace="~{fragments/pagination :: pagination(page=${categoriaEquipoPage}, url='/equipos/categoria-equipos', query=${query}, estado=${null})}">
+        </div>
+    </div>
+</body>
+
+</html>
