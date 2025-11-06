@@ -33558,7 +33558,12 @@ html.collapsed .brand-logo .logo-collapsed {
 }
 
 .wizard-pro .wizard-step.is-prev-active::before {
-    background: linear-gradient(to right, var(--ds-success) 0%, var(--ds-primary) 100%);
+    background: linear-gradient(
+            to right,
+            rgb(34, 197, 94) 0%,
+            rgb(34, 197, 94) 85%,
+            rgb(59, 130, 246) 100%
+    );
 }
 
 .wizard-pro .wizard-step {
@@ -33838,7 +33843,12 @@ html.collapsed .brand-logo .logo-collapsed {
 }
 
 [data-bs-theme=dark] .wizard-pro .wizard-step.is-prev-active::before {
-    background: linear-gradient(to right, var(--ds-success) 0%, var(--ds-primary) 100%);
+    background: linear-gradient(
+            to right,
+            rgb(34, 197, 94) 0%,
+            rgb(34, 197, 94) 85%,
+            rgb(59, 130, 246) 100%
+    );
 }
 
 /* Optimización de carga de Tabler Icons para redes lentas */

@@ -75706,3 +75706,1043 @@ Caused by: java.sql.SQLSyntaxErrorException: Table 'inventario_ogtise.usuarios' 
         (
             p1_0.deleted_at IS NULL
         )
+2025-11-06T17:09:18.823-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:09:18.826-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:09:18.829-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:09:18.830-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:35.365-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    /*     SELECT
+        DISTINCT l 
+    FROM
+        Licencia l     
+    LEFT JOIN
+        l.tipoLicencia tl     
+    LEFT JOIN
+        l.activo a     
+    LEFT JOIN
+        a.origen org     
+    LEFT JOIN
+        a.proveedor prv     
+    LEFT JOIN
+        l.aplicativo ap     
+    LEFT JOIN
+        ap.tipoAplicativo tap     
+    WHERE
+        (
+            :estado IS NULL 
+            OR l.estadoLicencia = :estado
+        )       
+        AND (
+            :tipoId IS NULL 
+            OR tl.idTipoLicencia = :tipoId
+        )       
+        AND (
+            :q IS NULL 
+            OR :q = '' 
+            OR             LOWER(l.claveLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tl.tipoLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(ap.nombreAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tap.tipoAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(org.nombreOrigen) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(prv.nombreProveedor) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             prv.rucProveedor LIKE CONCAT('%', :q, '%') 
+            OR             LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%'))           
+        )     
+    ORDER BY
+        l.createdAt DESC  */ select
+            distinct l1_0.idlicencia,
+            l1_0.fk_idactivo,
+            l1_0.fk_idaplicativo,
+            l1_0.cantidad_disponible,
+            l1_0.cantidad_licencia,
+            l1_0.clave_licencia,
+            l1_0.created_at,
+            l1_0.deleted_at,
+            l1_0.estado_licencia,
+            l1_0.fk_idtipo_licencia,
+            l1_0.updated_at 
+        from
+            licencias l1_0 
+        left join
+            tipo_licencias tl1_0 
+                on tl1_0.idtipo_licencia=l1_0.fk_idtipo_licencia 
+                and (tl1_0.deleted_at IS NULL) 
+        left join
+            activos a1_0 
+                on a1_0.idactivo=l1_0.fk_idactivo 
+                and (a1_0.deleted_at IS NULL) 
+        left join
+            origenes o1_0 
+                on o1_0.idorigen=a1_0.fk_idorigen 
+                and (o1_0.deleted_at IS NULL) 
+        left join
+            proveedores p1_0 
+                on p1_0.idproveedor=a1_0.fk_idproveedor 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            aplicativos a2_0 
+                on a2_0.idaplicativo=l1_0.fk_idaplicativo 
+                and (a2_0.deleted_at IS NULL) 
+        left join
+            tipo_aplicativos ta1_0 
+                on ta1_0.idtipo_aplicativo=a2_0.fk_idtipo_aplicativo 
+                and (ta1_0.deleted_at IS NULL) 
+        where
+            (
+                l1_0.deleted_at IS NULL
+            ) 
+            and (
+                ? is null 
+                or l1_0.estado_licencia=?
+            ) 
+            and (
+                ? is null 
+                or tl1_0.idtipo_licencia=?
+            ) 
+            and (
+                ? is null 
+                or ?='' 
+                or lower(l1_0.clave_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(tl1_0.tipo_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(a2_0.nombre_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(ta1_0.tipo_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(o1_0.nombre_origen) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(p1_0.nombre_proveedor) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or p1_0.ruc_proveedor like replace(concat('%', ?, '%'), '\\', '\\\\') 
+                or lower(p1_0.razon_social) like replace(lower(concat('%', ?, '%')), '\\', '\\\\')
+            ) 
+        order by
+            l1_0.created_at desc 
+        limit
+            ?, ?
+2025-11-06T17:15:35.373-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:35.378-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idactivo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.fecha_adquisicion,
+        a1_0.fecha_expiracion,
+        a1_0.observaciones,
+        a1_0.fk_idorigen,
+        a1_0.precio_activo,
+        a1_0.fk_idproveedor,
+        a1_0.ruta_documento,
+        a1_0.updated_at 
+    from
+        activos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:35.382-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:35.386-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:35.388-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:35.397-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-8][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 16, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:15:35.397-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-8][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 16, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:15:35.404-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-8][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 31, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:15:35.405-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-8] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-8][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 31, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:15:36.493-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:36.504-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:36.508-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:15:36.511-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-2] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:12.749-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /*     SELECT
+        DISTINCT l 
+    FROM
+        Licencia l     
+    LEFT JOIN
+        l.tipoLicencia tl     
+    LEFT JOIN
+        l.activo a     
+    LEFT JOIN
+        a.origen org     
+    LEFT JOIN
+        a.proveedor prv     
+    LEFT JOIN
+        l.aplicativo ap     
+    LEFT JOIN
+        ap.tipoAplicativo tap     
+    WHERE
+        (
+            :estado IS NULL 
+            OR l.estadoLicencia = :estado
+        )       
+        AND (
+            :tipoId IS NULL 
+            OR tl.idTipoLicencia = :tipoId
+        )       
+        AND (
+            :q IS NULL 
+            OR :q = '' 
+            OR             LOWER(l.claveLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tl.tipoLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(ap.nombreAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tap.tipoAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(org.nombreOrigen) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(prv.nombreProveedor) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             prv.rucProveedor LIKE CONCAT('%', :q, '%') 
+            OR             LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%'))           
+        )     
+    ORDER BY
+        l.createdAt DESC  */ select
+            distinct l1_0.idlicencia,
+            l1_0.fk_idactivo,
+            l1_0.fk_idaplicativo,
+            l1_0.cantidad_disponible,
+            l1_0.cantidad_licencia,
+            l1_0.clave_licencia,
+            l1_0.created_at,
+            l1_0.deleted_at,
+            l1_0.estado_licencia,
+            l1_0.fk_idtipo_licencia,
+            l1_0.updated_at 
+        from
+            licencias l1_0 
+        left join
+            tipo_licencias tl1_0 
+                on tl1_0.idtipo_licencia=l1_0.fk_idtipo_licencia 
+                and (tl1_0.deleted_at IS NULL) 
+        left join
+            activos a1_0 
+                on a1_0.idactivo=l1_0.fk_idactivo 
+                and (a1_0.deleted_at IS NULL) 
+        left join
+            origenes o1_0 
+                on o1_0.idorigen=a1_0.fk_idorigen 
+                and (o1_0.deleted_at IS NULL) 
+        left join
+            proveedores p1_0 
+                on p1_0.idproveedor=a1_0.fk_idproveedor 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            aplicativos a2_0 
+                on a2_0.idaplicativo=l1_0.fk_idaplicativo 
+                and (a2_0.deleted_at IS NULL) 
+        left join
+            tipo_aplicativos ta1_0 
+                on ta1_0.idtipo_aplicativo=a2_0.fk_idtipo_aplicativo 
+                and (ta1_0.deleted_at IS NULL) 
+        where
+            (
+                l1_0.deleted_at IS NULL
+            ) 
+            and (
+                ? is null 
+                or l1_0.estado_licencia=?
+            ) 
+            and (
+                ? is null 
+                or tl1_0.idtipo_licencia=?
+            ) 
+            and (
+                ? is null 
+                or ?='' 
+                or lower(l1_0.clave_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(tl1_0.tipo_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(a2_0.nombre_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(ta1_0.tipo_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(o1_0.nombre_origen) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(p1_0.nombre_proveedor) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or p1_0.ruc_proveedor like replace(concat('%', ?, '%'), '\\', '\\\\') 
+                or lower(p1_0.razon_social) like replace(lower(concat('%', ?, '%')), '\\', '\\\\')
+            ) 
+        order by
+            l1_0.created_at desc 
+        limit
+            ?, ?
+2025-11-06T17:16:12.754-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:12.757-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idactivo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.fecha_adquisicion,
+        a1_0.fecha_expiracion,
+        a1_0.observaciones,
+        a1_0.fk_idorigen,
+        a1_0.precio_activo,
+        a1_0.fk_idproveedor,
+        a1_0.ruta_documento,
+        a1_0.updated_at 
+    from
+        activos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:12.759-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:12.765-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:12.768-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:12.777-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-5][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 16, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:16:12.778-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-5][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 16, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:16:12.788-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-5][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 31, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:16:12.788-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-5][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 31, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:16:13.649-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:13.655-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:13.658-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:16:13.661-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:50.729-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    /*     SELECT
+        DISTINCT l 
+    FROM
+        Licencia l     
+    LEFT JOIN
+        l.tipoLicencia tl     
+    LEFT JOIN
+        l.activo a     
+    LEFT JOIN
+        a.origen org     
+    LEFT JOIN
+        a.proveedor prv     
+    LEFT JOIN
+        l.aplicativo ap     
+    LEFT JOIN
+        ap.tipoAplicativo tap     
+    WHERE
+        (
+            :estado IS NULL 
+            OR l.estadoLicencia = :estado
+        )       
+        AND (
+            :tipoId IS NULL 
+            OR tl.idTipoLicencia = :tipoId
+        )       
+        AND (
+            :q IS NULL 
+            OR :q = '' 
+            OR             LOWER(l.claveLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tl.tipoLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(ap.nombreAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tap.tipoAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(org.nombreOrigen) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(prv.nombreProveedor) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             prv.rucProveedor LIKE CONCAT('%', :q, '%') 
+            OR             LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%'))           
+        )     
+    ORDER BY
+        l.createdAt DESC  */ select
+            distinct l1_0.idlicencia,
+            l1_0.fk_idactivo,
+            l1_0.fk_idaplicativo,
+            l1_0.cantidad_disponible,
+            l1_0.cantidad_licencia,
+            l1_0.clave_licencia,
+            l1_0.created_at,
+            l1_0.deleted_at,
+            l1_0.estado_licencia,
+            l1_0.fk_idtipo_licencia,
+            l1_0.updated_at 
+        from
+            licencias l1_0 
+        left join
+            tipo_licencias tl1_0 
+                on tl1_0.idtipo_licencia=l1_0.fk_idtipo_licencia 
+                and (tl1_0.deleted_at IS NULL) 
+        left join
+            activos a1_0 
+                on a1_0.idactivo=l1_0.fk_idactivo 
+                and (a1_0.deleted_at IS NULL) 
+        left join
+            origenes o1_0 
+                on o1_0.idorigen=a1_0.fk_idorigen 
+                and (o1_0.deleted_at IS NULL) 
+        left join
+            proveedores p1_0 
+                on p1_0.idproveedor=a1_0.fk_idproveedor 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            aplicativos a2_0 
+                on a2_0.idaplicativo=l1_0.fk_idaplicativo 
+                and (a2_0.deleted_at IS NULL) 
+        left join
+            tipo_aplicativos ta1_0 
+                on ta1_0.idtipo_aplicativo=a2_0.fk_idtipo_aplicativo 
+                and (ta1_0.deleted_at IS NULL) 
+        where
+            (
+                l1_0.deleted_at IS NULL
+            ) 
+            and (
+                ? is null 
+                or l1_0.estado_licencia=?
+            ) 
+            and (
+                ? is null 
+                or tl1_0.idtipo_licencia=?
+            ) 
+            and (
+                ? is null 
+                or ?='' 
+                or lower(l1_0.clave_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(tl1_0.tipo_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(a2_0.nombre_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(ta1_0.tipo_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(o1_0.nombre_origen) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(p1_0.nombre_proveedor) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or p1_0.ruc_proveedor like replace(concat('%', ?, '%'), '\\', '\\\\') 
+                or lower(p1_0.razon_social) like replace(lower(concat('%', ?, '%')), '\\', '\\\\')
+            ) 
+        order by
+            l1_0.created_at desc 
+        limit
+            ?, ?
+2025-11-06T17:17:50.735-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:50.739-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idactivo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.fecha_adquisicion,
+        a1_0.fecha_expiracion,
+        a1_0.observaciones,
+        a1_0.fk_idorigen,
+        a1_0.precio_activo,
+        a1_0.fk_idproveedor,
+        a1_0.ruta_documento,
+        a1_0.updated_at 
+    from
+        activos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:50.743-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:50.750-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:50.752-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:50.758-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-7][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 16, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:50.758-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-7][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 16, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:50.768-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-7][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 31, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:50.768-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-7] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-7][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 31, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:51.635-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /*     SELECT
+        DISTINCT l 
+    FROM
+        Licencia l     
+    LEFT JOIN
+        l.tipoLicencia tl     
+    LEFT JOIN
+        l.activo a     
+    LEFT JOIN
+        a.origen org     
+    LEFT JOIN
+        a.proveedor prv     
+    LEFT JOIN
+        l.aplicativo ap     
+    LEFT JOIN
+        ap.tipoAplicativo tap     
+    WHERE
+        (
+            :estado IS NULL 
+            OR l.estadoLicencia = :estado
+        )       
+        AND (
+            :tipoId IS NULL 
+            OR tl.idTipoLicencia = :tipoId
+        )       
+        AND (
+            :q IS NULL 
+            OR :q = '' 
+            OR             LOWER(l.claveLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tl.tipoLicencia) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(ap.nombreAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(tap.tipoAplicativo) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(org.nombreOrigen) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             LOWER(prv.nombreProveedor) LIKE LOWER(CONCAT('%', :q, '%')) 
+            OR             prv.rucProveedor LIKE CONCAT('%', :q, '%') 
+            OR             LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%'))           
+        )     
+    ORDER BY
+        l.createdAt DESC  */ select
+            distinct l1_0.idlicencia,
+            l1_0.fk_idactivo,
+            l1_0.fk_idaplicativo,
+            l1_0.cantidad_disponible,
+            l1_0.cantidad_licencia,
+            l1_0.clave_licencia,
+            l1_0.created_at,
+            l1_0.deleted_at,
+            l1_0.estado_licencia,
+            l1_0.fk_idtipo_licencia,
+            l1_0.updated_at 
+        from
+            licencias l1_0 
+        left join
+            tipo_licencias tl1_0 
+                on tl1_0.idtipo_licencia=l1_0.fk_idtipo_licencia 
+                and (tl1_0.deleted_at IS NULL) 
+        left join
+            activos a1_0 
+                on a1_0.idactivo=l1_0.fk_idactivo 
+                and (a1_0.deleted_at IS NULL) 
+        left join
+            origenes o1_0 
+                on o1_0.idorigen=a1_0.fk_idorigen 
+                and (o1_0.deleted_at IS NULL) 
+        left join
+            proveedores p1_0 
+                on p1_0.idproveedor=a1_0.fk_idproveedor 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            aplicativos a2_0 
+                on a2_0.idaplicativo=l1_0.fk_idaplicativo 
+                and (a2_0.deleted_at IS NULL) 
+        left join
+            tipo_aplicativos ta1_0 
+                on ta1_0.idtipo_aplicativo=a2_0.fk_idtipo_aplicativo 
+                and (ta1_0.deleted_at IS NULL) 
+        where
+            (
+                l1_0.deleted_at IS NULL
+            ) 
+            and (
+                ? is null 
+                or l1_0.estado_licencia=?
+            ) 
+            and (
+                ? is null 
+                or tl1_0.idtipo_licencia=?
+            ) 
+            and (
+                ? is null 
+                or ?='' 
+                or lower(l1_0.clave_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(tl1_0.tipo_licencia) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(a2_0.nombre_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(ta1_0.tipo_aplicativo) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(o1_0.nombre_origen) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or lower(p1_0.nombre_proveedor) like replace(lower(concat('%', ?, '%')), '\\', '\\\\') 
+                or p1_0.ruc_proveedor like replace(concat('%', ?, '%'), '\\', '\\\\') 
+                or lower(p1_0.razon_social) like replace(lower(concat('%', ?, '%')), '\\', '\\\\')
+            ) 
+        order by
+            l1_0.created_at desc 
+        limit
+            ?, ?
+2025-11-06T17:17:51.638-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:51.641-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idactivo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.fecha_adquisicion,
+        a1_0.fecha_expiracion,
+        a1_0.observaciones,
+        a1_0.fk_idorigen,
+        a1_0.precio_activo,
+        a1_0.fk_idproveedor,
+        a1_0.ruta_documento,
+        a1_0.updated_at 
+    from
+        activos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:51.644-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:51.650-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:51.653-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:51.660-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-9][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 16, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:51.660-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-9][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 16, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:51.668-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-9][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 31, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:51.668-05:00  WARN 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-9] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-9][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 31, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2025-11-06T17:17:52.532-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaplicativo,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_aplicativo,
+        a1_0.estado_aplicativo,
+        a1_0.nombre_aplicativo,
+        a1_0.ruta_imagen,
+        a1_0.fk_idtipo_aplicativo,
+        a1_0.updated_at,
+        a1_0.url_aplicativo,
+        a1_0.version_actual 
+    from
+        aplicativos a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:52.535-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        tl1_0.idtipo_licencia,
+        tl1_0.created_at,
+        tl1_0.deleted_at,
+        tl1_0.descripcion_tipo_licencia,
+        tl1_0.requiere_renovacion,
+        tl1_0.tipo_licencia,
+        tl1_0.updated_at 
+    from
+        tipo_licencias tl1_0 
+    where
+        (
+            tl1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:52.537-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        o1_0.idorigen,
+        o1_0.created_at,
+        o1_0.deleted_at,
+        o1_0.nombre_origen,
+        o1_0.updated_at 
+    from
+        origenes o1_0 
+    where
+        (
+            o1_0.deleted_at IS NULL
+        )
+2025-11-06T17:17:52.539-05:00 DEBUG 1080 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-3] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        p1_0.idproveedor,
+        p1_0.created_at,
+        p1_0.deleted_at,
+        p1_0.direccion,
+        p1_0.email,
+        p1_0.estado_proveedor,
+        p1_0.nombre_proveedor,
+        p1_0.razon_social,
+        p1_0.ruc_proveedor,
+        p1_0.telefono,
+        p1_0.updated_at 
+    from
+        proveedores p1_0 
+    where
+        (
+            p1_0.deleted_at IS NULL
+        )
