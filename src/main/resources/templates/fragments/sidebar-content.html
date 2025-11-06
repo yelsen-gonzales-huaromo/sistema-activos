@@ -134,6 +134,9 @@
                     <li class="nav-item" sec:authorize="hasAuthority('LICENCIAS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/licencias}">Licencias</a>
                     </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_ACCEDER')">
+                        <a class='nav-link' th:href="@{/software/asignacion}">Asignacion de Licencias</a>
+                    </li>
                     <li class="nav-item" sec:authorize="hasAuthority('APIS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/apis}">APIs / Integraciones</a>
                     </li>

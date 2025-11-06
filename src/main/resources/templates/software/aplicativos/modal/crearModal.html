@@ -47,7 +47,7 @@
                             <!-- Paso 1: Datos del Aplicativo -->
                             <section id="step-aplicativo-datos" role="tabpanel">
                                 <div class="step-content">
-                                    <div class="row g-3">
+                                    <div class="row g-3 align-items-start">
                                         <div class="col-md-6">
                                             <label class="form-label">Nombre</label>
                                             <input type="text" class="form-control" name="nombreAplicativo" required
@@ -76,10 +76,22 @@
                                             <label class="form-label">Tipo</label>
                                             <select class="form-select" name="idTipoAplicativo" data-choices required>
                                                 <option value="" disabled selected>Seleccione el tipo</option>
-                                                <option th:each="t : ${tiposAplicativo}" th:value="${t.idTipoAplicativo}"
-                                                    th:text="${t.tipoAplicativo}"></option>
+                                                <option th:each="t : ${tiposAplicativo}"
+                                                    th:value="${t.idTipoAplicativo}" th:text="${t.tipoAplicativo}">
+                                                </option>
                                             </select>
                                             <div class="invalid-feedback">Debe seleccionar un tipo de aplicativo.</div>
+                                        </div>
+                                        
+                                        <!-- Subida de imagen del aplicativo (Dropzone moderno) -->
+                                        <div class="col-md-6">
+                                            <label class="form-label">Imagen del Aplicativo</label>
+                                            <input type="text" class="form-control" name="rutaImagen"
+                                                data-upload-url="/software/aplicativos/upload/imagen"
+                                                data-accepted-files="image/*"
+                                                placeholder="Selecciona o arrastra una imagen" />
+                                            <small class="text-secondary">Formatos soportados: PNG, JPG, WEBP. Máx
+                                                10MB.</small>
                                         </div>
                                     </div>
                                 </div>
@@ -106,28 +118,35 @@
                                                     <i class="ti ti-api fs-5 text-primary"></i>
                                                     <strong class="card-title small">API</strong>
                                                 </div>
-                                                <button type="button" class="btn btn-ghost-danger btn-sm btn-remove-api" title="Eliminar API">
+                                                <button type="button" class="btn btn-ghost-danger btn-sm btn-remove-api"
+                                                    title="Eliminar API">
                                                     <i class="ti ti-x"></i>
                                                 </button>
                                             </div>
                                             <div class="row g-3">
                                                 <div class="col-md-6">
                                                     <label class="form-label">API</label>
-                                                    <select class="form-select" name="idApi" data-choices required placeholder="Seleccione API">
+                                                    <select class="form-select" name="idApi" data-choices required
+                                                        placeholder="Seleccione API">
                                                         <option value="" disabled selected>Seleccione API</option>
-                                                        <option th:each="api : ${apis}" th:value="${api.idApi}" th:text="${api.nombreApi}"></option>
+                                                        <option th:each="api : ${apis}" th:value="${api.idApi}"
+                                                            th:text="${api.nombreApi}"></option>
                                                     </select>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label">Uso</label>
-                                                    <select class="form-select" name="uso" data-choices placeholder="Seleccione uso">
+                                                    <select class="form-select" name="uso" data-choices
+                                                        placeholder="Seleccione uso">
                                                         <option value="" disabled selected>Seleccione uso</option>
-                                                        <option th:each="u : ${usosApi}" th:value="${u.name()}" th:text="${#strings.capitalize(u.name().toLowerCase())}"></option>
+                                                        <option th:each="u : ${usosApi}" th:value="${u.name()}"
+                                                            th:text="${#strings.capitalize(u.name().toLowerCase())}">
+                                                        </option>
                                                     </select>
                                                 </div>
                                                 <div class="col-md-2">
                                                     <label class="form-label">Versión</label>
-                                                    <input type="text" class="form-control" name="versionIntegracion" placeholder="Ej: 1.0" />
+                                                    <input type="text" class="form-control" name="versionIntegracion"
+                                                        placeholder="Ej: 1.0" />
                                                 </div>
                                             </div>
                                         </div>
@@ -145,15 +164,17 @@
                                     <div class="row g-3">
                                         <div class="col-12">
                                             <label class="form-label">Servidores de Instalación (Opcional)</label>
-                                            <select class="form-select" name="servidorIds" id="servidorIds" data-choices data-choices-multi-pro data-choices-search
-                                                multiple placeholder="Buscar servidor">
+                                            <select class="form-select" name="servidorIds" id="servidorIds" data-choices
+                                                data-choices-multi-pro data-choices-search multiple
+                                                placeholder="Buscar servidor">
                                                 <option th:each="servidor : ${servidores}"
                                                     th:value="${servidor.idServidor}"
                                                     th:text="${servidor.nombreServidor}"></option>
                                             </select>
                                             <p class="text-secondary small mt-2">
                                                 <i class="ti ti-server me-1"></i>
-                                                Selecciona los servidores donde se instalará este aplicativo. Puedes seleccionar uno, varios o ninguno según corresponda.
+                                                Selecciona los servidores donde se instalará este aplicativo. Puedes
+                                                seleccionar uno, varios o ninguno según corresponda.
                                             </p>
                                         </div>
                                     </div>

@@ -30,24 +30,23 @@
 
     <!-- Fragmento que devuelve el controlador para mostrar detalles -->
     <div class="container-fluid" th:fragment="detalle" th:if="${aplicativo}">
-        <div class="row g-4">
+        <div class="row g-4 align-items-start">
             <div class="col-12">
                 <h6 class="text-primary border-bottom pb-2 fw-semibold">
                     <i class="ti ti-apps me-2"></i>Información del Aplicativo
                 </h6>
             </div>
-            <div class="col-md-6">
+            <!-- Datos generales (lado izquierdo) -->
+            <div class="col-md-7 col-lg-8">
                 <div class="mb-2"><span class="text-muted">Nombre:</span> <span class="fw-medium"
                         th:text="${aplicativo.nombreAplicativo}"></span></div>
                 <div class="mb-2"><span class="text-muted">Descripción:</span> <span
                         th:text="${aplicativo.descripcionAplicativo}"></span></div>
                 <div class="mb-2"><span class="text-muted">URL:</span>
-                    <a th:if="${aplicativo.urlAplicativo}" th:href="${aplicativo.urlAplicativo}"
+                    <a class="text-break" th:if="${aplicativo.urlAplicativo}" th:href="${aplicativo.urlAplicativo}"
                         th:text="${aplicativo.urlAplicativo}" target="_blank"></a>
                     <span th:if="${aplicativo.urlAplicativo == null}">—</span>
                 </div>
-            </div>
-            <div class="col-md-6">
                 <div class="mb-2"><span class="text-muted">Versión:</span> <span
                         th:text="${aplicativo.versionActual}"></span></div>
                 <div class="mb-2">
@@ -59,6 +58,20 @@
                     <span class="text-muted">Tipo:</span>
                     <span class="badge bg-primary-subtle text-primary-emphasis"
                         th:text="${aplicativo.nombreTipoAplicativo}"></span>
+                </div>
+            </div>
+
+            <!-- Imagen destacada (lado derecho) -->
+            <div class="col-md-5 col-lg-4">
+                <div class="mt-1" th:if="${aplicativo.rutaImagen}">
+                    <div class="d-flex flex-column align-items-center">
+                        <img th:src="${aplicativo.rutaImagen}" alt="Imagen del aplicativo" class="img-thumbnail"
+                            style="max-height: 220px; object-fit: contain;">
+                        <small class="text-muted mt-2">Vista rápida</small>
+                    </div>
+                </div>
+                <div th:if="${aplicativo.rutaImagen} == null" class="text-secondary small">
+                    No hay imagen registrada para este aplicativo.
                 </div>
             </div>
         </div>

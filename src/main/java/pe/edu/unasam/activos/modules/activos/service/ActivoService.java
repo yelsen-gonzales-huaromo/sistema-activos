@@ -40,7 +40,6 @@ public class ActivoService {
         entity.setFechaExpiracion(request.getFechaExpiracion());
         entity.setPrecioActivo(request.getPrecioActivo());
         entity.setRutaDocumento(trimToNull(request.getRutaDocumento()));
-        entity.setRutaImagen(trimToNull(request.getRutaImagen()));
 
         // Asociaciones opcionales
         if (request.getIdOrigen() != null) {
@@ -70,7 +69,6 @@ public class ActivoService {
         entity.setFechaExpiracion(request.getFechaExpiracion());
         entity.setPrecioActivo(request.getPrecioActivo());
         entity.setRutaDocumento(trimToNull(request.getRutaDocumento()));
-        entity.setRutaImagen(trimToNull(request.getRutaImagen()));
 
         // Asociaciones opcionales
         if (request.getIdOrigen() != null) {
@@ -108,7 +106,6 @@ public class ActivoService {
                 .idOrigen(a.getOrigen() != null ? a.getOrigen().getIdOrigen() : null)
                 .idProveedor(a.getProveedor() != null ? a.getProveedor().getIdProveedor() : null)
                 .rutaDocumento(a.getRutaDocumento())
-                .rutaImagen(a.getRutaImagen())
                 .build();
     }
 

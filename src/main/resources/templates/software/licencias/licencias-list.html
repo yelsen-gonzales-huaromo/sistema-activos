@@ -68,6 +68,13 @@
                                 </li>
                                 <li sec:authorize="hasAuthority('LICENCIAS_EDITAR')">
                                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalAsignarLicencia" th:attr="data-id=${licencia.idLicencia}"
+                                        th:attrappend="data-licencia-clave=${licencia.claveLicencia}">
+                                        <i class="ti ti-building-community me-2"></i>Asignar a oficina
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('LICENCIAS_EDITAR')">
+                                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
                                         data-bs-target="#modalEditarLicencia" th:attr="data-id=${licencia.idLicencia}">
                                         <i class="ti ti-pencil me-2"></i>Editar
                                     </button>

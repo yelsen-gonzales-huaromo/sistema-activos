@@ -11,6 +11,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.multipart.MultipartFile;
 import pe.edu.unasam.activos.config.PaginationProperties;
 import pe.edu.unasam.activos.modules.aplicativos.dto.AplicativoDTO;
 import pe.edu.unasam.activos.modules.aplicativos.repository.TipoAplicativoRepository;
@@ -29,6 +32,8 @@ import pe.edu.unasam.activos.modules.apis.service.ApiService;
 import pe.edu.unasam.activos.modules.apis.dto.ApiDto;
 import pe.edu.unasam.activos.modules.servidores.dto.ServidorDTO;
 import java.util.*;
+import java.nio.file.*;
+import java.security.MessageDigest;
 
 @Controller
 @RequestMapping({ "/software/aplicativos" })
@@ -187,6 +192,7 @@ public class AplicativoController {
                 .descripcionAplicativo(res.getDescripcionAplicativo())
                 .urlAplicativo(res.getUrlAplicativo())
                 .versionActual(res.getVersionActual())
+                .rutaImagen(res.getRutaImagen())
                 .estadoAplicativo(res.getEstadoAplicativo())
                 .idTipoAplicativo(res.getIdTipoAplicativo())
                 .apiIds(res.getApiIds())
@@ -235,6 +241,8 @@ public class AplicativoController {
             return "redirect:/software/aplicativos";
         }
         try {
+            // Finalizar imagen si viene desde carpeta temporal
+            request.setRutaImagen(finalizeTmpIfNeeded(request.getRutaImagen(), "imagenes"));
             Integer id = aplicativoService.crear(request);
             // Adjuntar integraciones de API si se enviaron desde el frontend
             if (apisIntegracion != null && !apisIntegracion.isBlank()) {
@@ -245,15 +253,18 @@ public class AplicativoController {
                             new TypeReference<java.util.List<ApiAplicativoDTO.Request>>() {
                             });
                     if (items != null && !items.isEmpty()) {
-                        java.util.Set<Integer> vistos = new java.util.HashSet<>();
+                        // Permitir misma API para distintos usos; deduplicar por par (api, uso)
+                        java.util.Set<String> vistosClave = new java.util.HashSet<>();
                         for (ApiAplicativoDTO.Request it : items) {
                             Integer idApiItem = it.getIdApi();
-                            if (idApiItem == null || !vistos.add(idApiItem))
-                                continue; // ignora nulos y duplicados
+                            if (idApiItem == null)
+                                continue; // ignora nulos
+                            UsoApi uso = java.util.Optional.ofNullable(it.getUso()).orElse(UsoApi.INTEGRACION);
+                            String clave = String.valueOf(idApiItem) + "|" + String.valueOf(uso);
+                            if (!vistosClave.add(clave))
+                                continue; // ignora duplicados exactos
                             it.setIdAplicativo(id);
-                            // Valores por defecto
-                            if (it.getUso() == null)
-                                it.setUso(UsoApi.INTEGRACION);
+                            it.setUso(uso);
                             apiAplicativoService.attach(it);
                         }
                     }
@@ -283,6 +294,8 @@ public class AplicativoController {
             return "redirect:/software/aplicativos";
         }
         try {
+            // Finalizar imagen si viene desde carpeta temporal
+            request.setRutaImagen(finalizeTmpIfNeeded(request.getRutaImagen(), "imagenes"));
             aplicativoService.actualizar(id, request);
             // Sincronizar integraciones de APIs detalladas si el frontend envió tarjetas
             if (apisIntegracion != null && !apisIntegracion.isBlank()) {
@@ -312,6 +325,108 @@ public class AplicativoController {
             ra.addFlashAttribute("errorAplicativoId", id);
         }
         return "redirect:/software/aplicativos";
+    }
+
+    // ==================== Subida de archivos (Imagen del Aplicativo)
+    // ====================
+    @PostMapping("/upload/imagen")
+    @PreAuthorize("hasAnyAuthority('APLICATIVOS_CREAR','APLICATIVOS_EDITAR')")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> uploadImagen(@RequestParam("file") MultipartFile file) {
+        return handleUpload(file, "tmp");
+    }
+
+    private ResponseEntity<Map<String, String>> handleUpload(MultipartFile file, String subfolder) {
+        try {
+            if (file == null || file.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Archivo vacío"));
+            }
+            String original = file.getOriginalFilename();
+            String sanitized = (original == null ? "file" : original.replaceAll("[^A-Za-z0-9._-]", "_"));
+            String uid = java.util.UUID.randomUUID().toString();
+            Path base = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", subfolder);
+            Files.createDirectories(base);
+            String flatName = uid + "__" + sanitized;
+            Path target = base.resolve(flatName);
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            String servedPath = "/uploads/aplicativos/" + subfolder + "/" + flatName;
+            return ResponseEntity.ok(Map.of("storedPath", servedPath));
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Falló subida: " + ex.getMessage()));
+        }
+    }
+
+    private String finalizeTmpIfNeeded(String servedPath, String targetSubfolder) {
+        try {
+            if (servedPath == null || servedPath.isBlank())
+                return servedPath;
+            String prefix = "/uploads/aplicativos/tmp/";
+            if (!servedPath.startsWith(prefix))
+                return servedPath;
+            String remainder = servedPath.substring(prefix.length());
+
+            Path tmpPath = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", "tmp", remainder);
+            String fileName = remainder;
+            if (remainder.contains("__")) {
+                String[] parts = remainder.split("__", 2);
+                fileName = parts.length == 2 ? parts[1] : remainder;
+            }
+
+            if (!Files.exists(tmpPath))
+                return servedPath;
+
+            Path finalBase = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", targetSubfolder);
+            Files.createDirectories(finalBase);
+            Path finalPath = finalBase.resolve(fileName);
+
+            if (Files.exists(finalPath)) {
+                String srcHash = computeSha256Hex(tmpPath);
+                String dstHash = computeSha256Hex(finalPath);
+                if (srcHash.equals(dstHash)) {
+                    try {
+                        Files.deleteIfExists(tmpPath);
+                    } catch (Exception ignored) {
+                    }
+                } else {
+                    String newName = generateNonConflictName(finalBase, fileName);
+                    finalPath = finalBase.resolve(newName);
+                    Files.move(tmpPath, finalPath, StandardCopyOption.REPLACE_EXISTING);
+                    fileName = newName;
+                }
+            } else {
+                Files.move(tmpPath, finalPath, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            return "/uploads/aplicativos/" + targetSubfolder + "/" + fileName;
+        } catch (Exception ex) {
+            return servedPath;
+        }
+    }
+
+    private String computeSha256Hex(Path p) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(Files.readAllBytes(p));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest())
+                sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception ex) {
+            return "";
+        }
+    }
+
+    private String generateNonConflictName(Path base, String originalName) {
+        String name = originalName;
+        int dot = name.lastIndexOf('.');
+        String baseName = dot >= 0 ? name.substring(0, dot) : name;
+        String ext = dot >= 0 ? name.substring(dot) : "";
+        int i = 1;
+        while (Files.exists(base.resolve(name))) {
+            name = baseName + "_" + (i++) + ext;
+        }
+        return name;
     }
 
     @PostMapping("/delete/{id}")

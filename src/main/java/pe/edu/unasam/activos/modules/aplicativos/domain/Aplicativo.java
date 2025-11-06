@@ -34,11 +34,14 @@ public class Aplicativo {
     @Column(name = "descripcion_aplicativo", columnDefinition = "TEXT")
     private String descripcionAplicativo;
     
-    @Column(name = "url_aplicativo", length = 45)
+    @Column(name = "url_aplicativo", length = 255)
     private String urlAplicativo;
     
     @Column(name = "version_actual", length = 45)
     private String versionActual;
+
+    @Column(name = "ruta_imagen", columnDefinition = "TEXT")
+    private String rutaImagen;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_aplicativo")

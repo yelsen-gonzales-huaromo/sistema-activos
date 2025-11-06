@@ -2,201 +2,178 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <body>
-    <div class="modal fade" id="modalEditarLicencia" tabindex="-1" aria-labelledby="editarLicenciaLabel"
-        aria-hidden="true" th:fragment="modalEditarLicencia">
+    <!-- Modal contenedor para editar con carga dinámica del formulario -->
+    <div class="modal fade" id="modalEditarLicencia" tabindex="-1" aria-labelledby="modalEditarLicenciaLabel"
+        aria-hidden="true" th:fragment="modalEditarLicencia" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog modal-lg">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
                     <div class="d-flex align-items-center gap-3 position-relative">
-                        <i class="ti ti-license fs-2"></i>
+                        <i class="ti ti-pencil fs-2"></i>
                         <div>
-                            <h5 class="mb-0 text-white" id="editarLicenciaLabel">Editar licencia</h5>
-                            <p class="fs-10 mb-0 text-white-50">Actualiza la información de la licencia.</p>
+                            <h5 class="mb-0 text-white" id="modalEditarLicenciaLabel">Editar Licencia</h5>
+                            <p class="fs-10 mb-0 text-white-50">Actualiza la licencia con todos sus datos.</p>
                         </div>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body" id="editar-licencia-contenido">
-                    <!-- El contenido del formulario de edición se carga dinámicamente vía AJAX -->
-                    <div class="d-flex justify-content-center p-5">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Cargando...</span>
-                        </div>
-                    </div>
-                </div>
+
+                <!-- Contenedor donde se inyecta el contenido del formulario de edición -->
+                <div id="editar-licencia-contenido"></div>
             </div>
         </div>
     </div>
 
-    <!-- Fragmento de formulario de edición (servido por el controlador) -->
-    <div th:fragment="editarForm(editForm, tipoLicencias, activos, estadoLicencias)">
-        <form th:action="@{/software/licencias/update/{id}(id=${editForm.idLicencia})}" method="post"
-            th:object="${editForm}" id="formEditarLicencia" class="needs-validation" novalidate
-            data-create-activo-url="/software/activos/create-inline">
-            <input type="hidden" th:field="*{idLicencia}" />
-            <div class="mb-4">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h6 class="mb-0">Registrar nuevo Activo <span class="badge bg-info ms-2">Opcional</span></h6>
-                    <button type="button" class="btn btn-sm btn-outline-info" id="toggleInlineActivoEditar">
-                        <i class="ti ti-plus"></i>
-                        <span class="ms-1">Mostrar</span>
-                    </button>
+    <!-- Fragmento: formulario completo de edición (inyectado vía AJAX) -->
+    <div th:fragment="editarForm">
+        <form th:action="@{'/software/licencias/update/' + ${editForm.idLicencia}}" method="post"
+            id="formEditarLicencia" class="needs-validation" novalidate>
+            <div class="modal-body">
+                <!-- WizardPro (2 pasos) -->
+                <div id="wizardProLicenciaEdit" class="wizard-pro">
+                    <ol class="wizard-steps">
+                        <li class="wizard-step is-active" data-target="step-licencia-activo">
+                            <span class="wizard-circle"><i class="ti ti-license"></i></span>
+                            <span class="wizard-label">Datos de Licencia</span>
+                        </li>
+                        <li class="wizard-step" data-target="step-licencia-datos">
+                            <span class="wizard-circle"><i class="ti ti-box"></i></span>
+                            <span class="wizard-label">Datos opcionales</span>
+                        </li>
+                    </ol>
+                    <div class="wizard-progress"></div>
                 </div>
-                <div id="inlineActivoWrapperEditar" class="card border-info d-none">
-                    <div class="card-body">
-                        <form id="formCrearActivoInlineEditar" class="row g-3 needs-validation" novalidate>
-                            <div class="col-md-4">
-                                <label class="form-label">Código de activo</label>
-                                <input type="text" class="form-control" name="codigoActivo" maxlength="30" required
-                                    placeholder="Ej. ACT-0001">
-                                <div class="invalid-feedback">Ingresa el código del activo</div>
+
+                <div class="wizard-content">
+                    <!-- Paso 1: Datos de la Licencia (igual al crear) -->
+                    <section id="step-licencia-activo" role="tabpanel">
+                        <div class="step-content">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">Aplicativo <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="idAplicativo" data-choices data-choices-search
+                                        required>
+                                        <option value="">Seleccione aplicativo</option>
+                                        <option th:each="a : ${aplicativos}" th:value="${a.idAplicativo}"
+                                            th:text="${a.nombreAplicativo}"
+                                            th:selected="${a.nombreAplicativo} == ${editForm.nombreAplicativo}">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback">Debe seleccionar un aplicativo.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Tipo de Licencia <span
+                                            class="text-danger">*</span></label>
+                                    <select class="form-select" name="idTipoLicencia" data-choices required>
+                                        <option value="">Seleccione tipo</option>
+                                        <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
+                                            th:text="${t.tipoLicencia}"
+                                            th:selected="${t.tipoLicencia} == ${editForm.tipoLicencia}"></option>
+                                    </select>
+                                    <div class="invalid-feedback">Debe seleccionar el tipo.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Precio del Activo <span
+                                            class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">S/</span>
+                                        <input type="number" class="form-control" name="precioActivo" min="0"
+                                            step="0.01" placeholder="0.00" required
+                                            th:value="${editForm.precioActivo}" />
+                                    </div>
+                                    <div class="invalid-feedback">Ingrese un precio válido mayor o igual a 0.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Clave de Licencia <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="claveLicencia" maxlength="60"
+                                        placeholder="XXXX-XXXX-XXXX-XX" required pattern="^[A-Za-z0-9\-]{8,60}$"
+                                        title="Use letras, números y guiones (mínimo 8 caracteres)"
+                                        th:value="${editForm.claveLicencia}" />
+                                    <div class="invalid-feedback">La clave de licencia es requerida.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Cantidad de Licencias <span
+                                            class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" name="cantidadLicencia" min="1" step="1"
+                                        required th:value="${editForm.cantidadLicencia}" />
+                                    <div class="invalid-feedback">Ingrese una cantidad válida.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Origen <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="idOrigen" data-choices data-choices-sorting="true"
+                                        required>
+                                        <option value="" selected>Seleccione origen</option>
+                                        <option th:each="o : ${origenes}" th:value="${o.idOrigen}"
+                                            th:text="${o.nombreOrigen}"
+                                            th:selected="${o.nombreOrigen} == ${editForm.nombreOrigen}"></option>
+                                    </select>
+                                    <div class="invalid-feedback">Debe seleccionar el origen.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Proveedor <span class="text-danger">*</span></label>
+                                    <select class="form-select" name="idProveedor" data-choices
+                                        data-choices-sorting="true" required>
+                                        <option value="" selected>Seleccione proveedor</option>
+                                        <option th:each="p : ${proveedores}" th:value="${p.idProveedor}"
+                                            th:text="${p.nombreProveedor}"
+                                            th:selected="${p.nombreProveedor} == ${editForm.nombreProveedor}"></option>
+                                    </select>
+                                    <div class="invalid-feedback">Debe seleccionar el proveedor.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Fecha de Adquisición <span
+                                            class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" name="fechaAdquisicion" required
+                                        th:value="${editForm.fechaAdquisicionActivo}" />
+                                    <div class="invalid-feedback">Seleccione una fecha de adquisición válida.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Fecha de Expiración</label>
+                                    <input type="date" class="form-control" name="fechaExpiracion"
+                                        data-validate-after="fechaAdquisicion"
+                                        th:value="${editForm.fechaExpiracionActivo}" />
+                                    <div class="invalid-feedback">La fecha de expiración debe ser posterior a la de
+                                        adquisición.</div>
+                                </div>
                             </div>
-                            <div class="col-md-8">
-                                <label class="form-label">Observaciones</label>
-                                <textarea class="form-control" name="observaciones" rows="2"
-                                    placeholder="Notas opcionales"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Paso 2: Datos opcionales (igual al crear) con Dropzone -->
+                    <section id="step-licencia-datos" role="tabpanel" style="display:none;">
+                        <div class="step-content">
+                            <div
+                                th:replace="~{software/licencias/fragments/uploads :: uploadsSection(${editForm.rutaDocumentoActivo}, ${editForm.observacionesActivo})}">
                             </div>
-                            <div class="col-12 d-flex justify-content-end">
-                                <button type="submit" class="btn btn-info" id="btnGuardarActivoInlineEditar">
-                                    <span class="spinner-border spinner-border-sm me-2 d-none"
-                                        id="spinnerActivoInlineEditar" role="status" aria-hidden="true"></span>
-                                    <i class="ti ti-device-floppy me-1"></i>Guardar activo y seleccionar
-                                </button>
-                            </div>
-                        </form>
-                        <div class="alert alert-danger mt-3 d-none" id="errorInlineActivoEditar"></div>
-                    </div>
+                        </div>
+                    </section>
                 </div>
             </div>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">Tipo de licencia</label>
-                    <select class="form-select" th:field="*{idTipoLicencia}" data-choices required>
-                        <option value="">Seleccione un tipo</option>
-                        <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
-                            th:text="${t.nombreTipoLicencia}"></option>
-                    </select>
-                    <div class="invalid-feedback" th:errors="*{idTipoLicencia}">Campo requerido</div>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Activo</label>
-                    <select class="form-select" th:field="*{idActivo}" data-choices required>
-                        <option value="">Seleccione un activo</option>
-                        <option th:each="a : ${activos}" th:value="${a.idActivo}" th:text="${a.codigoActivo}"></option>
-                    </select>
-                    <div class="invalid-feedback" th:errors="*{idActivo}">Campo requerido</div>
-                </div>
 
-                <div class="col-md-6">
-                    <label class="form-label">Aplicativo</label>
-                    <select class="form-select" th:field="*{idAplicativo}" data-choices>
-                        <option value="">Seleccione un aplicativo</option>
-                        <option th:each="ap : ${aplicativos}" th:value="${ap.idAplicativo}"
-                                th:text="${ap.nombreAplicativo}"></option>
-                    </select>
-                    <div class="invalid-feedback" th:errors="*{idAplicativo}">Seleccione un aplicativo</div>
+            <div class="modal-footer align-items-center">
+                <button type="button" class="btn btn-outline-primary" id="btnWizardPrevLicenciaEdit"
+                    aria-label="Paso anterior">Anterior</button>
+                <div class="ms-auto d-flex gap-2">
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnWizardNextLicenciaEdit"
+                        aria-label="Siguiente">Siguiente</button>
                 </div>
-
-                <div class="col-md-6">
-                    <label class="form-label">Clave de licencia</label>
-                    <input type="text" class="form-control" th:field="*{claveLicencia}" placeholder="Ej. XXXX-XXXX-XXXX"
-                        maxlength="60" required>
-                    <div class="invalid-feedback" th:errors="*{claveLicencia}">Campo requerido</div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Cantidad total</label>
-                    <input type="number" class="form-control" th:field="*{cantidadLicencia}" min="1" step="1" required>
-                    <div class="invalid-feedback" th:errors="*{cantidadLicencia}">Ingrese un número válido</div>
-                </div>
-                <!-- Disponible se ajusta automáticamente según la nueva cantidad en backend -->
-
-                <!-- Campo de precio de licencia eliminado: se gestiona en Activo -->
-                <!-- Fechas pertenecen al Activo; no se gestionan en la licencia -->
-
-                <!-- Estado de licencia es ACTIVO por defecto y no editable -->
-
-                <!-- Descripción no soportada en Licencia -->
-            </div>
-            <div class="mt-4 d-flex justify-content-end">
-                <button type="button" class="btn btn-ghost-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary" id="btnActualizarLicencia">
-                    <i class="ti ti-device-floppy me-1"></i>Guardar Cambios
-                </button>
             </div>
         </form>
+
+
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modalEl = document.getElementById('modalEditarLicencia');
-            if (!modalEl) return;
-            modalEl.addEventListener('shown.bs.modal', function () {
-                const form = modalEl.querySelector('#formEditarLicencia');
-                if (!form) return;
-                const activoSelect = form.querySelector("select[name='idActivo']");
-                const toggleBtn = form.querySelector('#toggleInlineActivoEditar');
-                const wrapper = form.querySelector('#inlineActivoWrapperEditar');
-                const activoForm = form.querySelector('#formCrearActivoInlineEditar');
-                const spinner = form.querySelector('#spinnerActivoInlineEditar');
-                const errorBox = form.querySelector('#errorInlineActivoEditar');
 
-                function showInline(b) {
-                    if (b) { wrapper.classList.remove('d-none'); toggleBtn.querySelector('span').textContent = 'Ocultar'; }
-                    else { wrapper.classList.add('d-none'); toggleBtn.querySelector('span').textContent = 'Mostrar'; }
-                }
-                toggleBtn?.addEventListener('click', () => {
-                    const isHidden = wrapper.classList.contains('d-none');
-                    showInline(isHidden);
-                });
-
-                activoForm?.addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    errorBox.classList.add('d-none');
-                    const fd = new FormData(activoForm);
-                    const payload = {
-                        codigoActivo: (fd.get('codigoActivo') || '').toString().trim(),
-                        observaciones: (fd.get('observaciones') || '').toString().trim()
-                    };
-
-                    if (!payload.codigoActivo) {
-                        activoForm.classList.add('was-validated');
-                        return;
-                    }
-
-                    const url = form.getAttribute('data-create-activo-url') || '/software/activos/create-inline';
-                    spinner.classList.remove('d-none');
-                    fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                        body: JSON.stringify(payload)
-                    })
-                        .then(async (res) => {
-                            const text = await res.text();
-                            let data;
-                            try { data = JSON.parse(text); } catch (_) { data = null; }
-                            if (!res.ok) throw new Error(data?.message || text || ('Error ' + res.status));
-                            if (!data?.idActivo) throw new Error('Respuesta inválida del servidor');
-
-                            const option = document.createElement('option');
-                            option.value = String(data.idActivo);
-                            option.textContent = (data.codigoActivo || 'Activo');
-                            activoSelect?.appendChild(option);
-                            activoSelect.value = option.value;
-                            if (window.reinitializeChoices) window.reinitializeChoices();
-                            showInline(false);
-                        })
-                        .catch((err) => {
-                            errorBox.textContent = 'No se pudo registrar el activo: ' + (err?.message || err);
-                            errorBox.classList.remove('d-none');
-                        })
-                        .finally(() => {
-                            spinner.classList.add('d-none');
-                        });
-                });
-            });
-        });
-    </script>
-    <!-- Cierra el documento natural de Thymeleaf -->
 </body>
 
 </html>

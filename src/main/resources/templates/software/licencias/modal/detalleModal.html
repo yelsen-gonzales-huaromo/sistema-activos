@@ -34,163 +34,204 @@
 
     <!-- Fragmento que devuelve el controlador para mostrar detalles -->
     <div class="container-fluid" th:fragment="detalle" th:if="${licencia}">
-        <div class="row gy-4">
-            <!-- Encabezado/Resumen -->
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center gap-3">
-                        <i class="ti ti-id-badge text-primary fs-4"></i>
-                        <div>
-                            <h6 class="mb-0 fw-semibold">Resumen de la Licencia</h6>
-                            <small class="text-muted">Información general y contexto del activo</small>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="badge bg-info-subtle text-info-emphasis"
-                            th:text="${licencia.tipoLicencia} ?: '—'">Tipo</span>
-                        <span class="badge bg-primary-subtle text-primary-emphasis"
-                            th:text="${licencia.nombreOficina} ?: '—'">Oficina</span>
+        <div class="row gy-3">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="ti ti-id-badge text-primary fs-4"></i>
+                    <div>
+                        <h6 class="mb-0 fw-semibold">Resumen de la Licencia</h6>
+                        <small class="text-muted">Información general y contexto del activo</small>
                     </div>
                 </div>
-                <hr class="mt-3 mb-0" />
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-info-subtle text-info-emphasis"
+                        th:text="${licencia.tipoLicencia} ?: '—'">Tipo</span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis"
+                        th:text="${licencia.nombreOficina} ?: 'No asignado'">Oficina</span>
+                </div>
             </div>
 
-            <!-- Panel principal -->
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="ti ti-key text-primary"></i>
-                            <span class="fw-semibold">Detalles de licencia</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge" th:classappend="${licencia.estadoLicencia == 'VIGENTE' 
-                                        ? 'bg-success-subtle text-success-emphasis' 
-                                        : (licencia.estadoLicencia == 'EXPIRADA' 
-                                            ? 'bg-danger-subtle text-danger-emphasis' 
-                                            : 'bg-secondary-subtle text-secondary-emphasis') }"
+            <!-- Tabs modernas -->
+            <div class="col-12">
+                <ul class="nav nav-tabs" id="licDetalleTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-licencia-btn" data-bs-toggle="tab"
+                            data-bs-target="#tab-licencia" type="button" role="tab" aria-controls="tab-licencia"
+                            aria-selected="true">
+                            <i class="ti ti-key me-1"></i> Licencia
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-activo-btn" data-bs-toggle="tab" data-bs-target="#tab-activo"
+                            type="button" role="tab" aria-controls="tab-activo" aria-selected="false">
+                            <i class="ti ti-book me-1"></i> Documento
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content border rounded-bottom shadow-sm p-3" id="licDetalleTabsContent">
+                    <!-- Tab: Licencia (2 columnas: datos + miniatura) -->
+                    <div class="tab-pane fade show active" id="tab-licencia" role="tabpanel"
+                        aria-labelledby="tab-licencia-btn">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge"
+                                th:classappend="${licencia.estadoLicencia == 'VIGENTE' ? 'bg-success-subtle text-success-emphasis' : (licencia.estadoLicencia == 'EXPIRADA' ? 'bg-danger-subtle text-danger-emphasis' : 'bg-secondary-subtle text-secondary-emphasis') }"
                                 th:text="${licencia.estadoLicencia}">Estado</span>
                         </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3 d-flex align-items-center gap-2">
-                            <span class="text-muted">Clave:</span>
-                            <code class="fw-semibold" th:text="${licencia.claveLicencia} ?: '—'"></code>
-                            <button type="button" class="btn btn-ghost-secondary btn-sm" data-action="copy"
-                                data-bs-toggle="tooltip" title="Copiar clave"
-                                    th:attr="data-copy-text=${licencia.claveLicencia}" onclick="(async function(btn){const t=btn.getAttribute('data-copy-text');if(!t)return;try{await navigator.clipboard.writeText(t);btn.classList.add('text-success');btn.setAttribute('title','Copiado');setTimeout(()=>{btn.classList.remove('text-success');btn.setAttribute('title','Copiar clave');},1200);}catch(e){console.error(e);}})(this)">
-                                <i class="ti ti-copy"></i>
-                            </button>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-6">
-                                <div class="d-flex flex-column">
-                                    <span class="text-muted">Cantidad total</span>
-                                    <span class="fw-medium" th:text="${licencia.cantidadLicencia} ?: '—'"></span>
+                        <div class="row g-3 align-items-start">
+                            <!-- Datos -->
+                            <div class="col-12 col-md-8">
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <th class="text-muted">Clave</th>
+                                                <td>
+                                                    <code class="fw-semibold"
+                                                        th:text="${licencia.claveLicencia} ?: '—'"></code>
+                                                    <button type="button" class="btn btn-ghost-secondary btn-sm ms-2"
+                                                        data-action="copy" data-bs-toggle="tooltip" title="Copiar clave"
+                                                        th:attr="data-copy-text=${licencia.claveLicencia}"><i
+                                                            class="ti ti-copy"></i></button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Cantidad total</th>
+                                                <td th:text="${licencia.cantidadLicencia} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Disponible</th>
+                                                <td th:text="${licencia.cantidadDisponible} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Costo del activo</th>
+                                                <td>
+                                                    <span th:if="${licencia.precioActivo != null}"
+                                                        th:text="${#numbers.formatDecimal(licencia.precioActivo, 1, 'POINT', 2, 'COMMA')}"></span>
+                                                    <span th:unless="${licencia.precioActivo != null}">—</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Aplicativo</th>
+                                                <td th:text="${licencia.nombreAplicativo} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Tipo de aplicativo</th>
+                                                <td th:text="${licencia.nombreTipoAplicativo} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Oficina actual</th>
+                                                <td th:text="${licencia.nombreOficina} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Origen</th>
+                                                <td th:text="${licencia.nombreOrigen} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Proveedor</th>
+                                                <td th:text="${licencia.nombreProveedor} ?: '—'"></td>
+                                            </tr>
+                                            <tr th:if="${licencia.fechaAdquisicionActivo != null}">
+                                                <th class="text-muted">Compra</th>
+                                                <td
+                                                    th:text="${#temporals.format(licencia.fechaAdquisicionActivo, 'dd/MM/yyyy')}">
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${licencia.fechaExpiracionActivo != null}">
+                                                <th class="text-muted">Expira</th>
+                                                <td
+                                                    th:text="${#temporals.format(licencia.fechaExpiracionActivo, 'dd/MM/yyyy')}">
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                            <div class="col-6">
-                                <div class="d-flex flex-column">
-                                    <span class="text-muted">Disponible</span>
-                                    <span class="fw-medium" th:text="${licencia.cantidadDisponible} ?: '—'"></span>
+                            <!-- Miniatura (imagen del aplicativo) -->
+                            <div class="col-12 col-md-4" th:if="${licencia.rutaImagenAplicativo}">
+                                <div class="d-flex flex-column align-items-center">
+                                    <img th:src="${licencia.rutaImagenAplicativo}" alt="Imagen del aplicativo"
+                                        class="img-thumbnail">
+                                    <small class="text-muted mt-2">Vista rápida</small>
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-3 d-flex align-items-baseline gap-2">
-                            <span class="text-muted">Precio:</span>
-                            <span class="fw-medium"
-                                th:text="${licencia.precioLicencia} != null ? #numbers.formatDecimal(licencia.precioLicencia, 1, 'POINT', 2, 'COMMA') : '—'"></span>
-                        </div>
-                        <div class="mt-2 d-flex align-items-baseline gap-2">
-                            <span class="text-muted">Costo del activo:</span>
-                            <span class="fw-medium"
-                                th:text="${licencia.precioActivo} != null ? #numbers.formatDecimal(licencia.precioActivo, 1, 'POINT', 2, 'COMMA') : '—'"></span>
-                        </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Panel de contexto -->
-            <div class="col-lg-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-body-tertiary d-flex align-items-center gap-2">
-                        <i class="ti ti-apps text-primary"></i>
-                        <span class="fw-semibold">Contexto del activo</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <div class="mb-1"><span class="text-muted">Aplicativo:</span> <span class="fw-medium"
-                                        th:text="${licencia.nombreAplicativo} ?: '—'"></span></div>
-                                <div class="mb-1"><span class="text-muted">Tipo de aplicativo:</span> <span
-                                        th:text="${licencia.nombreTipoAplicativo} ?: '—'"></span></div>
-                            </div>
-                            <div class="col-12">
-                                <div class="mb-1"><span class="text-muted">Oficina actual:</span> <span
-                                        class="fw-medium" th:text="${licencia.nombreOficina} ?: '—'"></span></div>
-                                <div class="mb-1"><span class="text-muted">Origen:</span> <span
-                                        class="fw-medium" th:text="${licencia.nombreOrigen} ?: '—'"></span></div>
-                                <div class="mb-1"><span class="text-muted">Proveedor:</span> <span
-                                        class="fw-medium" th:text="${licencia.nombreProveedor} ?: '—'"></span></div>
-                                <div class="mb-1" th:if="${licencia.rutaDocumentoActivo}"><span class="text-muted">Documento:</span>
-                                    <a class="fw-medium text-decoration-underline"
-                                       th:href="@{${licencia.rutaDocumentoActivo}}" target="_blank">Ver documento</a>
+                    <!-- Tab: Activo (preview moderno automático) -->
+                    <div class="tab-pane fade" id="tab-activo" role="tabpanel" aria-labelledby="tab-activo-btn">
+                        <!-- Panel de previsualización embebido (moderno) -->
+                        <div class="card bg-body-tertiary border-0">
+                            <div class="card-body p-0">
+                                <!-- Toolbar -->
+                                <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary"
+                                    id="licenciaInlinePreviewToolbar">
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="inlinePreviewZoomOut" title="Alejar"><i class="ti ti-zoom-out"></i></button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="inlinePreviewZoomIn" title="Acercar"><i class="ti ti-zoom-in"></i></button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button" id="inlinePreviewFit"
+                                        title="Ajustar al ancho"><i class="ti ti-arrows-maximize"></i></button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="inlinePreviewRotate" title="Rotar"><i
+                                            class="ti ti-rotate-clockwise"></i></button>
+                                    <span class="flex-grow-1"></span>
+                                    <a class="btn btn-sm btn-outline-primary" id="inlinePreviewOpenNew"
+                                        target="_blank"><i class="ti ti-external-link"></i></a>
+                                    <a class="btn btn-sm btn-primary" id="inlinePreviewDownload" target="_blank"><i
+                                            class="ti ti-download"></i></a>
                                 </div>
-                                <div class="mb-1" th:if="${licencia.rutaImagenActivo}"><span class="text-muted">Imagen:</span>
-                                    <a class="fw-medium text-decoration-underline"
-                                       th:href="@{${licencia.rutaImagenActivo}}" target="_blank">Ver imagen</a>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex flex-column">
-                                    <span class="text-muted">Compra</span>
-                                    <span
-                                        th:text="${#temporals.format(licencia.fechaAdquisicionActivo, 'dd/MM/yyyy')} ?: '—'"></span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex flex-column">
-                                    <span class="text-muted">Expira</span>
-                                    <span
-                                        th:text="${#temporals.format(licencia.fechaExpiracionActivo, 'dd/MM/yyyy')} ?: '—'"></span>
+                                <!-- Contenedor de contenido con URLs en data-attributes -->
+                                <div id="licenciaInlinePreviewContainer" class="position-relative"
+                                    th:attr="data-img-url=${licencia.rutaImagenAplicativo}, data-doc-url=${licencia.rutaDocumentoActivo}">
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Acciones y ayuda -->
-            <div class="col-12">
-                <div class="d-flex justify-content-end align-items-center gap-2">
-                    <small class="text-muted">La información se actualiza automáticamente al editar la licencia.</small>
                 </div>
             </div>
         </div>
 
-        <!-- UX helpers: copiar y tooltips -->
-        <script>
-            (function () {
-                const botonesCopy = document.querySelectorAll('[data-action="copy"]');
-                botonesCopy.forEach(btn => {
-                    btn.addEventListener('click', async () => {
-                        const text = btn.getAttribute('data-copy-text');
-                        if (!text) return;
-                        try {
-                            await navigator.clipboard.writeText(text);
-                            btn.classList.add('text-success');
-                            btn.setAttribute('title', 'Copiado');
-                            setTimeout(() => { btn.classList.remove('text-success'); btn.setAttribute('title', 'Copiar clave'); }, 1200);
-                        } catch (e) { console.error(e); }
-                    });
-                });
-                if (window.bootstrap) {
-                    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-                    tooltipTriggerList.forEach(el => window.bootstrap.Tooltip.getOrCreateInstance(el));
-                }
-            })();
-        </script>
+        <!-- Modal de previsualización con barra de herramientas -->
+        <div class="modal fade" id="licenciaPreviewModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static"
+            data-bs-keyboard="false">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h6 class="modal-title">Previsualización</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body p-0" style="min-height: 60vh;">
+                        <!-- Toolbar -->
+                        <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary"
+                            id="licenciaPreviewToolbar">
+                            <button class="btn btn-sm btn-ghost-secondary" type="button" id="previewZoomOut"
+                                title="Alejar"><i class="ti ti-zoom-out"></i></button>
+                            <button class="btn btn-sm btn-ghost-secondary" type="button" id="previewZoomIn"
+                                title="Acercar"><i class="ti ti-zoom-in"></i></button>
+                            <button class="btn btn-sm btn-ghost-secondary" type="button" id="previewFit"
+                                title="Ajustar al ancho"><i class="ti ti-arrows-maximize"></i></button>
+                            <button class="btn btn-sm btn-ghost-secondary" type="button" id="previewRotate"
+                                title="Rotar"><i class="ti ti-rotate-clockwise"></i></button>
+                            <span class="flex-grow-1"></span>
+                            <a class="btn btn-sm btn-outline-primary" id="previewOpenNew" target="_blank"><i
+                                    class="ti ti-external-link"></i></a>
+                            <a class="btn btn-sm btn-primary" id="licenciaPreviewDownload" target="_blank"><i
+                                    class="ti ti-download"></i></a>
+                        </div>
+
+                        <!-- Contenedor de contenido -->
+                        <div id="licenciaPreviewContainer" class="position-relative" style="min-height: 60vh;">
+                            <!-- Contenido dinámico: imagen o PDF -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+    <!-- Lógica del preview eliminada del HTML: ahora se inicializa desde static/js/modules/licencias-ui.js -->
 </body>
 
 </html>

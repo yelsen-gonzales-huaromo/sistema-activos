@@ -31,9 +31,6 @@ public class ActivoDTO {
         @Size(max = 1024, message = "La ruta del documento no puede exceder 1024 caracteres")
         private String rutaDocumento;
 
-        @Size(max = 1024, message = "La ruta de la imagen no puede exceder 1024 caracteres")
-        private String rutaImagen;
-
         private Integer idOrigen;
         private Integer idProveedor;
     }
@@ -51,6 +48,5 @@ public class ActivoDTO {
         private Integer idOrigen;
         private Integer idProveedor;
         private String rutaDocumento;
-        private String rutaImagen;
     }
 }

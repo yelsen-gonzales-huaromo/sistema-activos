@@ -45,9 +45,6 @@ public class Activo {
     @Column(name = "ruta_documento", columnDefinition = "TEXT")
     private String rutaDocumento;
     
-    @Column(name = "ruta_imagen", columnDefinition = "TEXT")
-    private String rutaImagen;  
-    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idorigen", referencedColumnName = "idorigen")
     private Origen origen;

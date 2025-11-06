@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal contenedor para asignación -->
+    <div class="modal fade" id="modalAsignarLicencia" tabindex="-1" aria-labelledby="modalAsignarLicenciaLabel"
+         aria-hidden="true" th:fragment="modalAsignarLicencia" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-building fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="modalAsignarLicenciaLabel">Asignar licencia a oficina</h5>
+                            <p class="fs-10 mb-0 text-white-50">Selecciona la oficina y cantidad a asignar.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Cerrar"></button>
+                </div>
+
+                <!-- Contenido dinámico del formulario -->
+                <div id="asignar-licencia-contenido"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento del formulario de asignación -->
+    <div th:fragment="asignarForm">
+        <form th:action="@{'/software/licencias/asignar/' + ${licencia?.idLicencia}}" method="post" id="formAsignarLicencia" class="needs-validation" novalidate>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Licencia</label>
+                        <input type="text" class="form-control" th:value="${licencia?.claveLicencia} ?: '—'" disabled />
+                        <small class="text-muted" th:if="${licencia}">Disponible: <span th:text="${licencia.cantidadDisponible}">0</span></small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Oficina <span class="text-danger">*</span></label>
+                        <select class="form-select" name="idOficina" data-choices data-choices-search required>
+                            <option value="">Seleccione oficina</option>
+                            <option th:each="o : ${oficinas}" th:value="${o.idOficina}" th:text="${o.nombreOficina}"></option>
+                        </select>
+                        <div class="invalid-feedback">Debe seleccionar una oficina.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cantidad a asignar <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="cantidad" min="1" step="1" required />
+                        <div class="invalid-feedback">Ingrese una cantidad válida.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Observación</label>
+                        <input type="text" class="form-control" name="observacion" maxlength="200" placeholder="Opcional" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-check me-1"></i>Asignar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Cierra el documento -->
+</body>
+
+</html>

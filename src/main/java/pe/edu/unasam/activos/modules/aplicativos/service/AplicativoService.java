@@ -94,6 +94,7 @@ public class AplicativoService {
         entity.setDescripcionAplicativo(request.getDescripcionAplicativo());
         entity.setUrlAplicativo(request.getUrlAplicativo());
         entity.setVersionActual(request.getVersionActual());
+        entity.setRutaImagen(trimToNull(request.getRutaImagen()));
         // Establecer estado por defecto como ACTIVO si no se proporciona
         entity.setEstadoAplicativo(Optional.ofNullable(request.getEstadoAplicativo()).orElse(EstadoAplicativo.ACTIVO));
 
@@ -141,6 +142,7 @@ public class AplicativoService {
                 .urlAplicativo(a.getUrlAplicativo())
                 .versionActual(a.getVersionActual())
                 .estadoAplicativo(a.getEstadoAplicativo())
+                .rutaImagen(a.getRutaImagen())
                 .idTipoAplicativo(idTipo)
                 .nombreTipoAplicativo(nombreTipo)
                 .apiIds(apiIds)
@@ -148,6 +150,12 @@ public class AplicativoService {
                 .apiNombres(apiNombres)
                 .servidorNombres(servidorNombres)
                 .build();
+    }
+
+    private String trimToNull(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
     }
 
     // Lógica de sincronización movida a servicios dedicados ApiAplicativoService y

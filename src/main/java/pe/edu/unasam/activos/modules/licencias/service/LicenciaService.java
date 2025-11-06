@@ -5,6 +5,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import org.hibernate.LazyInitializationException;
 import pe.edu.unasam.activos.common.enums.EstadoLicencia;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
@@ -86,14 +90,21 @@ public class LicenciaService {
                 .orElseThrow(() -> new NotFoundException(
                         "Tipo de licencia no encontrado con ID: " + request.getIdTipoLicencia()));
 
-        Activo activo = activoRepository.findById(request.getIdActivo())
-                .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
+        // Si no se envía idActivo desde el formulario, conservar el actual
+        Activo activo = null;
+        if (request.getIdActivo() != null) {
+            activo = activoRepository.findById(request.getIdActivo())
+                    .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
+        } else {
+            activo = licencia.getActivo();
+        }
 
+        // Si no se envía idAplicativo, mantener el actual
         var aplicativo = (request.getIdAplicativo() != null)
                 ? aplicativoRepository.findById(request.getIdAplicativo())
                         .orElseThrow(() -> new NotFoundException(
                                 "Aplicativo no encontrado con ID: " + request.getIdAplicativo()))
-                : null;
+                : licencia.getAplicativo();
 
         Integer nuevaCantidad = request.getCantidadLicencia();
         Integer disponibleActual = licencia.getCantidadDisponible() != null ? licencia.getCantidadDisponible() : 0;
@@ -129,10 +140,20 @@ public class LicenciaService {
         final var tipoLicencia = licencia.getTipoLicencia();
 
         String nombreAplicativo = null;
+        String rutaImagenAplicativo = null;
         String nombreTipoAplicativo = null;
         String nombreOficina = null;
+        String nombreOrigen = null;
+        String nombreProveedor = null;
+        // Variables seguras para campos del activo que podrían lanzar EntityNotFound
+        LocalDate fechaAdq = null;
+        LocalDate fechaExp = null;
+        BigDecimal precio = null;
+        String rutaDoc = null;
+        String observaciones = null;
         if (aplicativo != null) {
             nombreAplicativo = aplicativo.getNombreAplicativo();
+            try { rutaImagenAplicativo = aplicativo.getRutaImagen(); } catch (LazyInitializationException ex) { rutaImagenAplicativo = null; }
             try {
                 var tipoApl = aplicativo.getTipoAplicativo();
                 if (tipoApl != null) {
@@ -144,18 +165,48 @@ public class LicenciaService {
         }
 
         // Resolver oficina actual del activo (ASIGNADO y sin fecha de devolución)
-        if (activo != null && activo.getIdActivo() != null) {
+        if (activo != null) {
+            Integer idAct = null;
             try {
-                var opt = asignacionActivoRepository
-                        .findTopByActivo_IdActivoAndEstadoAsignacionAndFechaDevolucionIsNullOrderByFechaAsignacionDesc(
-                                activo.getIdActivo(), pe.edu.unasam.activos.common.enums.EstadoAsignacion.ASIGNADO);
-                if (opt.isPresent() && opt.get().getOficina() != null) {
-                    nombreOficina = opt.get().getOficina().getNombreOficina();
-                }
-            } catch (Exception ignored) {
-                nombreOficina = null;
+                idAct = activo.getIdActivo();
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                idAct = null;
             }
+            if (idAct != null) {
+                try {
+                    var opt = asignacionActivoRepository
+                            .findTopByActivo_IdActivoAndEstadoAsignacionAndFechaDevolucionIsNullOrderByFechaAsignacionDesc(
+                                    idAct, pe.edu.unasam.activos.common.enums.EstadoAsignacion.ASIGNADO);
+                    if (opt.isPresent() && opt.get().getOficina() != null) {
+                        nombreOficina = opt.get().getOficina().getNombreOficina();
+                    }
+                } catch (Exception ignored) {
+                    nombreOficina = null;
+                }
+            }
+            try {
+                if (activo.getOrigen() != null) {
+                    nombreOrigen = activo.getOrigen().getNombreOrigen();
+                }
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                nombreOrigen = null;
+            }
+            try {
+                if (activo.getProveedor() != null) {
+                    nombreProveedor = activo.getProveedor().getNombreProveedor();
+                }
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                nombreProveedor = null;
+            }
+            // Lectura segura de propiedades del activo que podrían inicializar el proxy
+            try { fechaAdq = activo.getFechaAdquisicion(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { fechaAdq = null; }
+            try { fechaExp = activo.getFechaExpiracion(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { fechaExp = null; }
+            try { precio = activo.getPrecioActivo(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { precio = null; }
+            try { rutaDoc = activo.getRutaDocumento(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { rutaDoc = null; }
+            try { observaciones = activo.getObservaciones(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { observaciones = null; }
         }
+
+        // La oficina actual se obtiene desde la última asignación del activo.
 
         return LicenciaDTO.Response.builder()
                 .idLicencia(licencia.getIdLicencia())
@@ -164,9 +215,15 @@ public class LicenciaService {
                 .cantidadDisponible(licencia.getCantidadDisponible())
                 .tipoLicencia(tipoLicencia != null ? tipoLicencia.getTipoLicencia() : null)
                 .nombreAplicativo(nombreAplicativo)
+                .rutaImagenAplicativo(rutaImagenAplicativo)
                 .nombreTipoAplicativo(nombreTipoAplicativo)
-                .fechaAdquisicionActivo(activo != null ? activo.getFechaAdquisicion() : null)
-                .fechaExpiracionActivo(activo != null ? activo.getFechaExpiracion() : null)
+                .nombreOrigen(nombreOrigen)
+                .nombreProveedor(nombreProveedor)
+                .fechaAdquisicionActivo(fechaAdq)
+                .fechaExpiracionActivo(fechaExp)
+                .precioActivo(precio)
+                .rutaDocumentoActivo(rutaDoc)
+                .observacionesActivo(observaciones)
                 .estadoLicencia(licencia.getEstadoLicencia())
                 .nombreOficina(nombreOficina)
                 .build();

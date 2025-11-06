@@ -1,7 +1,6 @@
 package pe.edu.unasam.activos.modules.aplicativos.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,22 +16,25 @@ public class AplicativoDTO {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Request {
-        @NotBlank
-        @Size(max = 255)
+
+        @NotBlank(message = "El nombre del aplicativo es obligatorio")
+        @Size(max = 255, message = "El nombre del aplicativo no puede exceder 255 caracteres")
         private String nombreAplicativo;
 
-        @Size(max = 10000)
+        @Size(max = 10000, message = "La descripción no puede exceder 10000 caracteres")
         private String descripcionAplicativo;
 
-        @Size(max = 255)
+        @Size(max = 255, message = "La URL del aplicativo no puede exceder 255 caracteres")
         private String urlAplicativo;
 
-        @Size(max = 45)
+        @Size(max = 45, message = "La versión actual no puede exceder 45 caracteres")
         private String versionActual;
+
+        @Size(max = 1024, message = "La ruta de la imagen no puede exceder 1024 caracteres")
+        private String rutaImagen;
 
         private EstadoAplicativo estadoAplicativo;
 
-        @NotNull
         private Integer idTipoAplicativo;
 
         // Asociaciones opcionales: 0..N APIs y Servidores
@@ -54,6 +56,8 @@ public class AplicativoDTO {
 
         private Integer idTipoAplicativo;
         private String nombreTipoAplicativo;
+
+        private String rutaImagen;
 
         // Asociaciones para mostrar y preseleccionar en edición
         private List<Integer> apiIds;

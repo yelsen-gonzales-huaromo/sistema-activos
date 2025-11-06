@@ -22,8 +22,14 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
+        // Servir archivos de uploads desde múltiples ubicaciones para entorno dev y prod
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:uploads/");
+                // Carpeta externa raíz (recomendada para producción)
+                .addResourceLocations("file:uploads/",
+                        // Ubicación del proyecto durante desarrollo (cuando los controladores guardan en src/main/resources/static)
+                        "file:src/main/resources/static/uploads/",
+                        // Clase estática por si existen recursos empacados
+                        "classpath:/static/uploads/");
         
         // Configuración para librerías con @ en el nombre
         registry.addResourceHandler("/libs/@tabler/**")

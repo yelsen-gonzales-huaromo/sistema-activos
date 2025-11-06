@@ -5,6 +5,7 @@ import lombok.*;
 import pe.edu.unasam.activos.common.enums.EstadoLicencia;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 
 public class LicenciaDTO {
 
@@ -39,9 +40,15 @@ public class LicenciaDTO {
         private Integer cantidadDisponible;
         private String tipoLicencia;
         private String nombreAplicativo;
+        private String rutaImagenAplicativo;
         private String nombreTipoAplicativo;
+        private String nombreOrigen;
+        private String nombreProveedor;
         private LocalDate fechaAdquisicionActivo;
         private LocalDate fechaExpiracionActivo;
+        private BigDecimal precioActivo;
+        private String rutaDocumentoActivo;
+        private String observacionesActivo;
         private EstadoLicencia estadoLicencia;
 
         private String nombreOficina;

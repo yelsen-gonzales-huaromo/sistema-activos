@@ -45,7 +45,7 @@
                                             <label class="form-label">Aplicativo <span
                                                     class="text-danger">*</span></label>
                                             <select class="form-select" th:field="*{idAplicativo}" data-choices
-                                                required>
+                                                data-choices-search required>
                                                 <option value="">Seleccione aplicativo</option>
                                                 <option th:each="a : ${aplicativos}" th:value="${a.idAplicativo}"
                                                     th:text="${a.nombreAplicativo}"></option>
@@ -82,7 +82,7 @@
                                             </label>
                                             <input type="text" class="form-control" th:field="*{claveLicencia}"
                                                 maxlength="60" placeholder="XXXX-XXXX-XXXX-XX" required
-                                                pattern="^[A-Za-z0-9-]{8,60}$"
+                                                pattern="^[A-Za-z0-9\-]{8,60}$"
                                                 title="Use letras, números y guiones (mínimo 8 caracteres)" />
                                             <div class="invalid-feedback" th:errors="*{claveLicencia}">La clave de
                                                 licencia es requerida.</div>
@@ -137,24 +137,8 @@
                             <!-- Paso 2: Licencia -->
                             <section id="step-licencia-datos" role="tabpanel" style="display:none;">
                                 <div class="step-content">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <label class="form-label">Documento de Adquisición</label>
-                                            <input type="text" class="form-control" name="rutaDocumento"
-                                                   data-upload-url="/software/licencias/upload/documento"
-                                                   data-accepted-files=".pdf,.doc,.docx,.xlsx,.ppt,.pptx,image/*" />
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label">Imagen de Adquisición</label>
-                                            <input type="text" class="form-control" name="rutaImagen"
-                                                   data-upload-url="/software/licencias/upload/imagen"
-                                                   data-accepted-files="image/*" />
-                                        </div>
-                                        <div class="col-md-12">
-                                            <label class="form-label">Observaciones</label>
-                                            <textarea class="form-control" name="observaciones" rows="2"
-                                                placeholder="Observaciones adicionales sobre el activo"></textarea>
-                                        </div>
+                                    <div
+                                        th:replace="~{software/licencias/fragments/uploads :: uploadsSection('', '')}">
                                     </div>
                                 </div>
                             </section>

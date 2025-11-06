@@ -25,6 +25,7 @@ public class ApiAplicativo {
     @JoinColumn(name = "fk_idapi", referencedColumnName = "idapi")
     private Api api;
     
+    @Id
     @Enumerated(EnumType.STRING)
     @Column(name = "uso")
     private UsoApi uso;

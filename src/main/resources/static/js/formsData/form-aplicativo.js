@@ -79,6 +79,13 @@
         window.reinitializeChoices(container);
       }
 
+      // Inicializar DropzoneHelper para subida de imagen en Paso 1
+      try {
+        if (window.DropzoneHelper && typeof window.DropzoneHelper.initUploadInputs === 'function') {
+          window.DropzoneHelper.initUploadInputs(container, { imagen: { acceptedFiles: 'image/*' } });
+        }
+      } catch (_) { /* noop */ }
+
       if (btnPrev) btnPrev.addEventListener('click', (e) => { e.preventDefault(); wizard.prev(); });
 
       // Inicializar tarjetas de APIs y selects de Servidores si los módulos están presentes
@@ -135,9 +142,6 @@
     ,
     initEditar(modalEl) {
       const container = modalEl || document;
-      if (container.dataset.initEditarAplicativoDone === '1') return;
-      container.dataset.initEditarAplicativoDone = '1';
-
       const btnPrev = qs(container, '#btnWizardPrevAplicativoEdit');
       const btnNext = qs(container, '#btnWizardNextAplicativoEdit');
       const btnFinish = qs(container, '#btnWizardFinishAplicativoEdit');
@@ -156,6 +160,13 @@
       if (typeof window.reinitializeChoices === 'function') {
         window.reinitializeChoices(container);
       }
+
+      // Inicializar DropzoneHelper para edición
+      try {
+        if (window.DropzoneHelper && typeof window.DropzoneHelper.initUploadInputs === 'function') {
+          window.DropzoneHelper.initUploadInputs(container, { imagen: { acceptedFiles: 'image/*' } });
+        }
+      } catch (_) { /* noop */ }
 
       if (btnPrev) btnPrev.addEventListener('click', (e) => { e.preventDefault(); wizard.prev(); });
 

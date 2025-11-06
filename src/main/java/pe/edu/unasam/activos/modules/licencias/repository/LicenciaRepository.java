@@ -21,7 +21,6 @@ public interface LicenciaRepository extends JpaRepository<Licencia, Integer> {
           LEFT JOIN a.proveedor prv
           LEFT JOIN l.aplicativo ap
           LEFT JOIN ap.tipoAplicativo tap
-          LEFT JOIN AsignacionActivo aa ON aa.activo = a
           WHERE (:estado IS NULL OR l.estadoLicencia = :estado)
             AND (:tipoId IS NULL OR tl.idTipoLicencia = :tipoId)
             AND (
@@ -33,8 +32,7 @@ public interface LicenciaRepository extends JpaRepository<Licencia, Integer> {
                   LOWER(org.nombreOrigen) LIKE LOWER(CONCAT('%', :q, '%')) OR
                   LOWER(prv.nombreProveedor) LIKE LOWER(CONCAT('%', :q, '%')) OR
                   prv.rucProveedor LIKE CONCAT('%', :q, '%') OR
-                  LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%')) OR
-                  LOWER(aa.oficina.nombreOficina) LIKE LOWER(CONCAT('%', :q, '%'))
+                  LOWER(prv.razonSocial) LIKE LOWER(CONCAT('%', :q, '%'))
                 )
           ORDER BY l.createdAt DESC
       """)

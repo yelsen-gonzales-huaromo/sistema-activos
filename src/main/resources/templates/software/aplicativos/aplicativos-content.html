@@ -55,6 +55,7 @@
     <script src="/js/forms/apis.js"></script>
     <script src="/js/forms/servidores.js"></script>
     <script src="/js/formsData/form-aplicativo.js"></script>
+    <script src="/js/common/dropzone-helper.js"></script>
 
     
     <script>
@@ -293,9 +294,26 @@
                 }
             }
 
+            // Manejo accesible de modales: replicamos patrón de Licencias
+            function inertOnHide(modalEl) {
+                if (!modalEl) return;
+                modalEl.addEventListener('hide.bs.modal', function () {
+                    const active = document.activeElement;
+                    if (active && modalEl.contains(active)) { try { active.blur(); } catch (_) { } }
+                    modalEl.setAttribute('inert', '');
+                });
+                modalEl.addEventListener('hidden.bs.modal', function () { modalEl.setAttribute('inert', ''); });
+                modalEl.addEventListener('shown.bs.modal', function () {
+                    modalEl.removeAttribute('inert');
+                    try { modalEl.removeAttribute('aria-hidden'); } catch (_) { }
+                });
+            }
+
             const modalEliminarEl = document.getElementById('modalEliminarAplicativo');
             if (modalEliminarEl) {
                 modalEliminarEl.addEventListener('show.bs.modal', function () {
+                    try { modalEliminarEl.removeAttribute('aria-hidden'); } catch (_) { }
+                    modalEliminarEl.removeAttribute('inert');
                     const id = modalEliminarEl.getAttribute('data-open-aplicativo-id');
                     const nombre = modalEliminarEl.getAttribute('data-open-aplicativo-nombre');
                     const form = document.getElementById('formEliminarAplicativo');
@@ -307,12 +325,15 @@
                         nameEl.textContent = nombre;
                     }
                 });
+                inertOnHide(modalEliminarEl);
             }
 
             const modalEditarEl = document.getElementById('modalEditarAplicativo');
             if (modalEditarEl) {
                 const editarContenido = document.getElementById('editar-aplicativo-contenido');
                 modalEditarEl.addEventListener('show.bs.modal', function (event) {
+                    try { modalEditarEl.removeAttribute('aria-hidden'); } catch (_) { }
+                    modalEditarEl.removeAttribute('inert');
                     const button = event.relatedTarget;
                     const aplicativoId = button?.getAttribute('data-aplicativo-id') || modalEditarEl.getAttribute('data-open-aplicativo-id');
                     if (!aplicativoId || !editarContenido) return;
@@ -335,12 +356,15 @@
                             editarContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el formulario. Intente nuevamente.</div>';
                         });
                 });
+                inertOnHide(modalEditarEl);
             }
 
             const modalDetalleEl = document.getElementById('modalDetalleAplicativo');
             if (modalDetalleEl) {
                 const detalleContenido = document.getElementById('detalle-aplicativo-contenido');
                 modalDetalleEl.addEventListener('show.bs.modal', function (event) {
+                    try { modalDetalleEl.removeAttribute('aria-hidden'); } catch (_) { }
+                    modalDetalleEl.removeAttribute('inert');
                     const button = event.relatedTarget;
                     const aplicativoId = button?.getAttribute('data-aplicativo-id') || modalDetalleEl.getAttribute('data-open-aplicativo-id');
                     if (!aplicativoId || !detalleContenido) return;
@@ -356,7 +380,11 @@
                             detalleContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el detalle. Intente nuevamente.</div>';
                         });
                 });
+                inertOnHide(modalDetalleEl);
             }
+
+            // Activar inert para modal Crear si existe
+            inertOnHide(document.getElementById('modalCrearAplicativo'));
 
             window.AplicativosModals = {
                 openEdit(id) {

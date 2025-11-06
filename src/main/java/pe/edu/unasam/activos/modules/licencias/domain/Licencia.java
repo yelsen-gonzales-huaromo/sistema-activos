@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor 
 @AllArgsConstructor 
 @Builder
-@SQLDelete(sql = "UPDATE licencias SET deleted_at = NOW(), estado_licencia = 'INACTIVO' WHERE idlicencia = ?")
+@SQLDelete(sql = "UPDATE licencias SET deleted_at = NOW(), estado_licencia = 'CANCELADO' WHERE idlicencia = ?")
 @SQLRestriction("deleted_at IS NULL")
 public class Licencia {
 
