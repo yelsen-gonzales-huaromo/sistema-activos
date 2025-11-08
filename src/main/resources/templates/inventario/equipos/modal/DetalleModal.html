@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal contenedor: Detalle de Equipo -->
+    <div class="modal fade" id="modalDetalleEquipo" tabindex="-1" aria-labelledby="detalleEquipoLabel"
+        aria-hidden="true" th:fragment="modalDetalleEquipo">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-info text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-device-desktop fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="detalleEquipoLabel">Detalle de equipo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Consulta la información registrada del equipo.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="detalle-equipo-contenido">
+                    <div class="d-flex justify-content-center p-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fragmento de detalle: renderizado desde el controlador -->
+    <div class="container-fluid" th:fragment="detalle" th:if="${equipo}">
+        <div class="row gy-3">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="ti ti-device-desktop text-primary fs-4"></i>
+                    <div>
+                        <h6 class="mb-0 fw-semibold">Resumen del Equipo</h6>
+                        <small class="text-muted">Información general y contexto del activo</small>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge" th:classappend="${equipo.estadoEquipo == 'ACTIVO' 
+                                ? 'bg-success-subtle text-success-emphasis' 
+                                : (equipo.estadoEquipo == 'INACTIVO' 
+                                    ? 'bg-danger-subtle text-danger-emphasis' 
+                                    : 'bg-secondary-subtle text-secondary-emphasis') }"
+                        th:text="${equipo.estadoEquipo} ?: '—'">Estado</span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis" th:if="${equipo.nombreOficinaActual}"
+                        th:text="${equipo.nombreOficinaActual}">Oficina</span>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-equipo" type="button"
+                            role="tab">
+                            <i class="ti ti-device-desktop me-1"></i> Equipo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-activo" type="button"
+                            role="tab">
+                            <i class="ti ti-id-badge me-1"></i> Activo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation" th:if="${equipo.rutaImagen}">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-imagen" type="button"
+                            role="tab">
+                            <i class="ti ti-photo me-1"></i> Imagen
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-especificaciones"
+                            type="button" role="tab">
+                            <i class="ti ti-list-details me-1"></i> Especificaciones
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-aplicativos" type="button"
+                            role="tab">
+                            <i class="ti ti-apps me-1"></i> Aplicativos
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-3">
+                    <!-- Tab: Datos del equipo -->
+                    <div class="tab-pane fade show active" id="tab-equipo" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th class="text-muted">Código</th>
+                                        <td><code class="fw-semibold" th:text="${equipo.codigoEquipo} ?: '—'"></code>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Serie</th>
+                                        <td th:text="${equipo.numSerie} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Categoría</th>
+                                        <td th:text="${equipo.nombreCategoriaEquipo} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Marca</th>
+                                        <td th:text="${equipo.nombreMarca} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Modelo</th>
+                                        <td th:text="${equipo.nombreModelo} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Detalle</th>
+                                        <td th:text="${equipo.detalleEquipo} ?: '—'"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Datos del activo -->
+                    <div class="tab-pane fade" id="tab-activo" role="tabpanel">
+                        <div class="row g-3 align-items-start">
+                            <div class="col-12 col-md-8">
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <th class="text-muted">Origen</th>
+                                                <td th:text="${equipo.nombreOrigen} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Proveedor</th>
+                                                <td th:text="${equipo.nombreProveedor} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Oficina actual</th>
+                                                <td th:text="${equipo.nombreOficinaActual} ?: 'No asignado'"></td>
+                                            </tr>
+                                            <tr th:if="${equipo.precioActivo != null}">
+                                                <th class="text-muted">Costo del activo</th>
+                                                <td>
+                                                    <span
+                                                        th:text="${#numbers.formatDecimal(equipo.precioActivo, 1, 'POINT', 2, 'COMMA')}"></span>
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${equipo.fechaAdquisicionActivo != null}">
+                                                <th class="text-muted">Compra</th>
+                                                <td
+                                                    th:text="${#temporals.format(equipo.fechaAdquisicionActivo, 'dd/MM/yyyy')}">
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${equipo.fechaExpiracionActivo != null}">
+                                                <th class="text-muted">Expira</th>
+                                                <td
+                                                    th:text="${#temporals.format(equipo.fechaExpiracionActivo, 'dd/MM/yyyy')}">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Documento</th>
+                                                <td>
+                                                    <a class="btn btn-sm btn-outline-primary"
+                                                        th:if="${equipo.rutaDocumento}"
+                                                        th:href="${equipo.rutaDocumento}" target="_blank">
+                                                        <i class="ti ti-external-link"></i> Abrir documento
+                                                    </a>
+                                                    <span class="text-muted"
+                                                        th:unless="${equipo.rutaDocumento}">—</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4" th:if="${equipo.rutaImagen}">
+                                <div class="d-flex flex-column align-items-center">
+                                    <img th:src="${equipo.rutaImagen}" alt="Imagen del equipo" class="img-thumbnail">
+                                    <small class="text-muted mt-2">Vista rápida</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Imagen del equipo -->
+                    <div class="tab-pane fade" id="tab-imagen" role="tabpanel" th:if="${equipo.rutaImagen}">
+                        <div class="d-flex flex-column align-items-center">
+                            <img th:src="${equipo.rutaImagen}" alt="Imagen del equipo" class="img-thumbnail">
+                            <small class="text-muted mt-2">Vista rápida</small>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Especificaciones técnicas -->
+                    <div class="tab-pane fade" id="tab-especificaciones" role="tabpanel">
+                        <div th:if="${especificaciones != null and !especificaciones.isEmpty()}">
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Componente</th>
+                                            <th>Valor</th>
+                                            <th>Unidad</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="s : ${especificaciones}">
+                                            <td th:text="${s.idComponente}">-</td>
+                                            <td th:text="${s.valorEspecificacion}">-</td>
+                                            <td th:text="${s.idUnidad} ?: '—'">—</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="text-muted" th:if="${especificaciones == null or especificaciones.isEmpty()}">No hay
+                            especificaciones registradas.</div>
+                    </div>
+
+                    <!-- Tab: Instalaciones de aplicativos -->
+                    <div class="tab-pane fade" id="tab-aplicativos" role="tabpanel">
+                        <div th:if="${instalaciones != null and !instalaciones.isEmpty()}">
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Aplicativo</th>
+                                            <th>Versión</th>
+                                            <th>Fecha</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="i : ${instalaciones}">
+                                            <td th:text="${i.nombreAplicativo} ?: '—'">—</td>
+                                            <td th:text="${i.versionInstalacion} ?: '—'">—</td>
+                                            <td
+                                                th:text="${i.fechaInstalacion != null ? #temporals.format(i.fechaInstalacion, 'dd/MM/yyyy') : '—'}">
+                                                —</td>
+                                            <td th:text="${i.estadoInstalacion} ?: '—'">—</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="text-muted" th:if="${instalaciones == null or instalaciones.isEmpty()}">No hay
+                            instalaciones registradas.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

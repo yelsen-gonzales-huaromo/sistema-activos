@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="equipoList" id="equipo-list-fragment">
+    <!-- Tabla de Equipos -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:60px">N°</th>
+                    <th>Código</th>
+                    <th>Serie</th>
+                    <th>Categoría</th>
+                    <th>Marca - Modelo</th>
+                    <th>Origen</th>
+                    <th>Proveedor</th>
+                    <th>Oficina</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="equipo, iter : ${equipoPage.content}">
+                    <td>
+                        <span th:text="${(equipoPage.number * equipoPage.size) + iter.index + 1}">1</span>
+                    </td>
+                    <td>
+                        <a href="#" class="text-decoration-none" data-bs-toggle="modal"
+                            data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
+                            <span th:text="${equipo.codigoEquipo} ?: '—'">EQ-001</span>
+                        </a>
+                    </td>
+                    <td th:text="${equipo.numSerie} ?: '—'">—</td>
+                    <td>
+                        <span class="fw-semibold small" th:text="${equipo.nombreCategoriaEquipo} ?: '—'">—</span>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-column lh-1">
+                            <span class="fw-semibold small" th:text="${equipo.nombreMarca} ?: '—'">—</span>
+                            <small class="text-secondary" th:text="${equipo.nombreModelo} ?: ''"></small>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-info-subtle text-info-emphasis" th:if="${equipo.nombreOrigen}">
+                            <i class="ti ti-map-pin me-1"></i>
+                            <span th:text="${equipo.nombreOrigen}">Origen</span>
+                        </span>
+                        <span class="text-muted" th:unless="${equipo.nombreOrigen}">—</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary-emphasis" th:if="${equipo.nombreProveedor}">
+                            <i class="ti ti-building-store me-1"></i>
+                            <span th:text="${equipo.nombreProveedor}">Proveedor</span>
+                        </span>
+                        <span class="text-muted" th:unless="${equipo.nombreProveedor}">—</span>
+                    </td>
+                    <td>
+                        <div>
+                            <span class="badge bg-primary-subtle text-primary-emphasis"
+                                th:if="${equipo.nombreOficinaActual}">
+                                <i class="ti ti-building me-1"></i>
+                                <span th:text="${equipo.nombreOficinaActual}">Oficina</span>
+                            </span>
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                                th:unless="${equipo.nombreOficinaActual}">
+                                <i class="ti ti-building-off me-1"></i>No asignado
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${equipo.estadoEquipo == 'OPERATIVO' ? 'bg-success-subtle text-success-emphasis' :
+                                              (equipo.estadoEquipo == 'EN_REPARACION' ? 'bg-warning-subtle text-warning-emphasis' :
+                                              (equipo.estadoEquipo == 'INOPERATIVO' ? 'bg-danger-subtle text-danger-emphasis' :
+                                              (equipo.estadoEquipo == 'EN_REVISION' ? 'bg-info-subtle text-info-emphasis' :
+                                              'bg-secondary-subtle text-secondary-emphasis')))}"
+                            th:text="${equipo.estadoEquipo} ?: '—'">Estado</span>
+                    </td>
+                    <td class="text-center">
+                        <div class="dropdown dropstart">
+                            <button class="btn btn-icon btn-ghost btn-sm rounded-circle bg-secondary-subtle"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="ti ti-dots-vertical"></span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
+                                        <i class="ti ti-eye me-2"></i>Ver detalle
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('EQUIPOS_EDITAR')">
+                                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalEditarEquipo" th:attr="data-id=${equipo.idEquipo}">
+                                        <i class="ti ti-pencil me-2"></i>Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li sec:authorize="hasAuthority('EQUIPOS_ELIMINAR')">
+                                    <button class="dropdown-item text-danger" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#modalEliminarEquipo" th:attr="data-id=${equipo.idEquipo}"
+                                        th:attrappend="data-equipo-codigo=${equipo.codigoEquipo}">
+                                        <i class="ti ti-trash me-2"></i>Eliminar
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Mensaje cuando no hay resultados -->
+                <tr th:if="${equipoPage.empty}">
+                    <td colspan="10" class="text-center py-5">
+                        <div class="d-flex flex-column align-items-center">
+                            <i class="ti ti-devices fs-1 text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No se encontraron equipos</p>
+                            <small class="text-muted">Intenta ajustar los filtros de búsqueda</small>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación propia de Equipos -->
+    <div class="card-footer" th:if="${!equipoPage.empty}">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 pagination-controls"
+            th:attr="data-current-page=${equipoPage.number}, data-current-size=${equipoPage.size}">
+            <!-- Info -->
+            <div class="text-secondary small d-none d-md-block">
+                Mostrando
+                <span class="fw-semibold"
+                    th:text="${equipoPage.empty ? 0 : equipoPage.number * equipoPage.size + 1}"></span>
+                a
+                <span class="fw-semibold"
+                    th:text="${equipoPage.number * equipoPage.size + equipoPage.numberOfElements}"></span>
+                de
+                <span class="fw-semibold" th:text="${equipoPage.totalElements}"></span>
+                resultados
+            </div>
+
+            <!-- Controles -->
+            <div class="d-flex flex-column flex-sm-row align-items-center gap-3">
+                <div class="d-flex align-items-center">
+                    <label for="pageSizeSelect"
+                        class="form-label text-nowrap me-2 mb-0 small d-none d-sm-block">Mostrar:</label>
+                    <select id="pageSizeSelect" name="size" class="form-select" data-choices>
+                        <option th:each="s : ${pageSizes}" th:value="${s}" th:text="${s}"
+                            th:selected="${s == equipoPage.size}"></option>
+                    </select>
+                </div>
+
+                <ul class="pagination pagination-sm mb-0">
+                    <!-- Anterior -->
+                    <li class="page-item" th:classappend="${equipoPage.first ? 'disabled' : ''}">
+                        <a class="page-link"
+                            th:href="@{/equipos/equipos(page=${equipoPage.number - 1}, size=${equipoPage.size}, query=${query}, oficina=${oficinaId}, origen=${origenId}, estado=${estado})}">Anterior</a>
+                    </li>
+
+                    <!-- Números -->
+                    <th:block th:with="
+                        totalPages=${equipoPage.totalPages},
+                        currentPage=${equipoPage.number},
+                        startPage=${T(java.lang.Math).max(0, currentPage - 1)},
+                        endPage=${T(java.lang.Math).min(totalPages - 1, currentPage + 1)}">
+
+                        <li class="page-item" th:if="${startPage > 0}">
+                            <a class="page-link"
+                                th:href="@{/equipos/equipos(page=0, size=${equipoPage.size}, query=${query}, oficina=${oficinaId}, origen=${origenId}, estado=${estado})}">1</a>
+                        </li>
+                        <li class="page-item disabled" th:if="${startPage > 1}"><span class="page-link">...</span></li>
+
+                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                            th:classappend="${i == currentPage ? 'active' : ''}">
+                            <a class="page-link"
+                                th:href="@{/equipos/equipos(page=${i}, size=${equipoPage.size}, query=${query}, oficina=${oficinaId}, origen=${origenId}, estado=${estado})}"
+                                th:text="${i + 1}"></a>
+                        </li>
+
+                        <li class="page-item disabled" th:if="${endPage < totalPages - 2}"><span
+                                class="page-link">...</span></li>
+                        <li class="page-item" th:if="${endPage < totalPages - 1}">
+                            <a class="page-link"
+                                th:href="@{/equipos/equipos(page=${totalPages - 1}, size=${equipoPage.size}, query=${query}, oficina=${oficinaId}, origen=${origenId}, estado=${estado})}"
+                                th:text="${totalPages}"></a>
+                        </li>
+                    </th:block>
+
+                    <!-- Siguiente -->
+                    <li class="page-item" th:classappend="${equipoPage.last ? 'disabled' : ''}">
+                        <a class="page-link"
+                            th:href="@{/equipos/equipos(page=${equipoPage.number + 1}, size=${equipoPage.size}, query=${query}, oficina=${oficinaId}, origen=${origenId}, estado=${estado})}">Siguiente</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

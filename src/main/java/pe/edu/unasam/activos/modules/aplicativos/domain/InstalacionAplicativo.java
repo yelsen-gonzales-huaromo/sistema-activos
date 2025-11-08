@@ -26,7 +26,7 @@ public class InstalacionAplicativo {
     @JoinColumn(name = "fk_idaplicativo", referencedColumnName = "idaplicativo")
     private Aplicativo aplicativo;
     
-    @Column(name = "version_instalacion", length = 45)
+    @Column(name = "version_instalacion", length = 20)
     private String versionInstalacion;
     
     @Column(name = "fecha_instalacion")

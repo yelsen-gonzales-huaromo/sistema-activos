@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@SQLDelete(sql = "UPDATE equipos SET deleted_at = NOW(), estado_equipo = 'INACTIVO' WHERE idequipo = ?")
+@SQLDelete(sql = "UPDATE equipos SET deleted_at = NOW(), estado_equipo = 'INOPERATIVO' WHERE idequipo = ?")
 @SQLRestriction("deleted_at IS NULL")
 public class Equipo {
 
@@ -37,9 +37,6 @@ public class Equipo {
 
     @Column(name = "detalle_equipo", columnDefinition = "TEXT")
     private String detalleEquipo;
-
-    @Column(name = "ruta_imagen", columnDefinition = "TEXT")
-    private String rutaImagen;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_equipo")

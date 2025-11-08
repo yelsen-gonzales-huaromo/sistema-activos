@@ -13,6 +13,7 @@ public interface CategoriaComponenteRepository extends JpaRepository<CategoriaCo
     
     Optional<CategoriaComponente> findByCategoriaComponente(String categoriaComponente);
 
+
     boolean existsByCategoriaComponente(String categoriaComponente);
 
     Page<CategoriaComponente> findByCategoriaComponenteContainingIgnoreCase(String categoriaComponente, Pageable pageable);

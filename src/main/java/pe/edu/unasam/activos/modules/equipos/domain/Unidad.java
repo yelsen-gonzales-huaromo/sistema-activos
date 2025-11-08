@@ -7,7 +7,6 @@ import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-import pe.edu.unasam.activos.common.enums.TipoUnidad;
 
 import java.time.LocalDateTime;
 
@@ -34,9 +33,9 @@ public class Unidad {
     @Column(name = "simbolo_unidad", length = 45)
     private String simboloUnidad;
     
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_unidad")
-    private TipoUnidad tipoUnidad;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_idcategoria_componente", referencedColumnName = "idcategoria_componente")
+    private CategoriaComponente categoriaComponente;
 
     @CreatedDate
     @Column(name = "created_at", updatable = false)

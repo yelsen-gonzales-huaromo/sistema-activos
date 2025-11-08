@@ -88,7 +88,7 @@ public class RecursosDataLoader extends AbstractDataLoader {
         recursos.add(Recurso.builder()
                 .nombreRecurso("OS Version")
                 .descripcionRecurso("Versión del sistema operativo instalado")
-                .tipoRecurso(null)
+                .tipoRecurso(TipoRecurso.CPU)
                 .build());
 
         // Energía

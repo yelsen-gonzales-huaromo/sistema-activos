@@ -11,7 +11,7 @@ public class EquipoDTO {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Request {
-        
+
         @NotBlank(message = "El código del equipo no puede estar en blanco")
         @Size(max = 50, message = "El código del equipo no puede exceder 50 caracteres")
         private String codigoEquipo;
@@ -21,9 +21,6 @@ public class EquipoDTO {
 
         @Size(max = 10000, message = "El detalle no debe exceder 10000 caracteres")
         private String detalleEquipo;
-
-        @Size(max = 10000, message = "La ruta de imagen no debe exceder 10000 caracteres")
-        private String rutaImagen;
 
         @NotNull(message = "El estado del equipo es obligatorio")
         private EstadoEquipo estadoEquipo;
@@ -49,11 +46,19 @@ public class EquipoDTO {
         private String codigoEquipo;
         private String numSerie;
         private String detalleEquipo;
-        private String rutaImagen;
         private EstadoEquipo estadoEquipo;
         private Integer idCategoriaEquipo;
         private Integer idModelo;
         private Integer idMarca;
         private Integer idActivo;
+        private String rutaDocumento;
+        private String rutaImagen;
+        // Campos de solo lectura para presentación en listas
+        private String nombreCategoriaEquipo;
+        private String nombreMarca;
+        private String nombreModelo;
+        private String nombreOrigen;
+        private String nombreProveedor;
+        private String nombreOficinaActual;
     }
 }

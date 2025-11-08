@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Fragmento reutilizable: sección de subidas con DropzoneHelper -->
+    <div th:fragment="uploadsSection(imagenValue, documentoValue, observacionesValue)">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Documento de Adquisición</label>
+                <input type="text" class="form-control" name="rutaDocumento"
+                    data-upload-url="/equipos/equipos/upload/documento"
+                    data-accepted-files=".pdf,.doc,.docx,.xlsx,.ppt,.pptx,image/*" th:value="${documentoValue}" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Imagen del Equipo</label>
+                <input type="text" class="form-control" name="rutaImagen"
+                    data-upload-url="/equipos/equipos/upload/imagen" data-accepted-files="image/*"
+                    placeholder="Selecciona o arrastra una imagen" th:value="${imagenValue}" />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Observaciones</label>
+                <textarea class="form-control" name="observaciones" rows="3"
+                    placeholder="Observaciones adicionales sobre el activo" th:text="${observacionesValue}"></textarea>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

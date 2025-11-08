@@ -17,8 +17,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.edu.unasam.activos.common.exception.BusinessException;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.config.PaginationProperties;
-import pe.edu.unasam.activos.common.enums.TipoUnidad;
 import pe.edu.unasam.activos.modules.equipos.dto.UnidadDTO;
+import pe.edu.unasam.activos.modules.equipos.repository.CategoriaComponenteRepository;
 import pe.edu.unasam.activos.modules.equipos.service.UnidadService;
 
 @Controller
@@ -29,6 +29,7 @@ public class UnidadController {
 
     private final UnidadService unidadService;
     private final PaginationProperties paginationProperties;
+    private final CategoriaComponenteRepository categoriaComponenteRepository;
 
     private String buildErrorMessage(BindingResult result) {
         return "Corrige los siguientes errores:\n" + result.getFieldErrors().stream()
@@ -57,8 +58,8 @@ public class UnidadController {
                 model.addAttribute("unidad", UnidadDTO.Request.builder().build());
             }
 
-            // Tipos de unidad para posibles selects
-            model.addAttribute("tiposUnidad", TipoUnidad.values());
+            // Categorías de componente para select en crear/editar
+            model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
 
             if (Boolean.TRUE.equals(fragment)) {
                 return "inventario/unidades/unidades-list :: unidadList";
@@ -66,6 +67,18 @@ public class UnidadController {
             return "inventario/unidades/index";
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al listar unidades", e);
+        }
+    }
+
+    @GetMapping("/api/by-categoria/{idCategoria}")
+    @ResponseBody
+    public java.util.List<UnidadDTO.Response> listarPorCategoria(@PathVariable("idCategoria") Integer idCategoria) {
+        try {
+            // Filtro estandarizado: unidades por id de categoriaComponente, sin fallback
+            return unidadService.getByCategoriaId(idCategoria);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Error al listar unidades por categoría", e);
         }
     }
 
@@ -104,9 +117,9 @@ public class UnidadController {
             model.addAttribute("unidad", UnidadDTO.Request.builder()
                     .nombreUnidad(u.getNombreUnidad())
                     .simboloUnidad(u.getSimboloUnidad())
-                    .tipoUnidad(u.getTipoUnidad())
+                    .idCategoriaComponente(u.getIdCategoriaComponente())
                     .build());
-            model.addAttribute("tiposUnidad", TipoUnidad.values());
+            model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
             return "inventario/unidades/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
@@ -136,8 +149,8 @@ public class UnidadController {
             if (request.getSimboloUnidad() == null) {
                 request.setSimboloUnidad(existente.getSimboloUnidad());
             }
-            if (request.getTipoUnidad() == null) {
-                request.setTipoUnidad(existente.getTipoUnidad());
+            if (request.getIdCategoriaComponente() == null) {
+                request.setIdCategoriaComponente(existente.getIdCategoriaComponente());
             }
 
             unidadService.update(id, request);

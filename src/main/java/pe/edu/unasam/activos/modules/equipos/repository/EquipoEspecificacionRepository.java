@@ -10,6 +10,8 @@ import java.util.List;
 @Repository
 public interface EquipoEspecificacionRepository extends JpaRepository<EquipoEspecificacion, EquipoEspecificacionId> {
 
+    List<EquipoEspecificacion> findByEquipo_IdEquipo(Integer idEquipo);
+
     List<EquipoEspecificacion> findByEquipo_IdEquipoAndComponente_CategoriaComponente_CategoriaComponente(
             Integer idEquipo, String categoriaComponente);
 

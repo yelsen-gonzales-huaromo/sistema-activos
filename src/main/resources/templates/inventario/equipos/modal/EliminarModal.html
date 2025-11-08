@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal contenedor: Eliminar Equipo -->
+    <div class="modal fade" id="modalEliminarEquipo" tabindex="-1" aria-labelledby="eliminarEquipoLabel"
+        aria-hidden="true" th:fragment="modalEliminarEquipo">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-danger text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-trash fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="eliminarEquipoLabel">Eliminar equipo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Confirma la eliminación del equipo seleccionado.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+                <form th:action="@{/equipos/equipos/eliminar}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="idEquipo" id="deleteIdEquipo">
+                        <div class="alert alert-danger-subtle d-flex align-items-center" role="alert">
+                            <i class="ti ti-alert-triangle me-2"></i>
+                            <div>
+                                Esta acción no se puede deshacer. ¿Deseas eliminar el equipo
+                                <strong id="deleteEquipoCodigo">(código): ((categoriaEquipo))</strong>?
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

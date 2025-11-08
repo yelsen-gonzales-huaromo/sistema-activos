@@ -98,7 +98,7 @@
                                     <span class="fw-medium" th:text="${r.valor}"></span>
                                     <span class="text-muted">Unidad:</span>
                                     <span class="badge bg-secondary-subtle text-secondary-emphasis"
-                                        th:text="${r.nombreUnidad}"></span>
+                                        th:text="${r.simboloUnidad != null ? r.nombreUnidad + ' (' + r.simboloUnidad + ')' : r.nombreUnidad}"></span>
                                 </div>
                             </div>
                         </div>

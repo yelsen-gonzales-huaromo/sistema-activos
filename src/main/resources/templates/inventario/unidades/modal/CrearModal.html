@@ -32,24 +32,24 @@
                                 <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombreUnidad')}"
                                     th:errors="*{nombreUnidad}"></div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label for="simboloUnidadCrear" class="form-label">Símbolo</label>
                                 <input type="text" class="form-control" id="simboloUnidadCrear" th:field="*{simboloUnidad}"
                                     maxlength="45" placeholder="Ej. GB, GHz, Kg">
                                 <div class="text-danger small mt-1" th:if="${#fields.hasErrors('simboloUnidad')}"
                                     th:errors="*{simboloUnidad}"></div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="tipoUnidadCrear" class="form-label">Tipo de Unidad</label>
-                                <select class="form-select" id="tipoUnidadCrear" th:field="*{tipoUnidad}" data-choices>
-                                    <option value="">Seleccione un tipo</option>
-                                    <option th:each="tipo : ${tiposUnidad}"
-                                            th:value="${tipo}"
-                                            th:text="${#strings.replace(tipo.name(),'_',' ')}">
+                            <div class="col-md-8">
+                                <label for="categoriaComponenteCrear" class="form-label">Categoría de Componente</label>
+                                <select class="form-select" id="categoriaComponenteCrear" th:field="*{idCategoriaComponente}" data-choices>
+                                    <option value="">Seleccione una categoría</option>
+                                    <option th:each="cat : ${categoriasComponentes}"
+                                            th:value="${cat.idCategoriaComponente}"
+                                            th:text="${cat.categoriaComponente}">
                                     </option>
                                 </select>
-                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('tipoUnidad')}"
-                                    th:errors="*{tipoUnidad}">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('idCategoriaComponente')}"
+                                    th:errors="*{idCategoriaComponente}">
                                 </div>
                             </div>
                         </div>

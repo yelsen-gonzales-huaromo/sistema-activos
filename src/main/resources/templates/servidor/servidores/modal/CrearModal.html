@@ -132,17 +132,18 @@
                                                             th:text="${rc.nombreRecurso}"></option>
                                                     </select>
                                                 </div>
-                                                <div class="col-md-4">
+                                                <div class="col-md-3">
                                                     <label class="form-label">Valor</label>
                                                     <input type="text" class="form-control" name="cantidad"
                                                         placeholder="Ej: 16" required />
                                                 </div>
-                                                <div class="col-md-4">
+                                                <div class="col-md-5">
                                                     <label class="form-label">Unidad</label>
                                                     <select class="form-select" name="unidad" data-choices required>
                                                         <option value="" disabled selected>Seleccione unidad</option>
                                                         <option th:each="u : ${unidades}" th:value="${u.idUnidad}"
-                                                            th:text="${u.nombreUnidad}"></option>
+                                                            th:text="${u.simboloUnidad != null ? u.nombreUnidad + ' (' + u.simboloUnidad + ')' : u.nombreUnidad}"
+                                                            th:attr="data-simbolo=${u.simboloUnidad}"></option>
                                                     </select>
                                                 </div>
                                             </div>

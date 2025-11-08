@@ -14,9 +14,7 @@ public interface ComponenteRepository extends JpaRepository<Componente, Integer>
     
     Optional<Componente> findByNombreComponente(String nombreComponente);
 
-    List<Componente> findByCategoriaComponente_CategoriaComponente(String categoriaComponente);
-
-    Optional<Componente> findByNombreComponenteAndCategoriaComponente_CategoriaComponente(String nombreComponente, String categoriaComponente);
+    List<Componente> findByCategoriaComponente_IdCategoriaComponente(Integer idCategoriaComponente);
 
     boolean existsByNombreComponente(String nombreComponente);
 

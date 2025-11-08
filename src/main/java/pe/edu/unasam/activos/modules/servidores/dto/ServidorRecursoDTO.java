@@ -30,5 +30,6 @@ public class ServidorRecursoDTO {
         private String valor;
         private Integer idUnidad;
         private String nombreUnidad;
+        private String simboloUnidad;
     }
 }

@@ -153,7 +153,17 @@ public class LicenciaService {
         String observaciones = null;
         if (aplicativo != null) {
             nombreAplicativo = aplicativo.getNombreAplicativo();
-            try { rutaImagenAplicativo = aplicativo.getRutaImagen(); } catch (LazyInitializationException ex) { rutaImagenAplicativo = null; }
+            // Preferir la imagen del activo si existe; si no, usar la del aplicativo
+            try {
+                if (activo != null) {
+                    rutaImagenAplicativo = activo.getRutaImagen();
+                }
+                if (rutaImagenAplicativo == null) {
+                    rutaImagenAplicativo = aplicativo.getRutaImagen();
+                }
+            } catch (LazyInitializationException ex) {
+                try { rutaImagenAplicativo = aplicativo.getRutaImagen(); } catch (LazyInitializationException ignored) { rutaImagenAplicativo = null; }
+            }
             try {
                 var tipoApl = aplicativo.getTipoAplicativo();
                 if (tipoApl != null) {

@@ -90,6 +90,8 @@ public class ServidorRecursoService {
                 .idUnidad(servidorRecurso.getUnidad() != null ? servidorRecurso.getUnidad().getIdUnidad() : null)
                 .nombreUnidad(
                         servidorRecurso.getUnidad() != null ? servidorRecurso.getUnidad().getNombreUnidad() : null)
+                .simboloUnidad(
+                        servidorRecurso.getUnidad() != null ? servidorRecurso.getUnidad().getSimboloUnidad() : null)
                 .build();
     }
 }

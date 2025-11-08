@@ -46,15 +46,15 @@
                             th:errors="*{simboloUnidad}"></div>
                     </div>
                     <div class="col-md-6">
-                        <label for="tipoUnidadEditar" class="form-label">Tipo de Unidad</label>
-                        <select class="form-select" id="tipoUnidadEditar" th:field="*{tipoUnidad}" data-choices>
-                            <option value="">Seleccione un tipo</option>
-                            <option th:each="tipo : ${tiposUnidad}" th:value="${tipo}"
-                                th:text="${#strings.replace(tipo.name(),'_',' ')}">
+                        <label for="categoriaComponenteEditar" class="form-label">Categoría de Componente</label>
+                        <select class="form-select" id="categoriaComponenteEditar" th:field="*{idCategoriaComponente}" data-choices>
+                            <option value="">Seleccione una categoría</option>
+                            <option th:each="cat : ${categoriasComponentes}" th:value="${cat.idCategoriaComponente}"
+                                th:text="${cat.categoriaComponente}">
                             </option>
                         </select>
-                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('tipoUnidad')}"
-                            th:errors="*{tipoUnidad}">
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('idCategoriaComponente')}"
+                            th:errors="*{idCategoriaComponente}">
                         </div>
                     </div>
                 </div>

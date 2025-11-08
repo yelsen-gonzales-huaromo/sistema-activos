@@ -398,8 +398,8 @@ html.expanded #miniSidebar .sidebar-menu-content {
     --ds-highlight-color: #c4cdd5;
     --ds-highlight-bg: #640;
 
-    --ds-border-color: rgba(129, 99, 99, 0.25);
-    --ds-border-color-translucent: rgba(99, 115, 129, .25);
+    --ds-border-color: #3b454d;
+    --ds-border-color-translucent: #3b454d40;
     --ds-form-valid-color: #7adc9e;
     --ds-form-valid-border-color: #7adc9e;
     --ds-form-invalid-color: #ff9a83;
@@ -4628,7 +4628,7 @@ fieldset:disabled .btn {
 
 .btn-outline-secondary {
     --ds-btn-color: #637381;
-    --ds-btn-border-color: #637381;
+    --ds-btn-border-color: var(--ds-border-color);
     --ds-btn-hover-color: #fff;
     --ds-btn-hover-bg: #637381;
     --ds-btn-hover-border-color: #637381;
@@ -4639,7 +4639,7 @@ fieldset:disabled .btn {
     --ds-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, .125);
     --ds-btn-disabled-color: #637381;
     --ds-btn-disabled-bg: transparent;
-    --ds-btn-disabled-border-color: #637381;
+    --ds-btn-disabled-border-color: var(--ds-border-color);
     --ds-gradient: none
 }
 

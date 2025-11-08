@@ -12,10 +12,14 @@ import pe.edu.unasam.activos.modules.equipos.domain.Equipo;
 import pe.edu.unasam.activos.modules.equipos.domain.Marca;
 import pe.edu.unasam.activos.modules.equipos.domain.Modelo;
 import pe.edu.unasam.activos.modules.equipos.dto.EquipoDTO;
+import pe.edu.unasam.activos.common.enums.EstadoEquipo;
+import pe.edu.unasam.activos.modules.activos.domain.Activo;
+import pe.edu.unasam.activos.modules.activos.service.AsignacionActivoService;
 import pe.edu.unasam.activos.modules.equipos.repository.CategoriaEquipoRepository;
 import pe.edu.unasam.activos.modules.equipos.repository.EquipoRepository;
 import pe.edu.unasam.activos.modules.equipos.repository.MarcaRepository;
 import pe.edu.unasam.activos.modules.equipos.repository.ModeloRepository;
+import pe.edu.unasam.activos.modules.activos.repository.ActivoRepository;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,14 +33,19 @@ public class EquipoService {
     private final CategoriaEquipoRepository categoriaEquipoRepository;
     private final ModeloRepository modeloRepository;
     private final MarcaRepository marcaRepository;
+    private final ActivoRepository activoRepository;
+    private final AsignacionActivoService asignacionActivoService;
 
     @Transactional(readOnly = true)
-    public Page<EquipoDTO.Response> getAll(String query, Pageable pageable) {
-        if (query != null && !query.isBlank()) {
-            return equipoRepository.findByCodigoEquipoContainingIgnoreCase(query.trim(), pageable)
-                    .map(this::toDto);
-        }
-        return equipoRepository.findAll(pageable).map(this::toDto);
+    public Page<EquipoDTO.Response> getAll(String query, Integer oficinaId, Integer origenId, Integer proveedorId, EstadoEquipo estado, Pageable pageable) {
+        return equipoRepository.searchWithFilters(
+                        (query != null ? query.trim() : null),
+                        oficinaId,
+                        origenId,
+                        proveedorId,
+                        estado,
+                        pageable)
+                .map(this::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -66,11 +75,17 @@ public class EquipoService {
         equipo.setCodigoEquipo(request.getCodigoEquipo());
         equipo.setNumSerie(request.getNumSerie());
         equipo.setDetalleEquipo(request.getDetalleEquipo());
-        equipo.setRutaImagen(request.getRutaImagen());
         equipo.setEstadoEquipo(request.getEstadoEquipo());
         equipo.setCategoriaEquipo(categoria);
         equipo.setModelo(modelo);
         equipo.setMarca(marca);
+
+        // Asociar activo si fue proporcionado
+        if (request.getIdActivo() != null) {
+            Activo activo = activoRepository.findById(request.getIdActivo())
+                    .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
+            equipo.setActivo(activo);
+        }
         return toDto(equipoRepository.save(equipo));
     }
 
@@ -93,11 +108,17 @@ public class EquipoService {
         equipo.setCodigoEquipo(request.getCodigoEquipo());
         equipo.setNumSerie(request.getNumSerie());
         equipo.setDetalleEquipo(request.getDetalleEquipo());
-        equipo.setRutaImagen(request.getRutaImagen());
         equipo.setEstadoEquipo(request.getEstadoEquipo());
         equipo.setCategoriaEquipo(categoria);
         equipo.setModelo(modelo);
         equipo.setMarca(marca);
+
+        // Actualizar asociación con activo si se envía, sino conservar
+        if (request.getIdActivo() != null) {
+            Activo activo = activoRepository.findById(request.getIdActivo())
+                    .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
+            equipo.setActivo(activo);
+        }
         return toDto(equipoRepository.save(equipo));
     }
 
@@ -109,17 +130,48 @@ public class EquipoService {
     }
 
     private EquipoDTO.Response toDto(Equipo equipo) {
+        String nombreCategoria = (equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getCategoriaEquipo() : null);
+        String nombreMarca = (equipo.getMarca() != null ? equipo.getMarca().getNombreMarca() : null);
+        String nombreModelo = (equipo.getModelo() != null ? equipo.getModelo().getNombreModelo() : null);
+        String nombreOrigen = null;
+        String nombreProveedor = null;
+        String rutaDocumento = null;
+        String rutaImagen = null;
+        String nombreOficinaActual = null;
+        if (equipo.getActivo() != null) {
+            if (equipo.getActivo().getOrigen() != null) {
+                nombreOrigen = equipo.getActivo().getOrigen().getNombreOrigen();
+            }
+            if (equipo.getActivo().getProveedor() != null) {
+                nombreProveedor = equipo.getActivo().getProveedor().getNombreProveedor();
+                if (nombreProveedor == null || nombreProveedor.isBlank()) {
+                    nombreProveedor = equipo.getActivo().getProveedor().getRazonSocial();
+                }
+            }
+            rutaDocumento = equipo.getActivo().getRutaDocumento();
+            rutaImagen = equipo.getActivo().getRutaImagen();
+            nombreOficinaActual = asignacionActivoService.obtenerNombreOficinaActualPorActivo(
+                    equipo.getActivo().getIdActivo());
+        }
+
         return EquipoDTO.Response.builder()
                 .idEquipo(equipo.getIdEquipo())
                 .codigoEquipo(equipo.getCodigoEquipo())
                 .numSerie(equipo.getNumSerie())
                 .detalleEquipo(equipo.getDetalleEquipo())
-                .rutaImagen(equipo.getRutaImagen())
                 .estadoEquipo(equipo.getEstadoEquipo())
                 .idActivo(equipo.getActivo() != null ? equipo.getActivo().getIdActivo() : null)
                 .idCategoriaEquipo(equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getIdCategoriaEquipos() : null)
                 .idModelo(equipo.getModelo() != null ? equipo.getModelo().getIdModelo() : null)
                 .idMarca(equipo.getMarca() != null ? equipo.getMarca().getIdMarca() : null)
+                .rutaDocumento(rutaDocumento)
+                .rutaImagen(rutaImagen)
+                .nombreCategoriaEquipo(nombreCategoria)
+                .nombreMarca(nombreMarca)
+                .nombreModelo(nombreModelo)
+                .nombreOrigen(nombreOrigen)
+                .nombreProveedor(nombreProveedor)
+                .nombreOficinaActual(nombreOficinaActual)
                 .build();
     }
 }

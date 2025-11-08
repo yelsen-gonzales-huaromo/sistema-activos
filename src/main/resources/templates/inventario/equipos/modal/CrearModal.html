@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <!-- Modal contenedor: Crear Equipo con Wizard de 3 pasos -->
+    <div class="modal fade" id="modalCrearEquipo" tabindex="-1" aria-labelledby="crearEquipoLabel" aria-hidden="true"
+        th:fragment="modalCrearEquipo" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-device-desktop fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="crearEquipoLabel">Registrar nuevo equipo</h5>
+                            <p class="fs-10 mb-0 text-white-50">Registra el activo y equipo, especificaciones y
+                                aplicaciones.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <form th:action="@{/equipos/equipos}" method="post" id="formCrearEquipo" class="needs-validation"
+                    novalidate autocomplete="off">
+                    <!-- Wizard de 3 pasos -->
+                    <div class="modal-body">
+                        <div id="wizardProEquipo" class="wizard-pro">
+                            <ol class="wizard-steps">
+                                <li class="wizard-step is-active" data-target="step-equipo-activo">
+                                    <span class="wizard-circle"><i class="ti ti-box"></i></span>
+                                    <span class="wizard-label">Datos del Equipo</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-equipo-especificaciones">
+                                    <span class="wizard-circle"><i class="ti ti-list-details"></i></span>
+                                    <span class="wizard-label">Especificaciones Técnicas</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-equipo-aplicativos">
+                                    <span class="wizard-circle"><i class="ti ti-apps"></i></span>
+                                    <span class="wizard-label">Instalación de Aplicativos</span>
+                                </li>
+                            </ol>
+                            <div class="wizard-progress"></div>
+                        </div>
+
+                        <div class="wizard-content">
+                            <!-- Paso 1: Activo + Equipo -->
+                            <section id="step-equipo-activo" role="tabpanel">
+                                <div class="step-content">
+                                    <div class="row g-4">
+                                        <!-- Bloque: Activo -->
+                                        <div class="col-12">
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="ti ti-id-badge text-primary"></i>
+                                                <h6 class="mb-0">Datos Generales</h6>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Origen <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select class="form-select" name="origen" data-choices required>
+                                                        <option value="">Seleccione origen</option>
+                                                        <option th:if="${#vars.containsVariable('origenes')}"
+                                                            th:each="o : ${origenes}" th:value="${o.idOrigen}"
+                                                            th:text="${o.nombreOrigen}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Debe seleccionar el origen.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Proveedor <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select class="form-select" name="proveedor" data-choices required>
+                                                        <option value="">Seleccione proveedor</option>
+                                                        <option th:if="${#vars.containsVariable('proveedores')}"
+                                                            th:each="p : ${proveedores}" th:value="${p.idProveedor}"
+                                                            th:text="${p.nombreProveedor}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Debe seleccionar el proveedor.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Fecha de Adquisición <span class="text-danger">*</span>
+                                                    </label>
+                                                    <input type="date" class="form-control" name="fechaAdquisicion"
+                                                        required />
+                                                    <div class="invalid-feedback">Seleccione una fecha válida.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Fecha de Expiración</label>
+                                                    <input type="date" class="form-control" name="fechaExpiracion"
+                                                        data-validate-after="fechaAdquisicion" />
+                                                    <div class="invalid-feedback">La fecha de expiración debe ser
+                                                        posterior a la de adquisición.</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Bloque: Equipo -->
+                                        <div class="col-12">
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="ti ti-device-desktop text-primary"></i>
+                                                <h6 class="mb-0">Datos del Equipo</h6>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Código <span class="text-danger">*</span>
+                                                    </label>
+                                                    <input type="text" class="form-control" name="codigoEquipo"
+                                                        maxlength="50" placeholder="EQ-0001" required />
+                                                    <div class="invalid-feedback">Ingrese el código del equipo.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Número de Serie</label>
+                                                    <input type="text" class="form-control" name="numSerie"
+                                                        maxlength="100" placeholder="Serie del equipo" />
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Equípo <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select class="form-select" name="idCategoriaEquipo" data-choices
+                                                        required>
+                                                        <option value="">Seleccione equípo</option>
+                                                        <option th:if="${#vars.containsVariable('categorias')}"
+                                                            th:each="c : ${categorias}"
+                                                            th:value="${c.idCategoriaEquipos}"
+                                                            th:text="${c.categoriaEquipo}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Seleccione una categoría.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Precio del Equipo <span class="text-danger">*</span>
+                                                    </label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-text">S/</span>
+                                                        <input type="number" class="form-control" name="precioActivo"
+                                                            min="0" step="any" placeholder="0.00" required />
+                                                    </div>
+                                                    <div class="invalid-feedback">Ingrese un precio válido mayor o igual
+                                                        a 0.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Marca <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select class="form-select" name="idMarca" data-choices required>
+                                                        <option value="">Seleccione marca</option>
+                                                        <option th:if="${#vars.containsVariable('marcas')}"
+                                                            th:each="m : ${marcas}" th:value="${m.idMarca}"
+                                                            th:text="${m.nombreMarca}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Debe seleccionar una marca.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">
+                                                        Modelo <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select class="form-select" name="idModelo" data-choices required>
+                                                        <option value="">Seleccione modelo</option>
+                                                        <option th:if="${#vars.containsVariable('modelos')}"
+                                                            th:each="mo : ${modelos}" th:value="${mo.idModelo}"
+                                                            th:text="${mo.nombreModelo}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Debe seleccionar un modelo.</div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label">Detalle del equípo</label>
+                                                    <textarea class="form-control" name="detalleEquipo" rows="3"
+                                                        placeholder="Descripción breve del equipo"></textarea>
+                                                </div>
+
+                                                <!-- Fragmento de subidas reutilizable (como Licencias) -->
+                                                <div class="col-12">
+                                                    <div
+                                                        th:replace="~{inventario/equipos/fragments/uploads :: uploadsSection('', '', '')}">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Paso 2: Especificaciones del equipo (0..n) -->
+                            <section id="step-equipo-especificaciones" role="tabpanel" style="display:none;">
+                                <div class="step-content">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="ti ti-list-details text-primary"></i>
+                                                <h6 class="mb-0">Especificaciones del equipo</h6>
+                                            </div>
+                                            <div class="mb-2 text-secondary small">Agrega uno o más componentes con su
+                                                valor y unidad.</div>
+                                        </div>
+                                        <div class="mt-1 align-self-start"
+                                            sec:authorize="hasAuthority('EQUIPOS_CREAR')">
+                                            <button class="btn btn-outline-primary btn-sm" type="button" data-add-spec
+                                                aria-label="Agregar especificación">
+                                                <i class="ti ti-plus me-1"></i> Agregar especificación
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div id="specList" class="d-flex flex-column gap-3" data-spec-list>
+                                        <!-- Tarjeta de especificación (estilo Aplicativos) -->
+                                        <!-- Las tarjetas se agregarán dinámicamente aquí -->
+                                    </div>
+
+                                    <!-- Plantilla para nuevas especificaciones -->
+                                    <template id="specCardTpl">
+                                        <div class="spec-card border rounded-3 p-3 shadow-sm" data-spec-item>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="ti ti-list-details fs-5 text-primary"></i>
+                                                    <strong class="card-title small">Especificación</strong>
+                                                </div>
+                                                <button type="button" class="btn btn-ghost-danger btn-sm"
+                                                    data-remove-spec title="Eliminar especificación">
+                                                    <i class="ti ti-x"></i>
+                                                </button>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-5">
+                                                    <label class="form-label">Categoría</label>
+                                                    <select class="form-select" name="idCategoriaComponente"
+                                                        data-choices>
+                                                        <option value="">Seleccione categoría</option>
+                                                        <option
+                                                            th:if="${#vars.containsVariable('categoriasComponentes')}"
+                                                            th:each="cc : ${categoriasComponentes}"
+                                                            th:value="${cc.idCategoriaComponente}"
+                                                            th:text="${cc.categoriaComponente}"></option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-7">
+                                                    <label class="form-label">Componente <span class="text-danger">*</span></label>
+                                                    <select class="form-select" name="idComponente" data-choices required>
+                                                        <option value="">Seleccione componente</option>
+                                                    </select>
+                                                    <div class="invalid-feedback">El componente es requerido.</div>
+                                                </div>
+                                                <div class="col-md-7">
+                                                    <label class="form-label">Valor <span
+                                                            class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="valorEspecificacion"
+                                                        placeholder="Ej. 16" required />
+                                                    <div class="invalid-feedback">El valor es requerido.</div>
+                                                </div>
+                                                <div class="col-md-5">
+                                                    <label class="form-label">Unidad</label>
+                                                    <select class="form-select" name="idUnidad" data-choices>
+                                                        <option value="">Seleccione unidad</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </section>
+
+                            <!-- Paso 3: Aplicativos instalados (0..n) -->
+                            <section id="step-equipo-aplicativos" role="tabpanel" style="display:none;">
+                                <div class="step-content">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="ti ti-apps fs-5 text-primary"></i>
+                                                <h6 class="mb-0">Aplicativos instalados</h6>
+                                            </div>
+                                            <div class="mb-2 text-secondary small">Agrega uno o más aplicativos
+                                                instalados.</div>
+                                        </div>
+                                        <div class="mt-1 align-self-start"
+                                            sec:authorize="hasAuthority('EQUIPOS_CREAR')">
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddApp">
+                                                <i class="ti ti-plus"></i> Agregar Aplicativo
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lista de tarjetas de Aplicativos -->
+                                    <div id="appList" class="d-flex flex-column gap-3"></div>
+
+                                    <!-- Plantilla de tarjeta de Aplicativo -->
+                                    <template id="appCardTpl">
+                                        <div class="app-card border rounded-3 p-3 shadow-sm">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="ti ti-apps fs-5 text-primary"></i>
+                                                    <strong class="card-title small">Aplicativo</strong>
+                                                </div>
+                                                <button type="button" class="btn btn-ghost-danger btn-sm btn-remove-app"
+                                                    title="Eliminar Aplicativo">
+                                                    <i class="ti ti-x"></i>
+                                                </button>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-8">
+                                                    <label class="form-label">Aplicativo <span
+                                                            class="text-danger">*</span></label>
+                                                    <select class="form-select" name="idAplicativo" data-choices
+                                                        data-choices-search required>
+                                                        <option value="">Seleccione aplicativo</option>
+                                                        <option th:if="${#vars.containsVariable('aplicativos')}"
+                                                            th:each="a : ${aplicativos}" th:value="${a.idAplicativo}"
+                                                            th:text="${a.nombreAplicativo}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">El aplicativo es requerido.</div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Versión</label>
+                                                    <input type="text" class="form-control" name="versionInstalacion"
+                                                        placeholder="Ej. 24.2" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                </div>
+                                </template>
+                        </div>
+                        </section>
+                    </div>
+            </div>
+
+            <div class="modal-footer align-items-center">
+                <button type="button" class="btn btn-outline-primary" id="btnWizardPrevEquipo"
+                    aria-label="Paso anterior">Anterior</button>
+                <div class="ms-auto d-flex gap-2">
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnWizardNextEquipo"
+                        aria-label="Siguiente">Siguiente</button>
+                </div>
+            </div>
+            </form>
+        </div>
+    </div>
+    </div>
+</body>
+
+</html>

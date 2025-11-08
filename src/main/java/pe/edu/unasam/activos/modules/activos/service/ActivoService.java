@@ -40,6 +40,7 @@ public class ActivoService {
         entity.setFechaExpiracion(request.getFechaExpiracion());
         entity.setPrecioActivo(request.getPrecioActivo());
         entity.setRutaDocumento(trimToNull(request.getRutaDocumento()));
+        entity.setRutaImagen(trimToNull(request.getRutaImagen()));
 
         // Asociaciones opcionales
         if (request.getIdOrigen() != null) {
@@ -69,6 +70,7 @@ public class ActivoService {
         entity.setFechaExpiracion(request.getFechaExpiracion());
         entity.setPrecioActivo(request.getPrecioActivo());
         entity.setRutaDocumento(trimToNull(request.getRutaDocumento()));
+        entity.setRutaImagen(trimToNull(request.getRutaImagen()));
 
         // Asociaciones opcionales
         if (request.getIdOrigen() != null) {
@@ -89,6 +91,14 @@ public class ActivoService {
         Activo updated = activoRepository.save(entity);
         return toDto(updated);
     }
+    
+    public void updateRutas(Integer id, String rutaDocumento, String rutaImagen) {
+        Activo entity = activoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + id));
+        entity.setRutaDocumento(trimToNull(rutaDocumento));
+        entity.setRutaImagen(trimToNull(rutaImagen));
+        activoRepository.save(entity);
+    }
 
     public void delete(Integer id) {
         Activo entity = activoRepository.findById(id)
@@ -106,6 +116,7 @@ public class ActivoService {
                 .idOrigen(a.getOrigen() != null ? a.getOrigen().getIdOrigen() : null)
                 .idProveedor(a.getProveedor() != null ? a.getProveedor().getIdProveedor() : null)
                 .rutaDocumento(a.getRutaDocumento())
+                .rutaImagen(a.getRutaImagen())
                 .build();
     }
 

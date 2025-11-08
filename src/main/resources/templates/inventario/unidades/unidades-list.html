@@ -9,7 +9,7 @@
                     <th class="text-nowrap">N°</th>
                     <th>Nombre de Unidad</th>
                     <th>Símbolo</th>
-                    <th>Tipo</th>
+                    <th>Categoría</th>
                     <th class="text-center" style="width: 180px;">Acciones</th>
                 </tr>
             </thead>
@@ -18,7 +18,7 @@
                     <td class="text-muted" th:text="${unidadPage.number * unidadPage.size + iter.count}"></td>
                     <td th:text="${unidad.nombreUnidad}"></td>
                     <td th:text="${unidad.simboloUnidad}"></td>
-                    <td th:text="${unidad.tipoUnidad != null ? #strings.replace(unidad.tipoUnidad.name(),'_',' ') : '—'}"></td>
+                    <td th:text="${unidad.categoriaNombre != null ? unidad.categoriaNombre : '—'}"></td>
                     <td class="text-end text-nowrap">
                         <div class="d-flex justify-content-end gap-3">
                             <button class="btn btn-primary rounded-circle btn-edit" type="button"

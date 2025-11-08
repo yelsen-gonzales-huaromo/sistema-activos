@@ -14,6 +14,7 @@ import pe.edu.unasam.activos.modules.equipos.repository.CategoriaComponenteRepos
 import pe.edu.unasam.activos.modules.equipos.repository.ComponenteRepository;
 
 import java.util.List;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,6 +37,18 @@ public class ComponentesService {
     @Transactional(readOnly = true)
     public List<ComponenteDTO.Response> getAllAsList() {
         return componenteRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ComponenteDTO.Response> getByCategoriaId(Integer idCategoriaComponente) {
+        if (idCategoriaComponente == null) {
+            return Collections.emptyList();
+        }
+        return componenteRepository
+                .findByCategoriaComponente_IdCategoriaComponente(idCategoriaComponente)
+                .stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)

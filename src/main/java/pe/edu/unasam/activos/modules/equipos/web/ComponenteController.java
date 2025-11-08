@@ -75,6 +75,17 @@ public class ComponenteController {
         }
     }
 
+    @GetMapping("/api/by-categoria/{idCategoria}")
+    @ResponseBody
+    public List<ComponenteDTO.Response> listarPorCategoria(@PathVariable("idCategoria") Integer idCategoria) {
+        try {
+            return componentesService.getByCategoriaId(idCategoria);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Error al listar componentes por categoría", e);
+        }
+    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('COMPONENTES_CREAR')")
     public String crear(@Valid @ModelAttribute("componente") ComponenteDTO.Request request,
