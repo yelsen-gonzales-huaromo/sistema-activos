@@ -13,6 +13,8 @@ public interface ServidorRecursoRepository extends JpaRepository<ServidorRecurso
     
     List<ServidorRecurso> findByServidor_IdServidor(Integer idServidor);
 
+    List<ServidorRecurso> findByServidorIsNullOrRecursoIsNull();
+
     @Query("SELECT COUNT(sr) FROM ServidorRecurso sr WHERE sr.servidor IS NOT NULL AND sr.recurso IS NOT NULL")
     long countValid();
 }

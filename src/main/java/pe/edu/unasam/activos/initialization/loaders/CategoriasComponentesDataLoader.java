@@ -44,6 +44,7 @@ public class CategoriasComponentesDataLoader extends AbstractDataLoader {
         categorias.add(CategoriaComponente.builder().categoriaComponente("Impresión").build());
         categorias.add(CategoriaComponente.builder().categoriaComponente("Red").build());
         categorias.add(CategoriaComponente.builder().categoriaComponente("Energía").build());
+        categorias.add(CategoriaComponente.builder().categoriaComponente("Audio").build());
         categorias.add(CategoriaComponente.builder().categoriaComponente("Dimensiones").build());
         categorias.add(CategoriaComponente.builder().categoriaComponente("Peso").build());
 

@@ -10,7 +10,10 @@ import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.equipos.domain.Modelo;
 import pe.edu.unasam.activos.modules.equipos.dto.ModeloDTO;
 import pe.edu.unasam.activos.modules.equipos.repository.ModeloRepository;
+import pe.edu.unasam.activos.modules.equipos.domain.Marca;
+import pe.edu.unasam.activos.modules.equipos.repository.MarcaRepository;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,6 +23,7 @@ import java.util.stream.Collectors;
 public class ModeloService {
 
     private final ModeloRepository modeloRepository;
+    private final MarcaRepository marcaRepository;
 
     @Transactional(readOnly = true)
     public Page<ModeloDTO.Response> getAll(String query, Pageable pageable) {
@@ -41,14 +45,35 @@ public class ModeloService {
                 .orElseThrow(() -> new NotFoundException("Modelo no encontrado con ID: " + id));
     }
 
-    public ModeloDTO.Response create(ModeloDTO.Request request) {
-        if (modeloRepository.existsByNombreModelo(request.getNombreModelo())) {
-            throw new BusinessException("El modelo '" + request.getNombreModelo() + "' ya existe.");
+    @Transactional(readOnly = true)
+    public List<ModeloDTO.Response> getByMarcaId(Integer idMarca) {
+        if (idMarca == null) {
+            return Collections.emptyList();
         }
+        return modeloRepository
+                .findByMarca_IdMarca(idMarca)
+                .stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public ModeloDTO.Response create(ModeloDTO.Request request) {
+        Integer idMarca = request.getIdMarca();
+        if (idMarca == null) {
+            throw new BusinessException("Debe seleccionar una marca para el modelo.");
+        }
+        if (modeloRepository.existsByNombreModeloAndMarca_IdMarca(request.getNombreModelo(), idMarca)) {
+            throw new BusinessException("El modelo '" + request.getNombreModelo() + "' ya existe para la marca seleccionada.");
+        }
+
+        Marca marca = marcaRepository.findById(idMarca)
+                .orElseThrow(() -> new NotFoundException("Marca no encontrada con ID: " + idMarca));
+
         Modelo modelo = new Modelo();
         modelo.setNombreModelo(request.getNombreModelo());
         modelo.setDescripcionModelo(request.getDescripcionModelo());
         modelo.setAnoLanzamiento(request.getAnoLanzamiento());
+        modelo.setMarca(marca);
         return toDto(modeloRepository.save(modelo));
     }
 
@@ -56,11 +81,21 @@ public class ModeloService {
         Modelo modelo = modeloRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Modelo no encontrado con ID: " + id));
 
-        modeloRepository.findByNombreModelo(request.getNombreModelo()).ifPresent(existing -> {
-            if (!existing.getIdModelo().equals(id)) {
-                throw new BusinessException("El modelo '" + request.getNombreModelo() + "' ya existe.");
+        Integer idMarca = request.getIdMarca();
+        if (idMarca != null) {
+            Marca marca = marcaRepository.findById(idMarca)
+                    .orElseThrow(() -> new NotFoundException("Marca no encontrada con ID: " + idMarca));
+            modelo.setMarca(marca);
+        }
+
+        // Validación de unicidad por nombre dentro de la marca
+        if (modelo.getMarca() != null && modeloRepository.existsByNombreModeloAndMarca_IdMarca(request.getNombreModelo(), modelo.getMarca().getIdMarca())) {
+            // Permitir si el encontrado es el mismo registro
+            Modelo encontrado = modeloRepository.findByNombreModelo(request.getNombreModelo()).orElse(null);
+            if (encontrado != null && !encontrado.getIdModelo().equals(id)) {
+                throw new BusinessException("El modelo '" + request.getNombreModelo() + "' ya existe para la marca seleccionada.");
             }
-        });
+        }
 
         modelo.setNombreModelo(request.getNombreModelo());
         modelo.setDescripcionModelo(request.getDescripcionModelo());
@@ -80,6 +115,8 @@ public class ModeloService {
                 modelo.getIdModelo(),
                 modelo.getNombreModelo(),
                 modelo.getDescripcionModelo(),
-                modelo.getAnoLanzamiento());
+                modelo.getAnoLanzamiento(),
+                modelo.getMarca() != null ? modelo.getMarca().getIdMarca() : null,
+                modelo.getMarca() != null ? modelo.getMarca().getNombreMarca() : null);
     }
 }

@@ -23,6 +23,18 @@
                     <div class="modal-body p-4">
                         <div class="row g-3">
                             <div class="col-12">
+                                <label for="marcaModeloCrear" class="form-label">
+                                    Marca <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="marcaModeloCrear" th:field="*{idMarca}" data-choices required>
+                                    <option value="">Seleccione marca</option>
+                                    <option th:each="m : ${marcas}" th:value="${m.idMarca}" th:text="${m.nombreMarca}"></option>
+                                </select>
+                                <div class="invalid-feedback">La marca es obligatoria.</div>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('idMarca')}"
+                                    th:errors="*{idMarca}"></div>
+                            </div>
+                            <div class="col-12">
                                 <label for="nombreModeloCrear" class="form-label">
                                     Nombre de Modelo <span class="text-danger">*</span>
                                 </label>

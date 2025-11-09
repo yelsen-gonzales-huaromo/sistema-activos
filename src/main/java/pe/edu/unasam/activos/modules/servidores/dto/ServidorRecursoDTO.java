@@ -11,9 +11,8 @@ public class ServidorRecursoDTO {
     @AllArgsConstructor
     @Builder
     public static class Request {
+        private Integer idServidor;
         private Integer idRecurso;
-        private String valor;
-        private Integer idUnidad;
     }
 
     @Getter
@@ -27,9 +26,5 @@ public class ServidorRecursoDTO {
         private Integer idRecurso;
         private String nombreRecurso;
         private TipoRecurso tipoRecurso;
-        private String valor;
-        private Integer idUnidad;
-        private String nombreUnidad;
-        private String simboloUnidad;
     }
 }

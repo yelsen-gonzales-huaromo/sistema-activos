@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -161,6 +162,19 @@ public class LicenciaController {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
         return "redirect:/software/licencias";
+    }
+
+    // API: Licencias por aplicativo, solo activas y libres/disponibles
+    @GetMapping("/api/by-aplicativo/{idAplicativo}")
+    @ResponseBody
+    public java.util.List<LicenciaDTO.Response> listarPorAplicativo(@PathVariable("idAplicativo") Integer idAplicativo) {
+        try {
+            // Filtro estandarizado: por id de aplicativo, sin fallback
+            return licenciaService.getDisponiblesByAplicativoId(idAplicativo);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Error al listar licencias por aplicativo", e);
+        }
     }
 
     @GetMapping("/editar/{id}")

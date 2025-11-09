@@ -203,15 +203,11 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>Componente</th>
-                                            <th>Valor</th>
-                                            <th>Unidad</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr th:each="s : ${especificaciones}">
                                             <td th:text="${s.idComponente}">-</td>
-                                            <td th:text="${s.valorEspecificacion}">-</td>
-                                            <td th:text="${s.idUnidad} ?: '—'">—</td>
                                         </tr>
                                     </tbody>
                                 </table>

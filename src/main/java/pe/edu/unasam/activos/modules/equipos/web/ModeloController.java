@@ -19,6 +19,7 @@ import pe.edu.unasam.activos.common.exception.BusinessException;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.equipos.dto.ModeloDTO;
 import pe.edu.unasam.activos.modules.equipos.service.ModeloService;
+import pe.edu.unasam.activos.modules.equipos.service.MarcaService;
 
 @Controller
 @RequiredArgsConstructor
@@ -26,6 +27,7 @@ import pe.edu.unasam.activos.modules.equipos.service.ModeloService;
 @RequestMapping("/equipos/modelos")
 public class ModeloController {
     private final ModeloService modeloService;
+    private final MarcaService marcaService;
     private final PaginationProperties paginationProperties;
 
     private String buildErrorMessage(BindingResult result) {
@@ -50,6 +52,7 @@ public class ModeloController {
             model.addAttribute("query", query);
             model.addAttribute("pageSizes", paginationProperties.getAllowedSizes());
             model.addAttribute("defaultPageSize", paginationProperties.getDefaultSize());
+            model.addAttribute("marcas", marcaService.getAllAsList());
 
             if (!model.containsAttribute("modelo")) {
                 model.addAttribute("modelo", new ModeloDTO.Request());
@@ -62,6 +65,18 @@ public class ModeloController {
             }
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al listar modelos", e);
+        }
+    }
+
+    @GetMapping("/api/by-marca/{idMarca}")
+    @ResponseBody
+    public java.util.List<ModeloDTO.Response> listarPorMarca(@PathVariable("idMarca") Integer idMarca) {
+        try {
+            // Filtro estandarizado: modelos por id de marca, sin fallback
+            return modeloService.getByMarcaId(idMarca);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Error al listar modelos por marca", e);
         }
     }
 
@@ -100,7 +115,9 @@ public class ModeloController {
                     .nombreModelo(modelo.getNombreModelo())
                     .descripcionModelo(modelo.getDescripcionModelo())
                     .anoLanzamiento(modelo.getAnoLanzamiento())
+                    .idMarca(modelo.getIdMarca())
                     .build());
+            model.addAttribute("marcas", marcaService.getAllAsList());
             return "inventario/modelos/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);

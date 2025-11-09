@@ -21,7 +21,7 @@ public interface EquipoRepository extends JpaRepository<Equipo, Integer> {
 
        List<Equipo> findByCategoriaEquipo_IdCategoriaEquipos(Integer idCategoriaEquipos);
 
-       List<Equipo> findByMarca_IdMarca(Integer idMarca);
+       List<Equipo> findByModelo_Marca_IdMarca(Integer idMarca);
 
        @Query("SELECT e FROM Equipo e, AsignacionActivo aa WHERE aa.activo = e.activo AND aa.oficina.idOficina = :idOficina")
        List<Equipo> findByOficina(@Param("idOficina") Integer idOficina);
@@ -37,10 +37,11 @@ public interface EquipoRepository extends JpaRepository<Equipo, Integer> {
                      "JOIN e.activo a " +
                      "LEFT JOIN a.origen o " +
                      "LEFT JOIN a.proveedor p " +
-                     "LEFT JOIN AsignacionActivo aa ON aa.activo = a AND aa.fechaDevolucion IS NULL AND aa.estadoAsignacion = 'ASIGNADO' " +
+                     "LEFT JOIN AsignacionActivo aa ON aa.activo = a AND aa.fechaDevolucion IS NULL AND aa.estadoAsignacion = 'ASIGNADO' "
+                     +
                      "LEFT JOIN e.categoriaEquipo c " +
-                     "LEFT JOIN e.marca m " +
                      "LEFT JOIN e.modelo mo " +
+                     "LEFT JOIN mo.marca m " +
                      "WHERE ( :idOficina IS NULL OR aa.oficina.idOficina = :idOficina ) " +
                      "AND ( :idOrigen IS NULL OR o.idOrigen = :idOrigen ) " +
                      "AND ( :idProveedor IS NULL OR p.idProveedor = :idProveedor ) " +

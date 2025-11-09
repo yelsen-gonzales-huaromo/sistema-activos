@@ -43,8 +43,25 @@ public interface LicenciaRepository extends JpaRepository<Licencia, Integer> {
       @Param("tipoId") Integer tipoId,
       Pageable pageable);
 
+  // Carga relaciones necesarias para vistas (aplicativo, tipoLicencia) con
+  // open-in-view=false
+  @org.springframework.data.jpa.repository.EntityGraph(attributePaths = { "aplicativo", "aplicativo.tipoAplicativo",
+      "tipoLicencia" })
+  @Query("SELECT l FROM Licencia l")
+  java.util.List<Licencia> findAllWithRelations();
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT l FROM Licencia l WHERE l.idLicencia = :id")
   java.util.Optional<Licencia> findByIdForUpdate(@Param("id") Integer id);
+
+  @Query("""
+          SELECT l FROM Licencia l
+          WHERE l.aplicativo.idAplicativo = :appId
+            AND l.estadoLicencia = :estado
+            AND (l.cantidadDisponible > 0 OR l.activo IS NULL)
+          ORDER BY l.createdAt DESC
+      """)
+  java.util.List<Licencia> findDisponiblesByAplicativo(@Param("appId") Integer appId,
+      @Param("estado") EstadoLicencia estado);
 
 }

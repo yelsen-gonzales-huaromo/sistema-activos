@@ -4,8 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import pe.edu.unasam.activos.initialization.AbstractDataLoader;
-import pe.edu.unasam.activos.modules.equipos.domain.Unidad;
-import pe.edu.unasam.activos.modules.equipos.repository.UnidadRepository;
+import pe.edu.unasam.activos.common.enums.TipoRecurso;
 import pe.edu.unasam.activos.modules.servidores.domain.Recurso;
 import pe.edu.unasam.activos.modules.servidores.domain.Servidor;
 import pe.edu.unasam.activos.modules.servidores.domain.ServidorRecurso;
@@ -24,7 +23,6 @@ public class ServidorRecursosDataLoader extends AbstractDataLoader {
     private final ServidorRecursoRepository servidorRecursoRepository;
     private final ServidorRepository servidorRepository;
     private final RecursoRepository recursoRepository;
-    private final UnidadRepository unidadRepository;
 
     @Override
     protected String getLoaderName() {
@@ -33,151 +31,158 @@ public class ServidorRecursosDataLoader extends AbstractDataLoader {
 
     @Override
     protected boolean shouldLoad() {
-        // Ignora filas inválidas previamente insertadas (campos nulos) y carga si no hay registros válidos
         return servidorRecursoRepository.countValid() == 0;
     }
 
     @Override
     protected void loadData() {
-        // Buscar recursos
-        Recurso cpuCores = recursoRepository.findByNombreRecurso("CPU Cores").orElseThrow();
-        Recurso cpuFreq = recursoRepository.findByNombreRecurso("CPU Frequency").orElseThrow();
-        Recurso cpuModel = recursoRepository.findByNombreRecurso("CPU Model").orElseThrow();
-        Recurso ramTotal = recursoRepository.findByNombreRecurso("RAM Total").orElseThrow();
-        Recurso ramType = recursoRepository.findByNombreRecurso("RAM Type").orElseThrow();
-        Recurso storageTotal = recursoRepository.findByNombreRecurso("Storage Total").orElseThrow();
-        Recurso storageType = recursoRepository.findByNombreRecurso("Storage Type").orElseThrow();
-        Recurso networkSpeed = recursoRepository.findByNombreRecurso("Network Speed").orElseThrow();
-        Recurso osVersion = recursoRepository.findByNombreRecurso("OS Version").orElseThrow();
-        Recurso powerSupply = recursoRepository.findByNombreRecurso("Power Supply").orElseThrow();
+        var invalids = servidorRecursoRepository.findByServidorIsNullOrRecursoIsNull();
+        if (!invalids.isEmpty()) {
+            servidorRecursoRepository.deleteAll(invalids);
+        }
 
-        // Buscar unidades
-        Unidad cores = unidadRepository.findByNombreUnidad("Núcleos").orElseThrow();
-        Unidad ghz = unidadRepository.findByNombreUnidad("Gigahertz").orElseThrow();
-        Unidad gbRam = unidadRepository.findByNombreUnidad("Gigabyte RAM").orElseThrow();
-        Unidad tb = unidadRepository.findByNombreUnidad("Terabyte").orElseThrow();
-        Unidad gbps = unidadRepository.findByNombreUnidad("Gigabits por segundo").orElseThrow();
-        Unidad watts = unidadRepository.findByNombreUnidad("Watt").orElseThrow();
-        Unidad sinUnidad = unidadRepository.findByNombreUnidad("Sin unidad").orElseThrow();
+        // Buscar/crear recursos genéricos requeridos
+        Recurso cpuCores = getOrCreateRecurso("CPU Cores", TipoRecurso.CPU, "Número de núcleos de CPU");
+        Recurso cpuFreq = getOrCreateRecurso("CPU Frequency", TipoRecurso.CPU, "Frecuencia de CPU");
+        Recurso cpuModel = getOrCreateRecurso("CPU Model", TipoRecurso.CPU, "Modelo del procesador");
+        Recurso ramTotal = getOrCreateRecurso("RAM Total", TipoRecurso.MEMORIA_RAM, "Memoria RAM total");
+        Recurso ramType = getOrCreateRecurso("RAM Type", TipoRecurso.MEMORIA_RAM, "Tipo de memoria RAM");
+        Recurso storageTotal = getOrCreateRecurso("Storage Total", TipoRecurso.ALMACENAMIENTO,
+                "Capacidad total de almacenamiento");
+        Recurso storageType = getOrCreateRecurso("Storage Type", TipoRecurso.ALMACENAMIENTO, "Tipo de almacenamiento");
+        Recurso networkSpeed = getOrCreateRecurso("Network Speed", TipoRecurso.ANCHO_BANDA, "Velocidad de red");
+        Recurso osVersion = getOrCreateRecurso("OS Version", TipoRecurso.SISTEMA_OPERATIVO,
+                "Versión del sistema operativo");
+        Recurso powerSupply = getOrCreateRecurso("Power Supply", TipoRecurso.ENERGIA, "Fuente de energía");
+
+        // Ya no se registran valores ni unidades; solo asociaciones servidor-recurso
 
         List<ServidorRecurso> recursos = new ArrayList<>();
 
         // SRV-WEB-SIGA (Servidor físico web)
         Servidor srvWebSiga = servidorRepository.findByNombreServidor("SRV-WEB-SIGA").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(cpuModel).valor("Intel Xeon E-2236").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(cpuCores).valor("6").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(cpuFreq).valor("3.4").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(ramTotal).valor("32").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(ramType).valor("DDR4 ECC").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(storageTotal).valor("2").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(storageType).valor("SSD RAID 1").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(networkSpeed).valor("1").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(osVersion).valor("Ubuntu Server 22.04 LTS").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(powerSupply).valor("550").unidad(watts).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(osVersion).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebSiga).recurso(powerSupply).build());
 
         // SRV-DB-PRINCIPAL (Base de datos crítica)
         Servidor srvDbPrincipal = servidorRepository.findByNombreServidor("SRV-DB-PRINCIPAL").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(cpuModel).valor("Intel Xeon Gold 5320").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(cpuCores).valor("26").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(cpuFreq).valor("2.2").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(ramTotal).valor("128").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(ramType).valor("DDR4 ECC Registered").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(storageTotal).valor("8").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(storageType).valor("NVMe SSD RAID 10").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(networkSpeed).valor("10").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(osVersion).valor("CentOS Stream 9").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(powerSupply).valor("1200").unidad(watts).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(osVersion).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbPrincipal).recurso(powerSupply).build());
 
         // SRV-DB-ACADEMICO
         Servidor srvDbAcademico = servidorRepository.findByNombreServidor("SRV-DB-ACADEMICO").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(cpuModel).valor("AMD EPYC 7402P").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(cpuCores).valor("24").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(cpuFreq).valor("2.8").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(ramTotal).valor("64").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(ramType).valor("DDR4 ECC").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(storageTotal).valor("4").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(storageType).valor("SSD RAID 5").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(networkSpeed).valor("10").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(osVersion).valor("Ubuntu Server 22.04 LTS").unidad(sinUnidad).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDbAcademico).recurso(osVersion).build());
 
         // SRV-FILE-PRINCIPAL
         Servidor srvFilePrincipal = servidorRepository.findByNombreServidor("SRV-FILE-PRINCIPAL").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(cpuModel).valor("Intel Xeon E-2288G").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(cpuCores).valor("8").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(cpuFreq).valor("3.7").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(ramTotal).valor("64").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(ramType).valor("DDR4 ECC").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(storageTotal).valor("20").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(storageType).valor("HDD RAID 6").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(networkSpeed).valor("10").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(osVersion).valor("Windows Server 2022").unidad(sinUnidad).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvFilePrincipal).recurso(osVersion).build());
 
         // SRV-VMHOST-01 (Virtualización)
         Servidor srvVmHost01 = servidorRepository.findByNombreServidor("SRV-VMHOST-01").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(cpuModel).valor("AMD EPYC 7543").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(cpuCores).valor("32").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(cpuFreq).valor("2.8").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(ramTotal).valor("256").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(ramType).valor("DDR4 ECC Registered").build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(storageTotal).valor("10").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(storageType).valor("NVMe SSD RAID 10").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(networkSpeed).valor("25").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(osVersion).valor("VMware ESXi 8.0").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(powerSupply).valor("1600").unidad(watts).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(osVersion).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost01).recurso(powerSupply).build());
 
         // SRV-VMHOST-02
         Servidor srvVmHost02 = servidorRepository.findByNombreServidor("SRV-VMHOST-02").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(cpuModel).valor("AMD EPYC 7543").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(cpuCores).valor("32").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(cpuFreq).valor("2.8").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(ramTotal).valor("256").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(ramType).valor("DDR4 ECC Registered").build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(storageTotal).valor("10").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(storageType).valor("NVMe SSD RAID 10").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(networkSpeed).valor("25").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(osVersion).valor("VMware ESXi 8.0").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(powerSupply).valor("1600").unidad(watts).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(osVersion).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvVmHost02).recurso(powerSupply).build());
 
         // SRV-DC-PRIMARY (Controlador de Dominio)
         Servidor srvDcPrimary = servidorRepository.findByNombreServidor("SRV-DC-PRIMARY").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(cpuModel).valor("Intel Xeon E-2274G").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(cpuCores).valor("4").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(cpuFreq).valor("4.0").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(ramTotal).valor("32").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(ramType).valor("DDR4 ECC").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(storageTotal).valor("1").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(storageType).valor("SSD RAID 1").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(networkSpeed).valor("1").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(osVersion).valor("Windows Server 2022").unidad(sinUnidad).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvDcPrimary).recurso(osVersion).build());
 
         // SRV-BACKUP-VEEAM
         Servidor srvBackup = servidorRepository.findByNombreServidor("SRV-BACKUP-VEEAM").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(cpuModel).valor("Intel Xeon Silver 4214R").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(cpuCores).valor("12").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(cpuFreq).valor("2.4").unidad(ghz).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(ramTotal).valor("96").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(ramType).valor("DDR4 ECC").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(storageTotal).valor("40").unidad(tb).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(storageType).valor("HDD RAID 6 + SSD Cache").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(networkSpeed).valor("10").unidad(gbps).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(osVersion).valor("Windows Server 2022").unidad(sinUnidad).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(cpuModel).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(cpuFreq).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(ramType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(networkSpeed).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvBackup).recurso(osVersion).build());
 
         // Servidores virtuales - recursos más modestos
         // SRV-APP-SIAF
         Servidor srvAppSiaf = servidorRepository.findByNombreServidor("SRV-APP-SIAF").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(cpuCores).valor("4").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(ramTotal).valor("16").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(storageTotal).valor("500").unidad(unidadRepository.findByNombreUnidad("Gigabyte").orElseThrow()).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(storageType).valor("Virtual Disk").unidad(sinUnidad).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(osVersion).valor("Ubuntu Server 22.04 LTS").unidad(sinUnidad).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(storageType).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvAppSiaf).recurso(osVersion).build());
 
         // SRV-WEB-PORTAL
         Servidor srvWebPortal = servidorRepository.findByNombreServidor("SRV-WEB-PORTAL").orElseThrow();
-        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(cpuCores).valor("2").unidad(cores).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(ramTotal).valor("8").unidad(gbRam).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(storageTotal).valor("200").unidad(unidadRepository.findByNombreUnidad("Gigabyte").orElseThrow()).build());
-        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(osVersion).valor("Ubuntu Server 22.04 LTS").unidad(sinUnidad).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(cpuCores).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(ramTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(storageTotal).build());
+        recursos.add(ServidorRecurso.builder().servidor(srvWebPortal).recurso(osVersion).build());
 
         servidorRecursoRepository.saveAll(recursos);
+    }
+
+    private Recurso getOrCreateRecurso(String nombre, TipoRecurso tipo, String descripcion) {
+        return recursoRepository.findByNombreRecurso(nombre).orElseGet(() -> recursoRepository.save(Recurso.builder()
+                .nombreRecurso(nombre)
+                .descripcionRecurso(descripcion)
+                .tipoRecurso(tipo)
+                .build()));
     }
 }

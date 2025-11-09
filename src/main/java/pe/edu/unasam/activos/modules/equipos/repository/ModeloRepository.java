@@ -21,4 +21,8 @@ public interface ModeloRepository extends JpaRepository<Modelo, Integer> {
     Optional<Modelo> findByNombreModelo(String nombreModelo);
 
     boolean existsByNombreModelo(String nombreModelo);
+
+    List<Modelo> findByMarca_IdMarca(Integer idMarca);
+
+    boolean existsByNombreModeloAndMarca_IdMarca(String nombreModelo, Integer idMarca);
 }

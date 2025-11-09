@@ -22,11 +22,4 @@ public class EquipoEspecificacion {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idcomponente", referencedColumnName = "idcomponente")
     private Componente componente;
-
-    @Column(name = "valor_especificacion", length = 255)
-    private String valorEspecificacion;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "fk_idunidad", referencedColumnName = "idunidad")
-    private Unidad unidad;
 }

@@ -2,7 +2,6 @@ package pe.edu.unasam.activos.modules.servidores.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
-import pe.edu.unasam.activos.modules.equipos.domain.Unidad;
 
 @Entity
 @Table(name = "servidor_recursos")
@@ -23,11 +22,4 @@ public class ServidorRecurso {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idrecurso", referencedColumnName = "idrecurso")
     private Recurso recurso;
-    
-    @Column(name = "valor", length = 100)
-    private String valor;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "fk_idunidad", referencedColumnName = "idunidad")
-    private Unidad unidad;
 }

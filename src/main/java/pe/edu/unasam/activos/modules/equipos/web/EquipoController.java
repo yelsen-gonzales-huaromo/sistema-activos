@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import java.nio.file.*;
 import java.util.Map;
+import java.util.Set;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,7 +30,7 @@ import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.config.PaginationProperties;
 import pe.edu.unasam.activos.modules.activos.dto.ActivoDTO;
 import pe.edu.unasam.activos.modules.activos.service.ActivoService;
-import pe.edu.unasam.activos.modules.aplicativos.repository.AplicativoRepository;
+import pe.edu.unasam.activos.modules.aplicativos.service.AplicativoService;
 import pe.edu.unasam.activos.modules.aplicativos.dto.InstalacionAplicativoDTO;
 import pe.edu.unasam.activos.modules.aplicativos.service.InstalacionAplicativoService;
 import pe.edu.unasam.activos.modules.equipos.dto.EquipoDTO;
@@ -39,10 +40,10 @@ import pe.edu.unasam.activos.modules.equipos.service.EquipoService;
 import pe.edu.unasam.activos.modules.equipos.service.EquipoEspecificacionService;
 import pe.edu.unasam.activos.common.enums.EstadoEquipo;
 import pe.edu.unasam.activos.common.enums.EstadoInstalacion;
-import pe.edu.unasam.activos.modules.licencias.repository.LicenciaRepository;
 import pe.edu.unasam.activos.modules.ubicaciones.repository.OficinaRepository;
 import pe.edu.unasam.activos.modules.ubicaciones.repository.OrigenRepository;
 import pe.edu.unasam.activos.modules.proveedores.repository.ProveedorRepository;
+import pe.edu.unasam.activos.modules.licencias.service.LicenciaService;
 
 import java.util.Collections;
 import java.util.List;
@@ -64,13 +65,14 @@ public class EquipoController {
     private final ModeloRepository modeloRepository;
     private final ComponenteRepository componenteRepository;
     private final CategoriaComponenteRepository categoriaComponenteRepository;
-    private final UnidadRepository unidadRepository;
-    private final AplicativoRepository aplicativoRepository;
+    private final AplicativoService aplicativoService;
     private final PaginationProperties paginationProperties;
     private final OficinaRepository oficinaRepository;
     private final OrigenRepository origenRepository;
     private final ProveedorRepository proveedorRepository;
-    private final LicenciaRepository licenciaRepository;
+    private final LicenciaService licenciaService;
+    @org.springframework.beans.factory.annotation.Value("${app.installable.tipos:Ofimática,Navegador,Desarrollo,Utilidad,Seguridad,Antivirus,Middleware}")
+    private String installableTiposProp;
 
     private String buildErrorMessage(BindingResult result) {
         return "Corrige los siguientes errores:\n" + result.getFieldErrors().stream()
@@ -124,7 +126,6 @@ public class EquipoController {
             try {
                 page = equipoService.getAll(query, oficina, origen, proveedorId, estado, normalizedPageable);
             } catch (Exception exListado) {
-                // Evitar 500 por errores en la consulta/mapeo; mostrar lista vacía con advertencia
                 model.addAttribute("warning", "No se pudo cargar la lista de equipos: " + exListado.getMessage());
                 page = Page.empty(normalizedPageable);
             }
@@ -144,14 +145,17 @@ public class EquipoController {
             model.addAttribute("modelos", modeloRepository.findAll());
             model.addAttribute("marcas", marcaRepository.findAll());
             model.addAttribute("componentes", componenteRepository.findAll());
-            // Categorías de componentes para filtrar en especificaciones
             model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
-            model.addAttribute("unidades", unidadRepository.findAll());
-            model.addAttribute("aplicativos", aplicativoRepository.findAll());
+            Set<String> tiposInstalables = aplicativoService.parseTiposInstalables(installableTiposProp);
+            var aplicativosFiltrados = aplicativoService.listarInstalablesActivos(tiposInstalables);
+            model.addAttribute("aplicativos", aplicativosFiltrados);
             model.addAttribute("oficinas", oficinaRepository.findAll());
             model.addAttribute("origenes", origenRepository.findAll());
             model.addAttribute("proveedores", proveedorRepository.findAll());
-            model.addAttribute("licencias", licenciaRepository.findAll());
+            var licencias = licenciaService.listarTodasConRelaciones();
+            model.addAttribute("licencias", licencias);
+            Map<Integer, String> licenciasPorApp = licenciaService.mapLicenciasPorAplicativos(aplicativosFiltrados);
+            model.addAttribute("licenciasPorApp", licenciasPorApp);
 
             // Objetos base separados para registro
             if (!model.containsAttribute("activo")) {
@@ -206,7 +210,8 @@ public class EquipoController {
                     activo.setRutaDocumento(finalizeTmpIfNeeded(activo.getRutaDocumento(), "documentos"));
                     activo.setRutaImagen(finalizeTmpIfNeeded(activo.getRutaImagen(), "imagenes"));
                 }
-            } catch (Exception ignored) { }
+            } catch (Exception ignored) {
+            }
 
             // 1) Crear Activo
             ActivoDTO.Response activoResp = activoService.create(activo);
@@ -290,10 +295,17 @@ public class EquipoController {
             // Paso extra: datos auxiliares que se usan en crear (consistencia de modales)
             model.addAttribute("componentes", componenteRepository.findAll());
             model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
-            model.addAttribute("unidades", unidadRepository.findAll());
-            model.addAttribute("aplicativos", aplicativoRepository.findAll());
+            java.util.Set<String> tiposInstalablesEdit = aplicativoService.parseTiposInstalables(installableTiposProp);
+            var aplicativosFiltradosEdit = aplicativoService.listarInstalablesActivos(tiposInstalablesEdit);
+            model.addAttribute("aplicativos", aplicativosFiltradosEdit);
             model.addAttribute("oficinas", oficinaRepository.findAll());
             model.addAttribute("origenes", origenRepository.findAll());
+
+            // Mapear licencias por aplicativo (alineado con listar)
+            var licencias = licenciaService.listarTodasConRelaciones();
+            model.addAttribute("licencias", licencias);
+            Map<Integer, String> licenciasPorApp = licenciaService.mapLicenciasPorAplicativos(aplicativosFiltradosEdit);
+            model.addAttribute("licenciasPorApp", licenciasPorApp);
 
             // Listas existentes para el equipo
             model.addAttribute("especificaciones", equipoEspecificacionService.listarPorEquipo(id));
@@ -349,10 +361,10 @@ public class EquipoController {
             // 2) Actualizar rutas del activo asociado (si existe)
             if (equipoActualizado.getIdActivo() != null) {
                 try {
-            // Finalizar rutas temporales si corresponde antes de persistir
-            String finalizedDocumento = finalizeTmpIfNeeded(rutaDocumento, "documentos");
-            String finalizedImagen = finalizeTmpIfNeeded(rutaImagen, "imagenes");
-            activoService.updateRutas(equipoActualizado.getIdActivo(), finalizedDocumento, finalizedImagen);
+                    // Finalizar rutas temporales si corresponde antes de persistir
+                    String finalizedDocumento = finalizeTmpIfNeeded(rutaDocumento, "documentos");
+                    String finalizedImagen = finalizeTmpIfNeeded(rutaImagen, "imagenes");
+                    activoService.updateRutas(equipoActualizado.getIdActivo(), finalizedDocumento, finalizedImagen);
                 } catch (Exception exRutas) {
                     // Registrar advertencia sin bloquear actualización principal del equipo
                     Object existingWarningObj = ra.getFlashAttributes().get("warning");
@@ -360,10 +372,10 @@ public class EquipoController {
                     String newWarning = (existingWarning.isBlank() ? "" : existingWarning + "\n")
                             + "No se pudo actualizar rutas del activo: " + exRutas.getMessage();
                     ra.addFlashAttribute("warning", newWarning);
-        }
-    }
+                }
+            }
 
-    // (métodos de subida ubicados más abajo)
+            // (métodos de subida ubicados más abajo)
             // Upsert y eliminaciones de especificaciones e instalaciones
             StringBuilder warnings = new StringBuilder();
             ObjectMapper mapper = new ObjectMapper();
@@ -491,7 +503,8 @@ public class EquipoController {
         return "redirect:/equipos/equipos";
     }
 
-    // ==================== Subida de archivos (Imagen del Equipo) ====================
+    // ==================== Subida de archivos (Imagen del Equipo)
+    // ====================
     @ResponseBody
     @PostMapping("/upload/imagen")
     @PreAuthorize("hasAnyAuthority('EQUIPOS_CREAR','EQUIPOS_EDITAR')")
@@ -534,9 +547,11 @@ public class EquipoController {
 
     private String finalizeTmpIfNeeded(String servedPath, String targetSubfolder) {
         try {
-            if (servedPath == null || servedPath.isBlank()) return servedPath;
+            if (servedPath == null || servedPath.isBlank())
+                return servedPath;
             String prefix = "/uploads/equipos/tmp/";
-            if (!servedPath.startsWith(prefix)) return servedPath;
+            if (!servedPath.startsWith(prefix))
+                return servedPath;
 
             String remainder = servedPath.substring(prefix.length());
             Path tmpPath = Paths.get("src", "main", "resources", "static", "uploads", "equipos", "tmp", remainder);
@@ -546,7 +561,8 @@ public class EquipoController {
                 fileName = parts.length == 2 ? parts[1] : remainder;
             }
 
-            if (!Files.exists(tmpPath)) return servedPath;
+            if (!Files.exists(tmpPath))
+                return servedPath;
 
             Path finalBase = Paths.get("src", "main", "resources", "static", "uploads", "equipos", targetSubfolder);
             Files.createDirectories(finalBase);
@@ -557,7 +573,10 @@ public class EquipoController {
                 String name = fileName;
                 String ext = "";
                 int dot = fileName.lastIndexOf('.');
-                if (dot > 0) { name = fileName.substring(0, dot); ext = fileName.substring(dot); }
+                if (dot > 0) {
+                    name = fileName.substring(0, dot);
+                    ext = fileName.substring(dot);
+                }
                 finalTarget = finalBase.resolve(name + "-" + System.currentTimeMillis() + ext);
             }
 
@@ -568,11 +587,13 @@ public class EquipoController {
         }
     }
 
-    // Elimina archivos temporales de "uploads/equipos/tmp" con antigüedad mayor al TTL indicado
+    // Elimina archivos temporales de "uploads/equipos/tmp" con antigüedad mayor al
+    // TTL indicado
     private void cleanupTmpOlderThan(java.time.Duration ttl) {
         try {
             Path tmpBase = Paths.get("src", "main", "resources", "static", "uploads", "equipos", "tmp");
-            if (!Files.exists(tmpBase)) return;
+            if (!Files.exists(tmpBase))
+                return;
             long now = System.currentTimeMillis();
             long maxAgeMs = ttl.toMillis();
             try (java.util.stream.Stream<Path> paths = Files.list(tmpBase)) {
@@ -584,10 +605,12 @@ public class EquipoController {
                                 Files.deleteIfExists(p);
                             }
                         }
-                    } catch (Exception ignored) { }
+                    } catch (Exception ignored) {
+                    }
                 });
             }
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) {
+        }
     }
 
     @PostMapping("/delete/{id}")

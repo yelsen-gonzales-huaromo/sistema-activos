@@ -36,6 +36,10 @@ public class Modelo {
     @Column(name = "ano_lanzamiento", columnDefinition = "YEAR")
     private Integer anoLanzamiento;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fk_idmarca", referencedColumnName = "idmarca")
+    private Marca marca;
+
     @CreatedDate
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

@@ -81,30 +81,21 @@
         selectEl.removeAttribute('data-current');
     }
 
-    // Función principal para manejar el cambio de categoría
+    // Función principal para manejar el cambio de categoría (sin Unidad ni Valor)
     function handleCategoryChange(card) {
-        // Buscar los selectores dentro de la tarjeta
         const categorySelect = qs(card, 'select[name="idCategoriaComponente"], select[name*="idCategoriaComponente"]');
         const componentSelect = qs(card, 'select[name="idComponente"], select[name*="idComponente"]');
-        const unitSelect = qs(card, 'select[name="idUnidad"], select[name*="idUnidad"]');
-
-        if (!categorySelect || !componentSelect || !unitSelect) {
-            console.warn('No se encontraron todos los selectores necesarios en la tarjeta');
+        
+        if (!categorySelect || !componentSelect) {
             return;
         }
 
-        console.log('Inicializando filtrado para tarjeta:', card);
-
-        // Función para cargar componentes y unidades por categoría
         async function fetchForCategory(categoryIdRaw) {
             const categoryId = (categoryIdRaw || '').trim();
 
             if (!categoryId) {
-                // Sin categoría: limpiar y deshabilitar
                 updateChoices(componentSelect, [], 'value', 'label', 'Seleccione una categoría primero', true, null);
-                updateChoices(unitSelect, [], 'value', 'label', 'Seleccione una categoría primero', true, null);
                 componentSelect.disabled = true;
-                unitSelect.disabled = true;
                 return;
             }
 
@@ -112,24 +103,19 @@
             const prev = controllerRegistry.get(card);
             if (prev) {
                 try { prev.comp?.abort(); } catch (_) { }
-                try { prev.unit?.abort(); } catch (_) { }
             }
 
             const compCtrl = new AbortController();
-            const unitCtrl = new AbortController();
-            controllerRegistry.set(card, { comp: compCtrl, unit: unitCtrl });
+            controllerRegistry.set(card, { comp: compCtrl });
 
             // Deshabilitar mientras carga
             componentSelect.disabled = true;
-            unitSelect.disabled = true;
             
             // Mostrar estado de carga
             updateChoices(componentSelect, [], 'value', 'label', 'Cargando componentes...', true);
-            updateChoices(unitSelect, [], 'value', 'label', 'Cargando unidades...', true);
 
             const catNum = parseInt(categoryId, 10);
             const compUrl = `/equipos/componentes/api/by-categoria/${catNum}`;
-            const unitUrl = `/equipos/unidades/api/by-categoria/${catNum}`;
 
             const fetchJson = async (url, signal) => {
                 const resp = await fetch(url, { 
@@ -141,23 +127,16 @@
             };
 
             try {
-                // Cargar ambos en paralelo
-                const [compData, unitData] = await Promise.all([
-                    fetchJson(compUrl, compCtrl.signal).catch(err => {
-                        console.warn('Error al cargar componentes:', err);
-                        return [];
-                    }),
-                    fetchJson(unitUrl, unitCtrl.signal).catch(err => {
-                        console.warn('Error al cargar unidades:', err);
-                        return [];
-                    })
-                ]);
+                // Cargar componentes
+                const compData = await fetchJson(compUrl, compCtrl.signal).catch(err => {
+                    console.warn('Error al cargar componentes:', err);
+                    return [];
+                });
 
-                console.log(`Categoría ${catNum} → componentes: ${compData?.length || 0}, unidades: ${unitData?.length || 0}`);
+                console.log(`Categoría ${catNum} → componentes: ${compData?.length || 0}`);
 
                 // Actualizar selectores con los datos
                 const compCurrent = componentSelect.getAttribute('data-current');
-                const unitCurrent = unitSelect.getAttribute('data-current');
                 
                 updateChoices(
                     componentSelect, 
@@ -169,32 +148,18 @@
                     compData.length === 0 ? 'No hay componentes disponibles' : null,
                     compCurrent
                 );
-                
-                updateChoices(
-                    unitSelect, 
-                    unitData, 
-                    'idUnidad', 
-                    'nombreUnidad', 
-                    'Seleccione unidad', 
-                    true, 
-                    unitData.length === 0 ? 'No hay unidades disponibles' : null,
-                    unitCurrent
-                );
 
-                // Habilitar selectores
+                // Habilitar selector
                 componentSelect.disabled = false;
-                unitSelect.disabled = false;
 
             } catch (err) {
                 if (err.name === 'AbortError') {
                     console.log('Petición cancelada');
                     return;
                 }
-                console.error('Error al cargar opciones:', err);
+                console.error('Error al cargar componentes:', err);
                 updateChoices(componentSelect, [], 'value', 'label', 'Error al cargar', true, null);
-                updateChoices(unitSelect, [], 'value', 'label', 'Error al cargar', true, null);
                 componentSelect.disabled = false;
-                unitSelect.disabled = false;
             }
         }
 
@@ -210,9 +175,83 @@
             console.log('Cargando datos iniciales para categoría:', initialCat);
             fetchForCategory(initialCat);
         } else {
-            // Sin categoría inicial: deshabilitar componentes y unidades
+            // Sin categoría inicial: deshabilitar componentes
             componentSelect.disabled = true;
-            unitSelect.disabled = true;
+        }
+    }
+
+    // Filtrado Marca → Modelo estandarizado (similar a categoría → componente)
+    const marcaModeloRegistry = new WeakMap();
+    function handleMarcaModelo(container) {
+        const marcaSelect = qs(container, 'select[name="idMarca"]');
+        const modeloSelect = qs(container, 'select[name="idModelo"]');
+        if (!marcaSelect || !modeloSelect) return;
+
+        async function fetchJson(url, signal) {
+            const resp = await fetch(url, { signal, headers: { 'Accept': 'application/json' } });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return resp.json();
+        }
+
+        async function fetchForMarca(marcaIdRaw) {
+            const idRaw = (marcaIdRaw || '').trim();
+            if (!idRaw) {
+                updateChoices(modeloSelect, [], 'value', 'label', 'Seleccione marca primero', true, null);
+                modeloSelect.disabled = true;
+                return;
+            }
+
+            const prev = marcaModeloRegistry.get(container);
+            if (prev) {
+                try { prev.models?.abort(); } catch (_) {}
+            }
+            const mmCtrl = new AbortController();
+            marcaModeloRegistry.set(container, { models: mmCtrl });
+
+            modeloSelect.disabled = true;
+            updateChoices(modeloSelect, [], 'value', 'label', 'Cargando modelos...', true);
+
+            const idNum = parseInt(idRaw, 10);
+            const url = `/equipos/modelos/api/by-marca/${idNum}`;
+            try {
+                const modelos = await fetchJson(url, mmCtrl.signal).catch(err => {
+                    console.warn('Error cargando modelos por marca:', err);
+                    return [];
+                });
+
+                const current = modeloSelect.getAttribute('data-current');
+                updateChoices(
+                    modeloSelect,
+                    modelos,
+                    'idModelo',
+                    'nombreModelo',
+                    'Seleccione modelo',
+                    true,
+                    modelos.length === 0 ? 'No hay modelos disponibles' : null,
+                    current
+                );
+
+                modeloSelect.disabled = false;
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    console.log('Petición cancelada (modelos)');
+                    return;
+                }
+                console.error('Error al cargar modelos:', err);
+                updateChoices(modeloSelect, [], 'value', 'label', 'Error al cargar', true);
+                modeloSelect.disabled = false;
+            }
+        }
+
+        marcaSelect.addEventListener('change', function () {
+            fetchForMarca(this.value);
+        });
+
+        const initialMarca = (marcaSelect.value || '').trim();
+        if (initialMarca) {
+            fetchForMarca(initialMarca);
+        } else {
+            modeloSelect.disabled = true;
         }
     }
 
@@ -240,6 +279,13 @@
             
             // IMPORTANTE: Inicializar el filtrado de categoría para la nueva tarjeta
             handleCategoryChange(card);
+
+            // Inicializar renderizado de insignias en tarjetas de aplicativos
+            try {
+                initAppCard(card);
+            } catch (err) {
+                console.warn('No se pudo inicializar insignias del aplicativo:', err);
+            }
             
             // Agregar listener al botón de eliminar
             const removeBtn = card.querySelector(removeBtnSelector);
@@ -261,14 +307,10 @@
         const cards = qsa(container, '#specList .spec-card, [data-spec-list] [data-spec-item]');
         return cards.map(card => {
             const idComponente = ((qs(card, 'select[name="idComponente"], select[name*="idComponente"]') || {}).value || '').trim();
-            const valor = ((qs(card, 'input[name="valorEspecificacion"], input[name*="valorEspecificacion"]') || {}).value || '').trim();
-            const idUnidad = ((qs(card, 'select[name="idUnidad"], select[name*="idUnidad"]') || {}).value || '').trim();
             return {
-                idComponente: idComponente ? parseInt(idComponente, 10) : null,
-                valorEspecificacion: valor || null,
-                idUnidad: idUnidad ? parseInt(idUnidad, 10) : null
+                idComponente: idComponente ? parseInt(idComponente, 10) : null
             };
-        }).filter(it => it.idComponente && it.valorEspecificacion);
+        }).filter(it => it.idComponente);
     }
 
     function getAppsData(container) {
@@ -276,11 +318,128 @@
         return cards.map(card => {
             const idAplicativo = ((qs(card, 'select[name="idAplicativo"], select[name*="idAplicativo"]') || {}).value || '').trim();
             const version = ((qs(card, 'input[name="versionInstalacion"], input[name*="versionInstalacion"]') || {}).value || '').trim();
+            const idLicencia = ((qs(card, 'select[name="idLicencia"], select[name*="idLicencia"]') || {}).value || '').trim();
             return {
                 idAplicativo: idAplicativo ? parseInt(idAplicativo, 10) : null,
-                versionInstalacion: version || null
+                versionInstalacion: version || null,
+                idLicencia: idLicencia ? parseInt(idLicencia, 10) : null
             };
         }).filter(it => it.idAplicativo);
+    }
+
+    // Inicializa badges de tipo, licencia y uso dentro de una tarjeta de aplicativo
+    function initAppCard(card) {
+        const select = qs(card, 'select[name="idAplicativo"], select[name*="idAplicativo"]');
+        if (!select) return; // no es tarjeta de aplicativo
+
+        const tipoBadge = qs(card, '[data-app-tipo-badge]');
+        const licBadge = qs(card, '[data-app-lic-badge]');
+        const usoBadge = qs(card, '[data-app-uso-badge]');
+        const verHint = qs(card, '[data-app-version-hint]');
+        const licBlock = qs(card, '[data-license-block]');
+        const licSelect = qs(card, '[data-license-select]');
+
+        function renderMeta() {
+            const opt = select.selectedOptions && select.selectedOptions[0];
+            const tipo = opt ? (opt.dataset.tipo || '') : '';
+            const version = opt ? (opt.dataset.version || '') : '';
+            const requiereStr = opt ? (opt.dataset.requiereLicencia || '') : '';
+            const requiereLicencia = String(requiereStr).toLowerCase() === 'true';
+            const appIdStr = (select.value || '').trim();
+            const appId = appIdStr ? parseInt(appIdStr, 10) : null;
+
+            // Derivar licencia preferentemente desde el atributo del option
+            let licTipo = opt ? (opt.dataset.licencia || '') : '';
+            // Fallback al mapa global si existiera
+            try {
+                if ((!licTipo || licTipo === 'Sin licencia') && window.licenciasPorApp && appId) {
+                    licTipo = window.licenciasPorApp[appId] || licTipo;
+                }
+            } catch (e) {}
+
+            const isGratis = licTipo && /open\s*source|gratuito/i.test(String(licTipo));
+            const licLabel = licTipo ? (isGratis ? 'Gratuito' : String(licTipo)) : 'Sin licencia';
+
+            // Actualizar badges
+            if (tipoBadge) {
+                tipoBadge.textContent = tipo ? `Tipo: ${tipo}` : 'Tipo: —';
+                tipoBadge.className = `badge rounded-pill ${tipo ? 'bg-info-soft text-info' : 'bg-secondary-soft text-secondary'}`;
+            }
+            if (licBadge) {
+                let colorClass = 'bg-secondary-soft text-secondary';
+                if (licTipo) {
+                    colorClass = isGratis ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning';
+                } else if (requiereLicencia) {
+                    colorClass = 'bg-danger-soft text-danger';
+                }
+                licBadge.textContent = `Licencia: ${licLabel}`;
+                licBadge.className = `badge rounded-pill ${colorClass}`;
+            }
+            if (usoBadge) {
+                const usoLabel = requiereLicencia ? 'Requiere licencia' : 'Opcional';
+                const usoClass = requiereLicencia ? 'bg-primary-soft text-primary' : 'bg-secondary-soft text-secondary';
+                usoBadge.textContent = `Uso: ${usoLabel}`;
+                usoBadge.className = `badge rounded-pill ${usoClass}`;
+            }
+            if (verHint) {
+                verHint.textContent = version ? `Versión sugerida: ${version}` : '';
+            }
+            
+            // Mostrar/ocultar bloque de licencia y poblar opciones (consistente con helper updateChoices)
+            if (licBlock && licSelect) {
+                if (requiereLicencia && appId) {
+                    licBlock.style.display = '';
+                    const star = qs(card, '[data-license-required-star]');
+                    const help = qs(card, '[data-license-help]');
+                    // Cargar licencias por aplicativo desde API (solo activas y libres/disponibles)
+                    fetch(`/software/licencias/api/by-aplicativo/${appId}`, { headers: { 'Accept': 'application/json' } })
+                        .then(resp => resp.ok ? resp.json() : [])
+                        .then(list => {
+                            const mapped = Array.isArray(list)
+                                ? list.map(l => ({
+                                    value: l.idLicencia,
+                                    label: `${l.claveLicencia} (${l.tipoLicencia || '—'})${typeof l.cantidadDisponible === 'number' ? ` [disp: ${l.cantidadDisponible}]` : ''}`
+                                  }))
+                                : [];
+                            licSelect.required = mapped.length > 0;
+                            if (star) star.style.display = licSelect.required ? '' : 'none';
+                            // No mostrar comentario dinámico de conteo de licencias
+                            if (help) help.textContent = '';
+                            try {
+                                updateChoices(licSelect, mapped, 'value', 'label', 'Seleccione clave de licencia', true, 'No hay licencias para este aplicativo');
+                            } catch (e) {
+                                console.warn('Fallo al actualizar opciones de licencia', e);
+                            }
+                        })
+                        .catch(err => {
+                            console.warn('No se pudo obtener licencias por aplicativo', appId, err);
+                            licSelect.required = false;
+                            if (star) star.style.display = 'none';
+                            // Quitar comentario dinámico para evitar superposición con versión sugerida
+                            if (help) help.textContent = '';
+                            try {
+                                updateChoices(licSelect, [], 'value', 'label', 'Seleccione clave de licencia', true, 'No hay licencias para este aplicativo');
+                            } catch (_) {}
+                        });
+                } else {
+                    licBlock.style.display = 'none';
+                    licSelect.required = false;
+                    const star = qs(card, '[data-license-required-star]');
+                    if (star) star.style.display = 'none';
+                    const help = qs(card, '[data-license-help]');
+                    // No mostrar texto para evitar interferir con la UI
+                    if (help) help.textContent = '';
+                    try {
+                        updateChoices(licSelect, [], 'value', 'label', 'No requiere licencia', true);
+                        licSelect.value = '';
+                    } catch (_) {}
+                }
+            }
+        }
+
+        select.addEventListener('change', renderMeta);
+        // Render inicial
+        renderMeta();
     }
 
     // Inicialización del Wizard
@@ -392,6 +551,13 @@
                 console.error('Error al inicializar tarjetas dinámicas:', err);
             }
 
+            // Inicializar filtrado de Marca → Modelo
+            try {
+                handleMarcaModelo(form);
+            } catch (err) {
+                console.warn('Error al inicializar filtro Marca→Modelo (crear):', err);
+            }
+
             // Botón anterior
             if (btnPrev) {
                 btnPrev.addEventListener('click', (e) => { 
@@ -501,6 +667,11 @@
                 }
             });
 
+            // Inicializar insignias en tarjetas de aplicativos existentes (edición)
+            qsa(container, '[data-app-list] [data-app-item]').forEach(card => {
+                try { initAppCard(card); } catch (err) { console.warn('Error al inicializar meta en app-card (edición):', err); }
+            });
+
             if (btnPrev) {
                 btnPrev.addEventListener('click', (e) => { 
                     e.preventDefault(); 
@@ -559,6 +730,13 @@
                 
                 console.log('Enviando formulario de edición con:', { specsData, appsData });
                 form.submit();
+            }
+
+            // Inicializar filtrado de Marca → Modelo en edición
+            try {
+                handleMarcaModelo(form);
+            } catch (err) {
+                console.warn('Error al inicializar filtro Marca→Modelo (editar):', err);
             }
         }
     };

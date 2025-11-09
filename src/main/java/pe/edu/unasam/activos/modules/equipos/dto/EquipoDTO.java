@@ -31,9 +31,6 @@ public class EquipoDTO {
         @NotNull(message = "El modelo es obligatorio")
         private Integer idModelo;
 
-        @NotNull(message = "La marca es obligatoria")
-        private Integer idMarca;
-
         private Integer idActivo;
     }
 
@@ -49,7 +46,6 @@ public class EquipoDTO {
         private EstadoEquipo estadoEquipo;
         private Integer idCategoriaEquipo;
         private Integer idModelo;
-        private Integer idMarca;
         private Integer idActivo;
         private String rutaDocumento;
         private String rutaImagen;

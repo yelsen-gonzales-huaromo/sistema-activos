@@ -30,12 +30,12 @@ public class AplicativoDTO {
         @Size(max = 45, message = "La versión actual no puede exceder 45 caracteres")
         private String versionActual;
 
-        @Size(max = 1024, message = "La ruta de la imagen no puede exceder 1024 caracteres")
-        private String rutaImagen;
-
         private EstadoAplicativo estadoAplicativo;
 
+        private Boolean requiereLicencia;
+
         private Integer idTipoAplicativo;
+        private Integer idActivo;
 
         // Asociaciones opcionales: 0..N APIs y Servidores
         private List<Integer> apiIds;
@@ -53,12 +53,13 @@ public class AplicativoDTO {
         private String urlAplicativo;
         private String versionActual;
         private EstadoAplicativo estadoAplicativo;
+        private Boolean requiereLicencia;
 
         private Integer idTipoAplicativo;
         private String nombreTipoAplicativo;
-
-        private String rutaImagen;
-
+        private Integer idActivo;
+        private String rutaImagenActivo;
+        
         // Asociaciones para mostrar y preseleccionar en edición
         private List<Integer> apiIds;
         private List<Integer> servidorIds;

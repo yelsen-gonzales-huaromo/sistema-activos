@@ -382,12 +382,7 @@
               categoriaNombre: getSelectedTextFrom(item, '[name*="idCategoriaComponente"]'),
 
               idComponente: item.querySelector('[name*="idComponente"]') ? parseInt(item.querySelector('[name*="idComponente"]').value || '0', 10) : null,
-              componenteNombre: getSelectedTextFrom(item, '[name*="idComponente"]'),
-
-              valorEspecificacion: (item.querySelector('[name*="valorEspecificacion"]')?.value || '').trim(),
-
-              idUnidad: item.querySelector('[name*="idUnidad"]') ? parseInt(item.querySelector('[name*="idUnidad"]').value || '0', 10) : null,
-              unidadNombre: getSelectedTextFrom(item, '[name*="idUnidad"]')
+              componenteNombre: getSelectedTextFrom(item, '[name*="idComponente"]')
             })
           ).getData();
           const apps = setupDynamicList(

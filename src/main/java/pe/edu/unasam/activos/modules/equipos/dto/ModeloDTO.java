@@ -21,6 +21,9 @@ public class ModeloDTO {
         @Min(value = 1900, message = "El año debe ser mayor o igual a 1900")
         @Max(value = 2100, message = "El año debe ser menor o igual a 2100")
         private Integer anoLanzamiento;
+
+        @NotNull(message = "Debe seleccionar una marca para el modelo")
+        private Integer idMarca;
     }
 
     @Data
@@ -32,5 +35,7 @@ public class ModeloDTO {
         private String nombreModelo;
         private String descripcionModelo;
         private Integer anoLanzamiento;
+        private Integer idMarca;
+        private String nombreMarca;
     }
 }

@@ -160,9 +160,6 @@
                                                     </label>
                                                     <select class="form-select" name="idModelo" data-choices required>
                                                         <option value="">Seleccione modelo</option>
-                                                        <option th:if="${#vars.containsVariable('modelos')}"
-                                                            th:each="mo : ${modelos}" th:value="${mo.idModelo}"
-                                                            th:text="${mo.nombreModelo}"></option>
                                                     </select>
                                                     <div class="invalid-feedback">Debe seleccionar un modelo.</div>
                                                 </div>
@@ -193,8 +190,7 @@
                                                 <i class="ti ti-list-details text-primary"></i>
                                                 <h6 class="mb-0">Especificaciones del equipo</h6>
                                             </div>
-                                            <div class="mb-2 text-secondary small">Agrega uno o más componentes con su
-                                                valor y unidad.</div>
+                                            <div class="mb-2 text-secondary small">Agrega uno o más componentes.</div>
                                         </div>
                                         <div class="mt-1 align-self-start"
                                             sec:authorize="hasAuthority('EQUIPOS_CREAR')">
@@ -224,7 +220,7 @@
                                                 </button>
                                             </div>
                                             <div class="row g-3">
-                                                <div class="col-md-5">
+                                                <div class="col-md-4">
                                                     <label class="form-label">Categoría</label>
                                                     <select class="form-select" name="idCategoriaComponente"
                                                         data-choices>
@@ -236,25 +232,15 @@
                                                             th:text="${cc.categoriaComponente}"></option>
                                                     </select>
                                                 </div>
-                                                <div class="col-md-7">
-                                                    <label class="form-label">Componente <span class="text-danger">*</span></label>
-                                                    <select class="form-select" name="idComponente" data-choices required>
+                                                <div class="col-md-8">
+                                                    <label class="form-label">
+                                                        Componente <span class="text-danger">*</span>
+                                                    </label>
+                                                    <select class="form-select" name="idComponente" data-choices
+                                                        data-choices-search required>
                                                         <option value="">Seleccione componente</option>
                                                     </select>
                                                     <div class="invalid-feedback">El componente es requerido.</div>
-                                                </div>
-                                                <div class="col-md-7">
-                                                    <label class="form-label">Valor <span
-                                                            class="text-danger">*</span></label>
-                                                    <input type="text" class="form-control" name="valorEspecificacion"
-                                                        placeholder="Ej. 16" required />
-                                                    <div class="invalid-feedback">El valor es requerido.</div>
-                                                </div>
-                                                <div class="col-md-5">
-                                                    <label class="form-label">Unidad</label>
-                                                    <select class="form-select" name="idUnidad" data-choices>
-                                                        <option value="">Seleccione unidad</option>
-                                                    </select>
                                                 </div>
                                             </div>
                                         </div>
@@ -265,25 +251,27 @@
                             <!-- Paso 3: Aplicativos instalados (0..n) -->
                             <section id="step-equipo-aplicativos" role="tabpanel" style="display:none;">
                                 <div class="step-content">
-                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                    <div
+                                        class="card-header d-flex justify-content-between align-items-center border-0 px-0">
                                         <div>
-                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
                                                 <i class="ti ti-apps fs-5 text-primary"></i>
                                                 <h6 class="mb-0">Aplicativos instalados</h6>
                                             </div>
-                                            <div class="mb-2 text-secondary small">Agrega uno o más aplicativos
-                                                instalados.</div>
+                                            <div class="text-secondary small">Añade los aplicativos que se instalarán en
+                                                el equipo.</div>
                                         </div>
                                         <div class="mt-1 align-self-start"
                                             sec:authorize="hasAuthority('EQUIPOS_CREAR')">
-                                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddApp">
-                                                <i class="ti ti-plus"></i> Agregar Aplicativo
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddApp"
+                                                title="Agregar nuevo aplicativo">
+                                                <i class="ti ti-plus"></i> Agregar aplicativo
                                             </button>
                                         </div>
                                     </div>
 
                                     <!-- Lista de tarjetas de Aplicativos -->
-                                    <div id="appList" class="d-flex flex-column gap-3"></div>
+                                    <div id="appList" class="d-flex flex-column gap-3" data-app-list></div>
 
                                     <!-- Plantilla de tarjeta de Aplicativo -->
                                     <template id="appCardTpl">
@@ -299,7 +287,7 @@
                                                 </button>
                                             </div>
                                             <div class="row g-3">
-                                                <div class="col-md-8">
+                                                <div class="col-md-5">
                                                     <label class="form-label">Aplicativo <span
                                                             class="text-danger">*</span></label>
                                                     <select class="form-select" name="idAplicativo" data-choices
@@ -307,36 +295,61 @@
                                                         <option value="">Seleccione aplicativo</option>
                                                         <option th:if="${#vars.containsVariable('aplicativos')}"
                                                             th:each="a : ${aplicativos}" th:value="${a.idAplicativo}"
-                                                            th:text="${a.nombreAplicativo}"></option>
+                                                            th:text="${a.nombreAplicativo}"
+                                                            th:attr="
+                                                                data-tipo=${a.tipoAplicativo != null ? a.tipoAplicativo.tipoAplicativo : '—'},
+                                                                data-version=${a.versionActual != null ? a.versionActual : ''},
+                                                                data-licencia=${#vars.containsVariable('licenciasPorApp') && licenciasPorApp[a.idAplicativo] != null ? licenciasPorApp[a.idAplicativo] : 'Sin licencia'},
+                                                                data-requiere-licencia=${a.requiereLicencia != null ? a.requiereLicencia : (a.tipoAplicativo != null ? a.tipoAplicativo.requiereLicencia : false)}">
+                                                        </option>
                                                     </select>
                                                     <div class="invalid-feedback">El aplicativo es requerido.</div>
                                                 </div>
-                                                <div class="col-md-4">
-                                                    <label class="form-label">Versión</label>
-                                                    <input type="text" class="form-control" name="versionInstalacion"
-                                                        placeholder="Ej. 24.2" />
+                                                <div class="col-md-7" data-license-block style="display:none;">
+                                                    <label class="form-label">Clave de licencia <span
+                                                            data-license-required-star class="text-danger"
+                                                            style="display:none;">*</span></label>
+                                                    <select class="form-select" name="idLicencia" data-choices
+                                                        data-license-select>
+                                                        <option value="">Seleccione clave de licencia</option>
+                                                    </select>
+                                                    <div class="form-text" data-license-help>
+                                                        Licencias activas y disponibles para el aplicativo. Obligatoria
+                                                        si el aplicativo la requiere.
+                                                    </div>
                                                 </div>
                                             </div>
+                                            <!-- Badges informativos y versión (ancho completo) -->
+                                            <div class="mt-2 d-flex flex-wrap align-items-center gap-2 small"
+                                                data-app-meta>
+                                                <span class="badge rounded-pill bg-secondary-soft text-secondary"
+                                                    data-app-tipo-badge>Tipo: —</span>
+                                                <span class="badge rounded-pill bg-secondary-soft text-secondary"
+                                                    data-app-lic-badge>Licencia: —</span>
+                                                <span class="badge rounded-pill bg-secondary-soft text-secondary"
+                                                    data-app-uso-badge>Uso: —</span>
+                                                <span class="text-muted text-break" data-app-version-hint></span>
+                                            </div>
                                         </div>
+                                    </template>
                                 </div>
-                                </template>
+                            </section>
                         </div>
-                        </section>
                     </div>
-            </div>
 
-            <div class="modal-footer align-items-center">
-                <button type="button" class="btn btn-outline-primary" id="btnWizardPrevEquipo"
-                    aria-label="Paso anterior">Anterior</button>
-                <div class="ms-auto d-flex gap-2">
-                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary" id="btnWizardNextEquipo"
-                        aria-label="Siguiente">Siguiente</button>
-                </div>
+                    <div class="modal-footer align-items-center">
+                        <button type="button" class="btn btn-outline-primary" id="btnWizardPrevEquipo"
+                            aria-label="Paso anterior">Anterior</button>
+                        <div class="ms-auto d-flex gap-2">
+                            <button type="button" class="btn btn-ghost-secondary"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-primary" id="btnWizardNextEquipo"
+                                aria-label="Siguiente">Siguiente</button>
+                        </div>
+                    </div>
+                </form>
             </div>
-            </form>
         </div>
-    </div>
     </div>
 </body>
 

@@ -45,13 +45,21 @@ public class LicenciaDataLoader extends AbstractDataLoader {
             return; // No hay aplicativos para licenciar
         }
 
+        // Filtrar únicamente los aplicativos que requieren licencia (true)
+        List<Aplicativo> aplicativosLicenciados = aplicativos.stream()
+                .filter(ap -> Boolean.TRUE.equals(ap.getRequiereLicencia()))
+                .toList();
+        if (aplicativosLicenciados.isEmpty()) {
+            return; // Ningún aplicativo requiere licencia
+        }
+
         Activo activoBase = ensureActivoBase();
 
         Map<String, TipoLicencia> tipos = preloadTipos();
 
         List<Licencia> licencias = new ArrayList<>();
         int correlativo = 1;
-        for (Aplicativo ap : aplicativos) {
+        for (Aplicativo ap : aplicativosLicenciados) {
             String tipoNombre = resolveTipoNombre(ap);
             TipoLicencia tipo = tipos.getOrDefault(tipoNombre, tipos.getOrDefault("Perpetua", null));
 
@@ -108,11 +116,9 @@ public class LicenciaDataLoader extends AbstractDataLoader {
     private String resolveTipoNombre(Aplicativo ap) {
         String nombre = Optional.ofNullable(ap.getNombreAplicativo()).orElse("").toLowerCase();
         if (nombre.contains("windows")) return "OEM";
-        if (nombre.contains("ubuntu") || nombre.contains("debian") || nombre.contains("centos")) return "Open Source";
-        if (nombre.contains("libreoffice") || nombre.contains("vlc") || nombre.contains("visual studio code")) return "Open Source";
         if (nombre.contains("office")) return "Por Usuario";
         if (nombre.contains("sql server") || nombre.contains("oracle") || nombre.contains("postgresql") || nombre.contains("mysql")) return "Enterprise";
-        if (nombre.contains("adobe") || nombre.contains("teamviewer") || nombre.contains("anydesk")) return "Anual";
+        if (nombre.contains("adobe") || nombre.contains("teamviewer") || nombre.contains("anydesk") || nombre.contains("vmware") || nombre.contains("fortinet")) return "Anual";
         return "Perpetua";
     }
 
@@ -123,7 +129,6 @@ public class LicenciaDataLoader extends AbstractDataLoader {
         if (nombre.contains("adobe")) return 20;
         if (nombre.contains("sql server") || nombre.contains("oracle")) return 5;
         if (nombre.contains("postgresql") || nombre.contains("mysql")) return 10;
-        if (nombre.contains("libreoffice") || nombre.contains("ubuntu") || nombre.contains("debian") || nombre.contains("centos") || nombre.contains("vlc") || nombre.contains("visual studio code")) return 100;
         return 15;
     }
 

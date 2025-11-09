@@ -30,10 +30,10 @@ import pe.edu.unasam.activos.modules.aplicativos.service.ServidorAplicativoServi
 import pe.edu.unasam.activos.modules.servidores.service.ServidorService;
 import pe.edu.unasam.activos.modules.apis.service.ApiService;
 import pe.edu.unasam.activos.modules.apis.dto.ApiDto;
+import pe.edu.unasam.activos.modules.activos.repository.ActivoRepository;
 import pe.edu.unasam.activos.modules.servidores.dto.ServidorDTO;
 import java.util.*;
 import java.nio.file.*;
-import java.security.MessageDigest;
 
 @Controller
 @RequestMapping({ "/software/aplicativos" })
@@ -49,6 +49,7 @@ public class AplicativoController {
     private final ServidorAplicativoService servidorAplicativoService;
     private final ServidorService servidorService;
     private final ApiService apiService;
+    private final ActivoRepository activoRepository;
 
     @GetMapping
     @PreAuthorize("hasAuthority('APLICATIVOS_ACCEDER')")
@@ -69,6 +70,7 @@ public class AplicativoController {
         // Atributos requeridos por los modales incluidos en la vista
         model.addAttribute("apis", apiRepository.findAll());
         model.addAttribute("servidores", servidorRepository.findAll());
+        model.addAttribute("activos", activoRepository.findAll());
         model.addAttribute("estados", EstadoAplicativo.values());
         model.addAttribute("usosApi", UsoApi.values());
 
@@ -192,9 +194,9 @@ public class AplicativoController {
                 .descripcionAplicativo(res.getDescripcionAplicativo())
                 .urlAplicativo(res.getUrlAplicativo())
                 .versionActual(res.getVersionActual())
-                .rutaImagen(res.getRutaImagen())
                 .estadoAplicativo(res.getEstadoAplicativo())
                 .idTipoAplicativo(res.getIdTipoAplicativo())
+                .idActivo(res.getIdActivo())
                 .apiIds(res.getApiIds())
                 .servidorIds(res.getServidorIds())
                 .build();
@@ -203,6 +205,7 @@ public class AplicativoController {
         model.addAttribute("tiposAplicativo", tipoAplicativoRepository.findAll());
         model.addAttribute("apis", apiRepository.findAll());
         model.addAttribute("servidores", servidorRepository.findAll());
+        model.addAttribute("activos", activoRepository.findAll());
         model.addAttribute("estados", EstadoAplicativo.values());
         model.addAttribute("usosApi", UsoApi.values());
         // Integraciones de API actuales para prellenar tarjetas
@@ -217,6 +220,7 @@ public class AplicativoController {
         model.addAttribute("tiposAplicativo", tipoAplicativoRepository.findAll());
         model.addAttribute("apis", apiRepository.findAll());
         model.addAttribute("servidores", servidorRepository.findAll());
+        model.addAttribute("activos", activoRepository.findAll());
         model.addAttribute("estados", EstadoAplicativo.values());
         model.addAttribute("usosApi", UsoApi.values());
         return "software/aplicativos/modal/crearModal :: modalCrearAplicativo";
@@ -242,7 +246,6 @@ public class AplicativoController {
         }
         try {
             // Finalizar imagen si viene desde carpeta temporal
-            request.setRutaImagen(finalizeTmpIfNeeded(request.getRutaImagen(), "imagenes"));
             Integer id = aplicativoService.crear(request);
             // Adjuntar integraciones de API si se enviaron desde el frontend
             if (apisIntegracion != null && !apisIntegracion.isBlank()) {
@@ -295,7 +298,6 @@ public class AplicativoController {
         }
         try {
             // Finalizar imagen si viene desde carpeta temporal
-            request.setRutaImagen(finalizeTmpIfNeeded(request.getRutaImagen(), "imagenes"));
             aplicativoService.actualizar(id, request);
             // Sincronizar integraciones de APIs detalladas si el frontend envió tarjetas
             if (apisIntegracion != null && !apisIntegracion.isBlank()) {
@@ -355,78 +357,6 @@ public class AplicativoController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Falló subida: " + ex.getMessage()));
         }
-    }
-
-    private String finalizeTmpIfNeeded(String servedPath, String targetSubfolder) {
-        try {
-            if (servedPath == null || servedPath.isBlank())
-                return servedPath;
-            String prefix = "/uploads/aplicativos/tmp/";
-            if (!servedPath.startsWith(prefix))
-                return servedPath;
-            String remainder = servedPath.substring(prefix.length());
-
-            Path tmpPath = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", "tmp", remainder);
-            String fileName = remainder;
-            if (remainder.contains("__")) {
-                String[] parts = remainder.split("__", 2);
-                fileName = parts.length == 2 ? parts[1] : remainder;
-            }
-
-            if (!Files.exists(tmpPath))
-                return servedPath;
-
-            Path finalBase = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", targetSubfolder);
-            Files.createDirectories(finalBase);
-            Path finalPath = finalBase.resolve(fileName);
-
-            if (Files.exists(finalPath)) {
-                String srcHash = computeSha256Hex(tmpPath);
-                String dstHash = computeSha256Hex(finalPath);
-                if (srcHash.equals(dstHash)) {
-                    try {
-                        Files.deleteIfExists(tmpPath);
-                    } catch (Exception ignored) {
-                    }
-                } else {
-                    String newName = generateNonConflictName(finalBase, fileName);
-                    finalPath = finalBase.resolve(newName);
-                    Files.move(tmpPath, finalPath, StandardCopyOption.REPLACE_EXISTING);
-                    fileName = newName;
-                }
-            } else {
-                Files.move(tmpPath, finalPath, StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            return "/uploads/aplicativos/" + targetSubfolder + "/" + fileName;
-        } catch (Exception ex) {
-            return servedPath;
-        }
-    }
-
-    private String computeSha256Hex(Path p) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            md.update(Files.readAllBytes(p));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : md.digest())
-                sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (Exception ex) {
-            return "";
-        }
-    }
-
-    private String generateNonConflictName(Path base, String originalName) {
-        String name = originalName;
-        int dot = name.lastIndexOf('.');
-        String baseName = dot >= 0 ? name.substring(0, dot) : name;
-        String ext = dot >= 0 ? name.substring(dot) : "";
-        int i = 1;
-        while (Files.exists(base.resolve(name))) {
-            name = baseName + "_" + (i++) + ext;
-        }
-        return name;
     }
 
     @PostMapping("/delete/{id}")

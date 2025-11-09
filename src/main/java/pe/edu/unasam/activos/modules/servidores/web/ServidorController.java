@@ -24,7 +24,6 @@ import pe.edu.unasam.activos.modules.servidores.service.RolServidorService;
 import pe.edu.unasam.activos.modules.servidores.service.ServidorService;
 import pe.edu.unasam.activos.modules.servidores.service.ServidorRecursoService;
 import pe.edu.unasam.activos.modules.servidores.service.RecursoService;
-import pe.edu.unasam.activos.modules.equipos.service.UnidadService;
 import pe.edu.unasam.activos.common.enums.TipoServidor;
 
 import java.util.List;
@@ -39,7 +38,6 @@ public class ServidorController {
     private final RolServidorService rolServidorService;
     private final ServidorRecursoService servidorRecursoService;
     private final RecursoService recursoService;
-    private final UnidadService unidadService;
     private final PaginationProperties paginationProperties;
 
     private String buildErrorMessage(BindingResult result) {
@@ -82,7 +80,7 @@ public class ServidorController {
             model.addAttribute("tiposServidor", pe.edu.unasam.activos.common.enums.TipoServidor.values());
             // Listas para el stepper de recursos en el modal Crear
             model.addAttribute("recursos", recursoService.getAllAsList());
-            model.addAttribute("unidades", unidadService.getAllAsList());
+            model.addAttribute("unidades", java.util.Collections.emptyList());
 
             if (!model.containsAttribute("servidor")) {
                 model.addAttribute("servidor", new ServidorDTO.Request());
@@ -159,7 +157,7 @@ public class ServidorController {
             model.addAttribute("tiposServidor", pe.edu.unasam.activos.common.enums.TipoServidor.values());
             // Listas necesarias para el step de recursos en el modal Editar
             model.addAttribute("recursos", recursoService.getAllAsList());
-            model.addAttribute("unidades", unidadService.getAllAsList());
+            model.addAttribute("unidades", java.util.Collections.emptyList());
             return "servidor/servidores/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
@@ -253,7 +251,7 @@ public class ServidorController {
         model.addAttribute("roles", rolServidorService.getAllAsList());
         model.addAttribute("tiposServidor", TipoServidor.values());
         model.addAttribute("recursos", recursoService.getAllAsList());
-        model.addAttribute("unidades", unidadService.getAllAsList());
+        model.addAttribute("unidades", java.util.Collections.emptyList());
         return "servidor/servidores/servidor-recursos-nuevo";
     }
 

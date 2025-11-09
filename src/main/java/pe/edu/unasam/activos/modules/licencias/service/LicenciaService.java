@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.hibernate.LazyInitializationException;
 import pe.edu.unasam.activos.common.enums.EstadoLicencia;
@@ -46,6 +48,18 @@ public class LicenciaService {
     public Page<LicenciaDTO.Response> getAllLicencias(String query, EstadoLicencia estado, Integer tipoLicenciaId,
             Pageable pageable) {
         return licenciaRepository.findAllWithFilters(query, estado, tipoLicenciaId, pageable).map(this::convertToDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LicenciaDTO.Response> getDisponiblesByAplicativoId(Integer idAplicativo) {
+        if (idAplicativo == null) {
+            return java.util.Collections.emptyList();
+        }
+        return licenciaRepository
+                .findDisponiblesByAplicativo(idAplicativo, EstadoLicencia.ACTIVO)
+                .stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -158,11 +172,8 @@ public class LicenciaService {
                 if (activo != null) {
                     rutaImagenAplicativo = activo.getRutaImagen();
                 }
-                if (rutaImagenAplicativo == null) {
-                    rutaImagenAplicativo = aplicativo.getRutaImagen();
-                }
             } catch (LazyInitializationException ex) {
-                try { rutaImagenAplicativo = aplicativo.getRutaImagen(); } catch (LazyInitializationException ignored) { rutaImagenAplicativo = null; }
+
             }
             try {
                 var tipoApl = aplicativo.getTipoAplicativo();
@@ -209,11 +220,31 @@ public class LicenciaService {
                 nombreProveedor = null;
             }
             // Lectura segura de propiedades del activo que podrían inicializar el proxy
-            try { fechaAdq = activo.getFechaAdquisicion(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { fechaAdq = null; }
-            try { fechaExp = activo.getFechaExpiracion(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { fechaExp = null; }
-            try { precio = activo.getPrecioActivo(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { precio = null; }
-            try { rutaDoc = activo.getRutaDocumento(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { rutaDoc = null; }
-            try { observaciones = activo.getObservaciones(); } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) { observaciones = null; }
+            try {
+                fechaAdq = activo.getFechaAdquisicion();
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                fechaAdq = null;
+            }
+            try {
+                fechaExp = activo.getFechaExpiracion();
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                fechaExp = null;
+            }
+            try {
+                precio = activo.getPrecioActivo();
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                precio = null;
+            }
+            try {
+                rutaDoc = activo.getRutaDocumento();
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                rutaDoc = null;
+            }
+            try {
+                observaciones = activo.getObservaciones();
+            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+                observaciones = null;
+            }
         }
 
         // La oficina actual se obtiene desde la última asignación del activo.
@@ -237,5 +268,38 @@ public class LicenciaService {
                 .estadoLicencia(licencia.getEstadoLicencia())
                 .nombreOficina(nombreOficina)
                 .build();
+    }
+
+    // Helpers para controladores: listado y agregaciones reutilizables
+    @Transactional(readOnly = true)
+    public java.util.List<Licencia> listarTodasConRelaciones() {
+        return licenciaRepository.findAllWithRelations();
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<Integer, String> mapLicenciasPorAplicativoIds(java.util.Set<Integer> appIds) {
+        if (appIds == null || appIds.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        var licencias = licenciaRepository.findAllWithRelations();
+        return licencias.stream()
+                .filter(l -> l.getAplicativo() != null && l.getTipoLicencia() != null
+                        && appIds.contains(l.getAplicativo().getIdAplicativo()))
+                .collect(java.util.stream.Collectors.toMap(
+                        l -> l.getAplicativo().getIdAplicativo(),
+                        l -> l.getTipoLicencia().getTipoLicencia(),
+                        (a, b) -> a));
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<Integer, String> mapLicenciasPorAplicativos(
+            java.util.Collection<pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo> aplicativos) {
+        if (aplicativos == null || aplicativos.isEmpty()) {
+            return java.util.Collections.emptyMap();
+        }
+        java.util.Set<Integer> appIds = aplicativos.stream()
+                .map(pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo::getIdAplicativo)
+                .collect(java.util.stream.Collectors.toSet());
+        return mapLicenciasPorAplicativoIds(appIds);
     }
 }

@@ -15,11 +15,6 @@ public class EquipoEspecificacionDTO {
 
         @NotNull(message = "El componente es obligatorio")
         private Integer idComponente;
-
-        @Size(max = 255, message = "El valor no debe exceder 255 caracteres")
-        private String valorEspecificacion;
-
-        private Integer idUnidad;
     }
 
     @Data
@@ -29,7 +24,5 @@ public class EquipoEspecificacionDTO {
     public static class Response {
         private Integer idEquipo;
         private Integer idComponente;
-        private String valorEspecificacion;
-        private Integer idUnidad;
     }
 }
