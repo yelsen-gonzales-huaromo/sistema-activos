@@ -2,8 +2,8 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <body>
-    <div class="modal fade" id="modalCrearOficina" th:fragment="crearModal" tabindex="-1" aria-labelledby="modalCrearOficinaLabel"
-        aria-hidden="true">
+    <div class="modal fade" id="modalCrearOficina" th:fragment="crearModal" tabindex="-1"
+        aria-labelledby="modalCrearOficinaLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
@@ -41,6 +41,30 @@
                                 <input type="text" class="form-control" id="direccionOficina"
                                     th:field="*{direccionOficina}"
                                     placeholder="Ej. Av. Centenario N.º 200, Independencia - Huaraz">
+                            </div>
+                            <div class="col-12">
+                                <label for="idDepartamento" class="form-label">
+                                    Departamento <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="idDepartamento" th:field="*{idDepartamento}" required
+                                    data-choices data-choices-search>
+                                    <option value="">Seleccione un departamento</option>
+                                    <option th:each="depto : ${departamentos}" th:value="${depto.idDepartamento}"
+                                        th:text="${depto.nombreDepartamento}"></option>
+                                </select>
+                                <div class="invalid-feedback">El departamento es requerido.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="idTipoOficina" class="form-label">
+                                    Tipo de Oficina <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="idTipoOficina" th:field="*{idTipoOficina}" required
+                                    data-choices>
+                                    <option value="">Seleccione un tipo</option>
+                                    <option th:each="tipo : ${tipoOficinas}" th:value="${tipo.idTipoOficina}"
+                                        th:text="${tipo.tipoOficina}"></option>
+                                </select>
+                                <div class="invalid-feedback">El tipo de oficina es requerido.</div>
                             </div>
                         </div>
                     </div>

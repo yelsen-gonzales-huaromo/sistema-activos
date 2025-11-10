@@ -8,6 +8,8 @@
                 <tr>
                     <th>N°</th>
                     <th>Nombre de la Oficina</th>
+                    <th>Departamento</th>
+                    <th>Tipo de Oficina</th>
                     <th style="width: 160px;">Teléfono</th>
                     <th style="width: 150px;">Estado</th>
                     <th class="text-center" style="width: 120px;">Acciones</th>
@@ -17,6 +19,8 @@
                 <tr th:each="oficina, iter : ${oficinaPage.content}">
                     <td th:text="${(oficinaPage.number * oficinaPage.size) + iter.index + 1}"></td>
                     <td th:text="${oficina.nombreOficina}"></td>
+                    <td th:text="${oficina.nombreDepartamento ?: '—'}"></td>
+                    <td th:text="${oficina.nombreTipoOficina ?: '—'}"></td>
                     <td th:text="${oficina.telefonoOficina}"></td>
                     <td>
                         <span class="badge" th:classappend="${oficina.estadoOficina.name() == 'ACTIVO' 
@@ -68,7 +72,7 @@
 
                 <!-- Mensaje cuando no hay resultados -->
                 <tr th:if="${oficinaPage.empty}">
-                    <td colspan="5" class="text-center py-5">
+                    <td colspan="7" class="text-center py-5">
                         <div class="d-flex flex-column align-items-center">
                             <i class="ti ti-building-off fs-1 text-muted mb-3"></i>
                             <p class="text-muted mb-0">No se encontraron oficinas</p>
@@ -82,7 +86,8 @@
 
     <!-- Paginación -->
     <div class="card-footer" th:if="${!oficinaPage.empty}">
-        <div th:replace="~{fragments/pagination :: pagination(page=${oficinaPage}, url=${url}, query=${query}, estado=${estado})}">
+        <div
+            th:replace="~{fragments/pagination :: pagination(page=${oficinaPage}, url=${url}, query=${query}, estado=${estado})}">
         </div>
     </div>
 </div>

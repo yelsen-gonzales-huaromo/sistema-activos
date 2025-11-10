@@ -30,8 +30,8 @@
         <div class="card-body">
             <form id="filterForm" th:action="@{/equipos/componentes}" method="get" class="row g-3 py-2">
                 <div class="col-md-12">
-                    <input type="text" class="form-control" placeholder="Buscar por nombre..." th:value="${query}"
-                        name="query" id="searchInput">
+                    <input type="text" class="form-control" placeholder="Buscar por nombre, descripción o categoría..."
+                        th:value="${query}" name="query" id="searchInput">
                 </div>
             </form>
 
@@ -261,7 +261,7 @@
                         })
                         .then((html) => {
                             editarContenido.innerHTML = html;
-                            window.reinitializeChoices && window.reinitializeChoices();
+                            window.reinitializeChoices && window.reinitializeChoices(editarContenido);
                         })
                         .catch((error) => {
                             console.error('Error al cargar componente:', error);

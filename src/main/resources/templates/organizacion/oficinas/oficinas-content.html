@@ -34,7 +34,8 @@
             <!-- Filtros / Búsqueda -->
             <form id="filterForm" th:action="@{/organizacion/oficinas}" method="get" class="row g-3 py-2">
                 <div class="col-md-8">
-                    <input type="text" class="form-control" placeholder="Buscar por nombre..." th:value="${query}"
+                    <input type="text" class="form-control"
+                        placeholder="Buscar por nombre, dirección, teléfono, departamento..." th:value="${query}"
                         name="query" id="searchInput">
                 </div>
                 <div class="col-md-4">
@@ -202,6 +203,7 @@
                             .then(resp => resp.text())
                             .then(html => {
                                 content.innerHTML = html;
+                                try { if (window.reinitializeChoices) window.reinitializeChoices(content); } catch (_) { /* noop */ }
                                 modal.show();
                             })
                             .catch(err => console.error('Error al cargar formulario de edición:', err));
@@ -271,6 +273,8 @@
                             .then(resp => resp.text())
                             .then(html => {
                                 content.innerHTML = html;
+                                // Asegurar inicialización de selects con Choices al reabrir por flash
+                                try { if (window.reinitializeChoices) window.reinitializeChoices(content); } catch (_) { /* noop */ }
                                 modalInstance.show();
                             })
                             .catch(err => console.error('Error al recargar formulario de edición:', err));

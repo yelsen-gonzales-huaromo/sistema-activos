@@ -10,8 +10,12 @@ import pe.edu.unasam.activos.common.enums.EstadoOficina;
 import pe.edu.unasam.activos.common.exception.BusinessException;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.ubicaciones.dto.OficinaDTO;
+import pe.edu.unasam.activos.modules.ubicaciones.domain.Departamento;
 import pe.edu.unasam.activos.modules.ubicaciones.domain.Oficina;
+import pe.edu.unasam.activos.modules.ubicaciones.domain.TipoOficina;
+import pe.edu.unasam.activos.modules.ubicaciones.repository.DepartamentoRepository;
 import pe.edu.unasam.activos.modules.ubicaciones.repository.OficinaRepository;
+import pe.edu.unasam.activos.modules.ubicaciones.repository.TipoOficinaRepository;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,6 +26,8 @@ import java.util.stream.Collectors;
 public class OficinaService {
 
     private final OficinaRepository oficinaRepository;
+    private final DepartamentoRepository departamentoRepository;
+    private final TipoOficinaRepository tipoOficinaRepository;
 
     @Transactional(readOnly = true)
     public List<OficinaDTO.Response> getAllOficinasAsList() {
@@ -34,20 +40,7 @@ public class OficinaService {
     @Transactional(readOnly = true)
     public Page<OficinaDTO.Response> listarPaginado(String query, EstadoOficina estado, Pageable pageable) {
         String q = trimToNull(query);
-        boolean hasQuery = (q != null);
-        boolean hasEstado = (estado != null);
-
-        Page<Oficina> page;
-        if (hasQuery && hasEstado) {
-            page = oficinaRepository
-                    .findByNombreOficinaContainingIgnoreCaseAndEstadoOficina(q, estado, pageable);
-        } else if (hasQuery) {
-            page = oficinaRepository.findByNombreOficinaContainingIgnoreCase(q, pageable);
-        } else if (hasEstado) {
-            page = oficinaRepository.findByEstadoOficina(estado, pageable);
-        } else {
-            page = oficinaRepository.findAll(pageable);
-        }
+        Page<Oficina> page = oficinaRepository.searchByQueryAndEstado(q, estado, pageable);
         return page.map(this::toDto);
     }
 
@@ -66,11 +59,21 @@ public class OficinaService {
         if (oficinaRepository.existsByNombreOficinaIgnoreCase(nombre)) {
             throw new BusinessException("Ya existe una oficina con el nombre '" + nombre + "'.");
         }
+
+        Departamento departamento = departamentoRepository.findById(request.getIdDepartamento())
+                .orElseThrow(() -> new NotFoundException(
+                        "Departamento no encontrado con ID: " + request.getIdDepartamento()));
+        TipoOficina tipoOficina = tipoOficinaRepository.findById(request.getIdTipoOficina())
+                .orElseThrow(() -> new NotFoundException(
+                        "Tipo de oficina no encontrado con ID: " + request.getIdTipoOficina()));
+
         Oficina oficina = Oficina.builder()
                 .nombreOficina(nombre)
                 .direccionOficina(request.getDireccionOficina())
                 .telefonoOficina(request.getTelefonoOficina())
                 .estadoOficina(EstadoOficina.ACTIVO)
+                .departamento(departamento)
+                .tipoOficina(tipoOficina)
                 .build();
         return toDto(oficinaRepository.save(oficina));
     }
@@ -88,11 +91,21 @@ public class OficinaService {
             throw new BusinessException("Ya existe una oficina con el nombre '" + nombre + "'.");
         }
 
+        Departamento departamento = departamentoRepository.findById(request.getIdDepartamento())
+                .orElseThrow(() -> new NotFoundException(
+                        "Departamento no encontrado con ID: " + request.getIdDepartamento()));
+        TipoOficina tipoOficina = tipoOficinaRepository.findById(request.getIdTipoOficina())
+                .orElseThrow(() -> new NotFoundException(
+                        "Tipo de oficina no encontrado con ID: " + request.getIdTipoOficina()));
+
         oficina.setNombreOficina(nombre);
         oficina.setDireccionOficina(request.getDireccionOficina());
         oficina.setTelefonoOficina(request.getTelefonoOficina());
-        // Regla del usuario: al editar siempre activo
-        oficina.setEstadoOficina(EstadoOficina.ACTIVO);
+        oficina.setDepartamento(departamento);
+        oficina.setTipoOficina(tipoOficina);
+        if (oficina.getEstadoOficina() == EstadoOficina.INACTIVO) {
+            oficina.setEstadoOficina(EstadoOficina.ACTIVO);
+        }
 
         return toDto(oficinaRepository.save(oficina));
     }
@@ -135,11 +148,18 @@ public class OficinaService {
                 .direccionOficina(oficina.getDireccionOficina())
                 .telefonoOficina(oficina.getTelefonoOficina())
                 .estadoOficina(oficina.getEstadoOficina())
+                .idDepartamento(
+                        oficina.getDepartamento() != null ? oficina.getDepartamento().getIdDepartamento() : null)
+                .nombreDepartamento(
+                        oficina.getDepartamento() != null ? oficina.getDepartamento().getNombreDepartamento() : null)
+                .idTipoOficina(oficina.getTipoOficina() != null ? oficina.getTipoOficina().getIdTipoOficina() : null)
+                .nombreTipoOficina(oficina.getTipoOficina() != null ? oficina.getTipoOficina().getTipoOficina() : null)
                 .build();
     }
 
     private static String trimToNull(String s) {
-        if (s == null) return null;
+        if (s == null)
+            return null;
         String t = s.trim();
         return t.isEmpty() ? null : t;
     }

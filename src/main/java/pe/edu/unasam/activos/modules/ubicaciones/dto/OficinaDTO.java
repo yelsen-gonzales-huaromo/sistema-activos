@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import pe.edu.unasam.activos.common.enums.EstadoOficina;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class OficinaDTO {
@@ -25,6 +26,12 @@ public class OficinaDTO {
 
         @Size(max = 20, message = "El teléfono no debe exceder 20 caracteres.")
         private String telefonoOficina;
+
+        @NotNull(message = "El departamento es obligatorio.")
+        private Integer idDepartamento;
+
+        @NotNull(message = "El tipo de oficina es obligatorio.")
+        private Integer idTipoOficina;
     }
 
     @Data
@@ -37,5 +44,9 @@ public class OficinaDTO {
         private String direccionOficina;
         private String telefonoOficina;
         private EstadoOficina estadoOficina;
+        private Integer idDepartamento;
+        private String nombreDepartamento;
+        private Integer idTipoOficina;
+        private String nombreTipoOficina;
     }
 }

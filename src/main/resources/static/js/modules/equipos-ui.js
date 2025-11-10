@@ -251,7 +251,6 @@
                 } else {
                     // Configurar para DAR DE BAJA
                     header.className = 'modal-header bg-warning text-dark position-relative modal-shape-header';
-                    
                     icon.className = 'ti ti-archive fs-2';
                     title.textContent = 'Dar de Baja Equipo';
                     subtitle.textContent = `Confirma la baja del equipo ${codigo}.`;
@@ -319,6 +318,12 @@
                     window.EquipoForm.initCrear(modalCrearEl);
                 }
             });
+        }
+
+        // Inicializar modal Cambiar Estado para accesibilidad
+        const modalCambiarEstadoEl = qs('#modalCambiarEstadoEquipo');
+        if (modalCambiarEstadoEl) {
+            inertOnHide(modalCambiarEstadoEl);
         }
     }
 

@@ -28,8 +28,7 @@ public class ComponentesService {
     @Transactional(readOnly = true)
     public Page<ComponenteDTO.Response> getAll(String query, Pageable pageable) {
         if (query != null && !query.isBlank()) {
-            return componenteRepository.findByNombreComponenteContainingIgnoreCase(query.trim(), pageable)
-                    .map(this::toDto);
+            return componenteRepository.searchByQuery(query.trim(), pageable).map(this::toDto);
         }
         return componenteRepository.findAll(pageable).map(this::toDto);
     }

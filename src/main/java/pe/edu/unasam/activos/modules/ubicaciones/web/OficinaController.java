@@ -1,6 +1,7 @@
 package pe.edu.unasam.activos.modules.ubicaciones.web;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,13 +13,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import jakarta.validation.Valid;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
-
 import pe.edu.unasam.activos.config.PaginationProperties;
 import pe.edu.unasam.activos.modules.ubicaciones.service.OficinaService;
 import pe.edu.unasam.activos.modules.ubicaciones.dto.OficinaDTO;
+import pe.edu.unasam.activos.modules.ubicaciones.service.DepartamentoService;
+import pe.edu.unasam.activos.modules.ubicaciones.service.TipoOficinaService;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.common.exception.BusinessException;
 
@@ -29,6 +30,8 @@ import pe.edu.unasam.activos.common.exception.BusinessException;
 public class OficinaController {
 
     private final OficinaService oficinaService;
+    private final DepartamentoService departamentoService;
+    private final TipoOficinaService tipoOficinaService;
     private final PaginationProperties paginationProperties;
 
     private String buildErrorMessage(BindingResult result) {
@@ -59,6 +62,8 @@ public class OficinaController {
             model.addAttribute("estadoOficina", pe.edu.unasam.activos.common.enums.EstadoOficina.values());
             model.addAttribute("pageSizes", paginationProperties.getAllowedSizes());
             model.addAttribute("defaultPageSize", paginationProperties.getDefaultSize());
+            model.addAttribute("departamentos", departamentoService.getAllDepartamentos(null, Pageable.unpaged()).getContent());
+            model.addAttribute("tipoOficinas", tipoOficinaService.getAllTipoOficinas(null, Pageable.unpaged()).getContent());
 
             // Construir queryParams para la paginación
             UriComponentsBuilder queryParamsBuilder = UriComponentsBuilder.newInstance();
@@ -116,6 +121,8 @@ public class OficinaController {
         try {
             OficinaDTO.Response oficina = oficinaService.getById(id);
             model.addAttribute("oficina", oficina);
+            model.addAttribute("departamentos", departamentoService.getAllDepartamentos(null, Pageable.unpaged()).getContent());
+            model.addAttribute("tipoOficinas", tipoOficinaService.getAllTipoOficinas(null, Pageable.unpaged()).getContent());
             return "organizacion/oficinas/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
