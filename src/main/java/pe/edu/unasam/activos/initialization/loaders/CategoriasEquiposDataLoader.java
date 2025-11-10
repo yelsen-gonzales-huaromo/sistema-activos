@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(22)
+@Order(21)
 @RequiredArgsConstructor
 public class CategoriasEquiposDataLoader extends AbstractDataLoader {
 

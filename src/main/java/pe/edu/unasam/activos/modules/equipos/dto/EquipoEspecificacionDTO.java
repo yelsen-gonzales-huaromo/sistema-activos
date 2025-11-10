@@ -1,7 +1,7 @@
 package pe.edu.unasam.activos.modules.equipos.dto;
 
-import jakarta.validation.constraints.*;
 import lombok.*;
+import pe.edu.unasam.activos.common.enums.EstadoEspecificacion;
 
 public class EquipoEspecificacionDTO {
 
@@ -10,10 +10,7 @@ public class EquipoEspecificacionDTO {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Request {
-        @NotNull(message = "El equipo es obligatorio")
         private Integer idEquipo;
-
-        @NotNull(message = "El componente es obligatorio")
         private Integer idComponente;
     }
 
@@ -24,5 +21,8 @@ public class EquipoEspecificacionDTO {
     public static class Response {
         private Integer idEquipo;
         private Integer idComponente;
+        private String nombreComponente;
+        private String categoriaComponente;
+        private EstadoEspecificacion estadoEspecificacion;
     }
 }

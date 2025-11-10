@@ -10,7 +10,7 @@ import pe.edu.unasam.activos.modules.licencias.repository.TipoLicenciaRepository
 import java.util.Arrays;
 
 @Component
-@Order(12)
+@Order(19)
 @RequiredArgsConstructor
 public class TipoLicenciasDataLoader extends AbstractDataLoader {
 

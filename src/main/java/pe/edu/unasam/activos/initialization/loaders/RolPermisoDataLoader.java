@@ -14,7 +14,7 @@ import pe.edu.unasam.activos.modules.sistema.repository.RolRepository;
 import java.util.*;
 
 @Component
-@Order(6)
+@Order(5)
 @RequiredArgsConstructor
 public class RolPermisoDataLoader extends AbstractDataLoader {
 

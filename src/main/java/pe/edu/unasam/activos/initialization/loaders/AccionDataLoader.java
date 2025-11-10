@@ -8,7 +8,7 @@ import pe.edu.unasam.activos.modules.sistema.domain.Accion;
 import pe.edu.unasam.activos.modules.sistema.repository.AccionRepository;
 
 @Component
-@Order(3) // Debe ejecutarse antes que los permisos.
+@Order(2) // Debe ejecutarse antes que los permisos.
 @RequiredArgsConstructor
 public class AccionDataLoader extends AbstractDataLoader {
 

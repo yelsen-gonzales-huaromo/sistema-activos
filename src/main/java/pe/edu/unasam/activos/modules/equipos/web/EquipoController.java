@@ -11,6 +11,9 @@ import java.util.Set;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -79,6 +82,16 @@ public class EquipoController {
                 .map(FieldError::getDefaultMessage)
                 .distinct()
                 .collect(Collectors.joining("\n"));
+    }
+
+    // Mapper configurado para soportar Java Time (LocalDate) y ser tolerante con
+    // payloads
+    private ObjectMapper buildMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        return mapper;
     }
 
     @GetMapping
@@ -222,7 +235,7 @@ public class EquipoController {
 
             // 3) Procesar especificaciones e instalaciones enviadas como JSON opcional
             StringBuilder warnings = new StringBuilder();
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper mapper = buildMapper();
 
             // Especificaciones
             List<EquipoEspecificacionDTO.Request> especReqs = Collections.emptyList();
@@ -261,7 +274,7 @@ public class EquipoController {
                     i.setIdEquipo(equipoResp.getIdEquipo());
                     instalacionAplicativoService.crear(i);
                 } catch (Exception ex) {
-                    warnings.append("Instalación falló (app ").append(i.getIdAplicativo()).append("): ")
+                    warnings.append("Instalación falló (licencia ").append(i.getIdLicencia()).append("): ")
                             .append(ex.getMessage()).append("\n");
                 }
             }
@@ -285,7 +298,8 @@ public class EquipoController {
     public String editarEquipo(@PathVariable Integer id, Model model) {
         try {
             // Cargar DTO para edición
-            model.addAttribute("editForm", equipoService.getById(id));
+            EquipoDTO.Response editForm = equipoService.getById(id);
+            model.addAttribute("editForm", editForm);
             // Catálogos necesarios (alineado a listar, como en Licencias)
             model.addAttribute("categorias", categoriaEquipoRepository.findAll());
             model.addAttribute("modelos", modeloRepository.findAll());
@@ -295,22 +309,77 @@ public class EquipoController {
             // Paso extra: datos auxiliares que se usan en crear (consistencia de modales)
             model.addAttribute("componentes", componenteRepository.findAll());
             model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
+            // Mapa seguro: idComponente -> idCategoriaComponente (evita indexación en
+            // plantilla)
+            try {
+                var comps = componenteRepository.findAll();
+                java.util.Map<Integer, Integer> categoriaPorComponente = comps.stream()
+                        .filter(c -> c != null)
+                        .collect(java.util.stream.Collectors.toMap(
+                                c -> c.getIdComponente(),
+                                c -> {
+                                    var cat = c.getCategoriaComponente();
+                                    return (cat != null) ? cat.getIdCategoriaComponente() : null;
+                                },
+                                (a, b) -> a // si hay duplicados, mantener el primero
+                        ));
+                model.addAttribute("categoriaPorComponente", categoriaPorComponente);
+            } catch (Exception ignored) {
+            }
             java.util.Set<String> tiposInstalablesEdit = aplicativoService.parseTiposInstalables(installableTiposProp);
             var aplicativosFiltradosEdit = aplicativoService.listarInstalablesActivos(tiposInstalablesEdit);
+            if (aplicativosFiltradosEdit == null)
+                aplicativosFiltradosEdit = java.util.Collections.emptyList();
             model.addAttribute("aplicativos", aplicativosFiltradosEdit);
             model.addAttribute("oficinas", oficinaRepository.findAll());
             model.addAttribute("origenes", origenRepository.findAll());
+            model.addAttribute("proveedores", proveedorRepository.findAll());
+
+            // Datos del activo asociado para prellenar en el modal de edición
+            if (editForm != null && editForm.getIdActivo() != null) {
+                try {
+                    ActivoDTO.Response activoEdit = activoService.getActivoById(editForm.getIdActivo());
+                    model.addAttribute("activoEdit", activoEdit);
+                } catch (Exception ignored) {
+                    // Si no se puede cargar el activo, se omite sin romper la vista
+                }
+            }
+
+            // Preselección segura de marca basada en el modelo actual (evitar indexación en
+            // plantilla)
+            Integer marcaActualId = null;
+            try {
+                if (editForm != null && editForm.getIdModelo() != null) {
+                    var modeloSel = modeloRepository.findById(editForm.getIdModelo()).orElse(null);
+                    if (modeloSel != null && modeloSel.getMarca() != null) {
+                        marcaActualId = modeloSel.getMarca().getIdMarca();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            model.addAttribute("marcaActualId", marcaActualId);
 
             // Mapear licencias por aplicativo (alineado con listar)
             var licencias = licenciaService.listarTodasConRelaciones();
+            if (licencias == null)
+                licencias = java.util.Collections.emptyList();
             model.addAttribute("licencias", licencias);
             Map<Integer, String> licenciasPorApp = licenciaService.mapLicenciasPorAplicativos(aplicativosFiltradosEdit);
+            if (licenciasPorApp == null)
+                licenciasPorApp = java.util.Collections.emptyMap();
             model.addAttribute("licenciasPorApp", licenciasPorApp);
 
             // Listas existentes para el equipo
-            model.addAttribute("especificaciones", equipoEspecificacionService.listarPorEquipo(id));
-            model.addAttribute("instalaciones", instalacionAplicativoService.listarPorEquipo(id));
-            return "inventario/equipos/modal/editarModal :: editarForm";
+            var especificaciones = equipoEspecificacionService.listarTodasPorEquipo(id);
+            if (especificaciones == null)
+                especificaciones = java.util.Collections.emptyList();
+            model.addAttribute("especificaciones", especificaciones);
+            var instalaciones = instalacionAplicativoService.listarPorEquipo(id);
+            if (instalaciones == null)
+                instalaciones = java.util.Collections.emptyList();
+            model.addAttribute("instalaciones", instalaciones);
+            // Corregido: nombre de plantilla con mayúsculas para coincidir con el archivo
+            return "inventario/equipos/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         } catch (Exception e) {
@@ -320,18 +389,34 @@ public class EquipoController {
     }
 
     @GetMapping("/detalle/{id}")
-    @PreAuthorize("hasAuthority('EQUIPOS_ACCEDER')")
+    @PreAuthorize("hasAuthority('APLICATIVOS_ACCEDER')")
     public String detalleEquipo(@PathVariable Integer id, Model model) {
         try {
-            model.addAttribute("equipo", equipoService.getById(id));
-            model.addAttribute("especificaciones", equipoEspecificacionService.listarPorEquipo(id));
-            model.addAttribute("instalaciones", instalacionAplicativoService.listarPorEquipo(id));
+            EquipoDTO.Response equipo = equipoService.getById(id);
+            model.addAttribute("equipo", equipo);
+            List<EquipoEspecificacionDTO.Response> especificaciones;
+            try {
+                especificaciones = equipoEspecificacionService.listarPorEquipo(id);
+            } catch (Exception e) {
+                especificaciones = Collections.emptyList();
+            }
+            model.addAttribute("especificaciones",
+                    especificaciones != null ? especificaciones : Collections.emptyList());
+
+            List<InstalacionAplicativoDTO.Response> instalaciones;
+            try {
+                instalaciones = instalacionAplicativoService.listarPorEquipo(id);
+            } catch (Exception e) {
+                instalaciones = Collections.emptyList();
+            }
+            model.addAttribute("instalaciones", instalaciones != null ? instalaciones : Collections.emptyList());
+
             return "inventario/equipos/modal/DetalleModal :: detalle";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Error al cargar detalle: " + e.getMessage(), e);
+                    "Error al cargar detalle del equipo: " + e.getMessage(), e);
         }
     }
 
@@ -340,12 +425,9 @@ public class EquipoController {
     public String actualizarEquipo(@PathVariable Integer id,
             @Valid @ModelAttribute("equipo") EquipoDTO.Request request,
             BindingResult bindingResult,
-            @RequestParam(value = "rutaDocumento", required = false) String rutaDocumento,
-            @RequestParam(value = "rutaImagen", required = false) String rutaImagen,
+            @ModelAttribute("activo") ActivoDTO.Request activo,
             @RequestParam(value = "especificacionesJson", required = false) String especificacionesJson,
             @RequestParam(value = "instalacionesJson", required = false) String instalacionesJson,
-            @RequestParam(value = "especificacionesEliminarJson", required = false) String especificacionesEliminarJson,
-            @RequestParam(value = "instalacionesEliminarJson", required = false) String instalacionesEliminarJson,
             RedirectAttributes ra) {
         try {
             if (bindingResult.hasErrors()) {
@@ -358,132 +440,58 @@ public class EquipoController {
             // 1) Actualizar equipo
             EquipoDTO.Response equipoActualizado = equipoService.update(id, request);
 
-            // 2) Actualizar rutas del activo asociado (si existe)
+            // 2) Actualizar datos del activo asociado (si existe)
             if (equipoActualizado.getIdActivo() != null) {
                 try {
-                    // Finalizar rutas temporales si corresponde antes de persistir
-                    String finalizedDocumento = finalizeTmpIfNeeded(rutaDocumento, "documentos");
-                    String finalizedImagen = finalizeTmpIfNeeded(rutaImagen, "imagenes");
-                    activoService.updateRutas(equipoActualizado.getIdActivo(), finalizedDocumento, finalizedImagen);
-                } catch (Exception exRutas) {
+                    // Finalizar rutas temporales si se subieron nuevos archivos
+                    activo.setRutaDocumento(finalizeTmpIfNeeded(activo.getRutaDocumento(), "documentos"));
+                    activo.setRutaImagen(finalizeTmpIfNeeded(activo.getRutaImagen(), "imagenes"));
+
+                    // Llamar al método de actualización principal del activo.
+                    // El servicio se encargará de manejar los campos nulos o vacíos.
+                    activoService.update(equipoActualizado.getIdActivo(), activo);
+                } catch (Exception exActivo) {
                     // Registrar advertencia sin bloquear actualización principal del equipo
                     Object existingWarningObj = ra.getFlashAttributes().get("warning");
-                    String existingWarning = existingWarningObj instanceof String ? (String) existingWarningObj : "";
+                    String existingWarning = existingWarningObj instanceof String ? (String) existingWarningObj : ""; //
                     String newWarning = (existingWarning.isBlank() ? "" : existingWarning + "\n")
-                            + "No se pudo actualizar rutas del activo: " + exRutas.getMessage();
+                            + "No se pudo actualizar datos del activo: " + exActivo.getMessage();
                     ra.addFlashAttribute("warning", newWarning);
                 }
             }
 
-            // (métodos de subida ubicados más abajo)
-            // Upsert y eliminaciones de especificaciones e instalaciones
+            // 3. Sincronizar colecciones (Especificaciones e Instalaciones)
             StringBuilder warnings = new StringBuilder();
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper mapper = buildMapper();
 
-            // Especificaciones: upsert
+            // Sincronizar Especificaciones: el frontend solo envía la lista deseada
             try {
                 if (especificacionesJson != null && !especificacionesJson.isBlank()) {
                     List<EquipoEspecificacionDTO.Request> specs = mapper.readValue(especificacionesJson,
                             new TypeReference<List<EquipoEspecificacionDTO.Request>>() {
                             });
-                    for (EquipoEspecificacionDTO.Request s : specs) {
-                        s.setIdEquipo(id);
-                        try {
-                            equipoEspecificacionService.actualizar(s);
-                        } catch (NotFoundException nf) {
-                            try {
-                                equipoEspecificacionService.crear(s);
-                            } catch (Exception ex) {
-                                warnings.append("Especificación upsert falló (comp ").append(s.getIdComponente())
-                                        .append("): ")
-                                        .append(ex.getMessage()).append("\n");
-                            }
-                        } catch (Exception ex) {
-                            warnings.append("Especificación actualización falló (comp ").append(s.getIdComponente())
-                                    .append("): ")
-                                    .append(ex.getMessage()).append("\n");
-                        }
-                    }
+                    equipoEspecificacionService.sincronizar(id, specs);
+                } else {
+                    // Si no se envía JSON, significa que se deben eliminar todas
+                    equipoEspecificacionService.sincronizar(id, Collections.emptyList());
                 }
             } catch (Exception parseEx) {
                 warnings.append("No se pudo leer especificaciones: ").append(parseEx.getMessage()).append("\n");
             }
 
-            // Especificaciones: eliminar
-            try {
-                if (especificacionesEliminarJson != null && !especificacionesEliminarJson.isBlank()) {
-                    // Se espera un array de objetos con idComponente
-                    class SpecDel {
-                        public Integer idComponente;
-                    }
-                    List<SpecDel> delSpecs = mapper.readValue(especificacionesEliminarJson,
-                            new TypeReference<List<SpecDel>>() {
-                            });
-                    for (SpecDel d : delSpecs) {
-                        try {
-                            equipoEspecificacionService.eliminar(id, d.idComponente);
-                        } catch (Exception ex) {
-                            warnings.append("No se pudo eliminar espec (comp ").append(d.idComponente).append("): ")
-                                    .append(ex.getMessage()).append("\n");
-                        }
-                    }
-                }
-            } catch (Exception parseEx) {
-                warnings.append("No se pudo leer lista de eliminaciones de especificaciones: ")
-                        .append(parseEx.getMessage()).append("\n");
-            }
-
-            // Instalaciones: upsert
+            // Sincronizar Instalaciones
             try {
                 if (instalacionesJson != null && !instalacionesJson.isBlank()) {
                     List<InstalacionAplicativoDTO.Request> installs = mapper.readValue(instalacionesJson,
                             new TypeReference<List<InstalacionAplicativoDTO.Request>>() {
                             });
-                    for (InstalacionAplicativoDTO.Request i : installs) {
-                        i.setIdEquipo(id);
-                        try {
-                            instalacionAplicativoService.actualizar(i);
-                        } catch (NotFoundException nf) {
-                            try {
-                                instalacionAplicativoService.crear(i);
-                            } catch (Exception ex) {
-                                warnings.append("Instalación upsert falló (app ").append(i.getIdAplicativo())
-                                        .append("): ")
-                                        .append(ex.getMessage()).append("\n");
-                            }
-                        } catch (Exception ex) {
-                            warnings.append("Instalación actualización falló (app ").append(i.getIdAplicativo())
-                                    .append("): ")
-                                    .append(ex.getMessage()).append("\n");
-                        }
-                    }
+                    instalacionAplicativoService.sincronizar(id, installs);
+                } else {
+                    // Si no se envía JSON, significa que se deben desactivar todas
+                    instalacionAplicativoService.sincronizar(id, Collections.emptyList());
                 }
             } catch (Exception parseEx) {
                 warnings.append("No se pudo leer instalaciones: ").append(parseEx.getMessage()).append("\n");
-            }
-
-            // Instalaciones: eliminar
-            try {
-                if (instalacionesEliminarJson != null && !instalacionesEliminarJson.isBlank()) {
-                    class InstDel {
-                        public Integer idAplicativo;
-                    }
-                    List<InstDel> delInsts = mapper.readValue(instalacionesEliminarJson,
-                            new TypeReference<List<InstDel>>() {
-                            });
-                    for (InstDel d : delInsts) {
-                        try {
-                            instalacionAplicativoService.eliminar(id, d.idAplicativo);
-                        } catch (Exception ex) {
-                            warnings.append("No se pudo eliminar instalación (app ").append(d.idAplicativo)
-                                    .append("): ")
-                                    .append(ex.getMessage()).append("\n");
-                        }
-                    }
-                }
-            } catch (Exception parseEx) {
-                warnings.append("No se pudo leer lista de eliminaciones de instalaciones: ")
-                        .append(parseEx.getMessage()).append("\n");
             }
 
             ra.addFlashAttribute("success", "Equipo actualizado correctamente.");
@@ -525,19 +533,19 @@ public class EquipoController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Archivo vacío"));
             }
             String original = file.getOriginalFilename();
-            String sanitized = (original == null ? "file" : original.replaceAll("[^A-Za-z0-9._-]", "_"));
-            String uid = java.util.UUID.randomUUID().toString();
+            String fileName = (original == null || original.isBlank()) ? "file" : original;
+
             Path base = Paths.get("src", "main", "resources", "static", "uploads", "equipos", subfolder);
             Files.createDirectories(base);
-            String flatName = uid + "__" + sanitized;
-            Path target = base.resolve(flatName);
+            // Guardar con el nombre original sin alterar
+            Path target = base.resolve(fileName);
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
 
             // Limpieza oportunista: eliminar archivos en tmp con más de 5 minutos
             if ("tmp".equals(subfolder)) {
                 cleanupTmpOlderThan(java.time.Duration.ofMinutes(5));
             }
-            String servedPath = "/uploads/equipos/" + subfolder + "/" + flatName;
+            String servedPath = "/uploads/equipos/" + subfolder + "/" + fileName;
             return ResponseEntity.ok(Map.of("storedPath", servedPath));
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -616,19 +624,47 @@ public class EquipoController {
     @PostMapping("/delete/{id}")
     @PreAuthorize("hasAuthority('EQUIPOS_ELIMINAR')")
     public String eliminarEquipo(@PathVariable Integer id, RedirectAttributes ra) {
+        String codigoEquipo = "ID " + id;
         try {
-            equipoService.delete(id);
-            ra.addFlashAttribute("success", "Equipo eliminado correctamente.");
-        } catch (Exception ex) {
-            ra.addFlashAttribute("error", ex.getMessage() != null ? ex.getMessage() : "No se pudo eliminar el equipo.");
+            EquipoDTO.Response equipoParaEliminar = equipoService.getById(id);
+            Integer idActivo = equipoParaEliminar.getIdActivo();
+            codigoEquipo = equipoParaEliminar.getCodigoEquipo();
+
+            StringBuilder warnings = new StringBuilder();
+
             try {
-                EquipoDTO.Response eq = equipoService.getById(id);
-                if (eq != null && eq.getCodigoEquipo() != null) {
-                    ra.addFlashAttribute("errorEquipoDeleteNombre", eq.getCodigoEquipo());
-                }
-            } catch (Exception ignored) {
+                equipoEspecificacionService.eliminarPorEquipo(id);
+            } catch (Exception ex) {
+                warnings.append("No se pudieron limpiar las especificaciones: ").append(ex.getMessage()).append("\n");
             }
+
+            try {
+                instalacionAplicativoService.desactivarPorEquipo(id);
+            } catch (Exception ex) {
+                warnings.append("No se pudieron desactivar las instalaciones: ").append(ex.getMessage()).append("\n");
+            }
+
+            equipoService.delete(id);
+            if (idActivo != null) {
+                try {
+                    activoService.delete(idActivo);
+                } catch (Exception exActivo) {
+                    warnings.append("Advertencia: No se pudo eliminar el activo asociado (ID: ").append(idActivo)
+                            .append("): ").append(exActivo.getMessage()).append("\n");
+                }
+            }
+
+            ra.addFlashAttribute("success", "El equipo '" + codigoEquipo + "' fue eliminado correctamente.");
+            if (warnings.length() > 0) {
+                ra.addFlashAttribute("warning", warnings.toString());
+            }
+        } catch (NotFoundException ex) {
+            ra.addFlashAttribute("error", "No se pudo eliminar: El equipo con ID " + id + " no fue encontrado.");
             ra.addFlashAttribute("errorEquipoDeleteId", id);
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "Error al eliminar el equipo '" + codigoEquipo + "': " + ex.getMessage());
+            ra.addFlashAttribute("errorEquipoDeleteId", id);
+            ra.addFlashAttribute("errorEquipoDeleteNombre", codigoEquipo);
         }
         return "redirect:/equipos/equipos";
     }

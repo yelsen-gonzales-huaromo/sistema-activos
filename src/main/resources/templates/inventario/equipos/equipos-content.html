@@ -2,404 +2,83 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <body th:fragment="content">
-    <div class="d-flex justify-content-between align-items-center mb-5">
-        <div>
-            <h1 class="mb-2 h2">Gestión de Equipos</h1>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
-                    <li class="breadcrumb-item"><a href="#">Inventario</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Equipos</li>
-                </ol>
-            </nav>
-        </div>
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1 class="mb-2 h2">Gestión de Equipos</h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a th:href="@{/home}">Inicio</a></li>
+          <li class="breadcrumb-item"><a href="#">Inventario</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Equipos</li>
+        </ol>
+      </nav>
     </div>
+  </div>
 
-    <div class="card" id="equipo-content-wrapper">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <div>
-                <h5 class="card-title mb-0">Listado de Equipos</h5>
-                <p class="mb-0 text-secondary small">Administra los equipos físicos asociados a activos.</p>
-            </div>
-            <div sec:authorize="hasAuthority('EQUIPOS_CREAR')">
-                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearEquipo">
-                    <i class="ti ti-plus me-1"></i> Nuevo Equipo
-                </button>
-            </div>
-        </div>
-        <div class="card-body">
-            <form id="filterForm" th:action="@{/equipos/equipos}" method="get" class="row g-3 py-2">
-                <div class="col-md-12 col-sm-12">
-                    <div class="input-group">
-                        <input type="text" class="form-control"
-                            placeholder="Buscar por código, serie, categoría, marca o modelo" th:value="${query}"
-                            name="query" id="searchInput">
-                        <button id="resetFiltersBtn" type="button" class="btn btn-outline-secondary"
-                            title="Refrescar filtros" aria-label="Refrescar filtros">
-                            <i class="ti ti-refresh"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <select class="form-select" id="oficina" name="oficina" data-choices>
-                        <option value="oficinas">Todos las oficinas</option>
-                        <option th:each="o : ${oficinas} ?: ${#lists.emptyList()}" th:value="${o.idOficina}"
-                            th:text="${o.nombreOficina}" th:selected="${oficinaId == o.idOficina}"></option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <select class="form-select" id="origen" name="origen" data-choices>
-                        <option value="origenes">Todos los origenes</option>
-                        <option th:each="orig : ${origenes} ?: ${#lists.emptyList()}" th:value="${orig.idOrigen}"
-                            th:text="${orig.nombreOrigen}" th:selected="${origenId == orig.idOrigen}"></option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <select class="form-select" id="estado" name="estado" data-choices>
-                        <option value="estados">Todos los estados</option>
-                        <option th:each="e : ${estadoEquipos} ?: ${#lists.emptyList()}" th:value="${e}" th:text="${e}"
-                            th:selected="${estado == e}"></option>
-                    </select>
-                </div>
-            </form>
-
-            <div id="equipo-list-container" class="pt-2">
-                <div th:replace="~{inventario/equipos/equipos-list :: equipoList}"></div>
-            </div>
-        </div>
+  <div class="card" id="equipo-content-wrapper">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="card-title mb-0">Listado de Equipos</h5>
+        <p class="mb-0 text-secondary small">Administra los equipos físicos asociados a activos.</p>
+      </div>
+      <div sec:authorize="hasAuthority('EQUIPOS_CREAR')">
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCrearEquipo">
+          <i class="ti ti-plus me-1"></i> Nuevo Equipo
+        </button>
+      </div>
     </div>
+    <div class="card-body">
+      <form id="filterForm" th:action="@{/equipos/equipos}" method="get" class="row g-3 py-2">
+        <div class="col-md-12 col-sm-12">
+          <div class="input-group">
+            <input type="text" class="form-control" placeholder="Buscar por código, serie, categoría, marca o modelo"
+              th:value="${query}" name="query" id="searchInput">
+            <button id="resetFiltersBtn" type="button" class="btn btn-outline-secondary" title="Refrescar filtros"
+              aria-label="Refrescar filtros">
+              <i class="ti ti-refresh"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" id="oficina" name="oficina" data-choices>
+            <option value="oficinas">Todos las oficinas</option>
+            <option th:each="o : ${oficinas} ?: ${#lists.emptyList()}" th:value="${o.idOficina}"
+              th:text="${o.nombreOficina}" th:selected="${oficinaId == o.idOficina}"></option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" id="origen" name="origen" data-choices>
+            <option value="origenes">Todos los origenes</option>
+            <option th:each="orig : ${origenes} ?: ${#lists.emptyList()}" th:value="${orig.idOrigen}"
+              th:text="${orig.nombreOrigen}" th:selected="${origenId == orig.idOrigen}"></option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" id="estado" name="estado" data-choices>
+            <option value="estados">Todos los estados</option>
+            <option th:each="e : ${estadoEquipos} ?: ${#lists.emptyList()}" th:value="${e}" th:text="${e}"
+              th:selected="${estado == e}"></option>
+          </select>
+        </div>
+      </form>
 
-    <!-- Modales de equipos -->
-    <div th:replace="~{inventario/equipos/modal/CrearModal :: modalCrearEquipo}"></div>
-    <div th:replace="~{inventario/equipos/modal/EditarModal :: modalEditarEquipo}"></div>
+      <div id="equipo-list-container" class="pt-2">
+        <div th:replace="~{inventario/equipos/equipos-list :: equipoList}"></div>
+      </div>
+    </div>
+  </div>
 
+  <!-- Modales de equipos -->
+  <div th:replace="~{inventario/equipos/modal/CrearModal :: modalCrearEquipo}"></div>
+  <div th:replace="~{inventario/equipos/modal/DetalleModal :: modalDetalleEquipo}"></div>
+  <div th:replace="~{inventario/equipos/modal/EditarModal :: modalEditarEquipo}"></div>
+  <div th:replace="~{inventario/equipos/modal/EliminarModal :: modalEliminarEquipo}"></div>
 
-    <!-- Scripts: inline como Aplicativos -->
-    <script src="/js/common/dropzone-helper.js"></script>
-    <script src="/js/formsData/form-equipo.js"></script>
-    
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        const listContainer = document.getElementById('equipo-list-container');
-        const searchInput = document.getElementById('searchInput');
-        const selectOficina = document.getElementById('oficina');
-        const selectOrigen = document.getElementById('origen');
-        const selectEstado = document.getElementById('estado');
-        const resetBtn = document.getElementById('resetFiltersBtn');
-        let debounceTimer;
-
-        const PAGE_SIZE_STORAGE_PREFIX = 'pageSize:';
-        function getPageKey() { return window.location.pathname; }
-        function getPreferredPageSize() {
-          const v = localStorage.getItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey());
-          const n = parseInt(v, 10);
-          return isNaN(n) ? null : n;
-        }
-        function setPreferredPageSize(size) {
-          const n = parseInt(size, 10);
-          if (!isNaN(n) && n > 0) localStorage.setItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey(), String(n));
-        }
-
-        function sanitizeUrlForHistory(href) {
-          const url = new URL(href, window.location.origin);
-          url.searchParams.delete('fragment');
-          return url.href;
-        }
-
-        function buildHref(overrides = {}) {
-          const u = new URL(window.location.href);
-          if (!u.pathname.endsWith('/equipos/equipos')) u.pathname = '/equipos/equipos';
-          const q = overrides.query !== undefined ? overrides.query : (searchInput ? searchInput.value : '');
-          const oficina = overrides.oficina !== undefined ? overrides.oficina : (selectOficina ? selectOficina.value : '');
-          const origen = overrides.origen !== undefined ? overrides.origen : (selectOrigen ? selectOrigen.value : '');
-          const estado = overrides.estado !== undefined ? overrides.estado : (selectEstado ? selectEstado.value : '');
-          const page = overrides.page !== undefined ? overrides.page : 0;
-          let size = overrides.size !== undefined ? overrides.size : (getPreferredPageSize() || (window.APP_CONFIG?.pagination?.defaultSize || 10));
-          if ((q || '').trim()) u.searchParams.set('query', (q || '').trim()); else u.searchParams.delete('query');
-          if ((oficina || '').trim() && oficina !== 'oficinas') u.searchParams.set('oficina', oficina); else u.searchParams.delete('oficina');
-          if ((origen || '').trim() && origen !== 'origenes') u.searchParams.set('origen', origen); else u.searchParams.delete('origen');
-          if ((estado || '').trim() && estado !== 'estados') u.searchParams.set('estado', estado); else u.searchParams.delete('estado');
-          u.searchParams.set('page', String(page));
-          u.searchParams.set('size', String(size));
-          return u.href;
-        }
-
-        function fetchEquipos(href) {
-          if (!listContainer) return;
-          listContainer.classList.add('loading');
-          const url = href + (href.includes('?') ? '&' : '?') + 'fragment=true';
-          fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then((res) => { if (!res.ok) throw new Error('Respuesta no OK'); return res.text(); })
-            .then((html) => {
-              listContainer.innerHTML = html;
-              if (window.reinitializeChoices) window.reinitializeChoices(listContainer);
-              const tooltipEls = listContainer.querySelectorAll('[data-tooltip="true"]');
-              [...tooltipEls].forEach(el => new bootstrap.Tooltip(el));
-              history.pushState(null, '', sanitizeUrlForHistory(href));
-            })
-            .catch((e) => {
-              console.error('Error al cargar equipos:', e);
-              listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar los equipos. Recarga la página.</div>';
-            })
-            .finally(() => listContainer.classList.remove('loading'));
-        }
-
-        // Búsqueda y filtros
-        if (searchInput) {
-          searchInput.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-              const href = buildHref({ query: searchInput.value, page: 0 });
-              fetchEquipos(href);
-            }, 350);
-          });
-        }
-        [selectOficina, selectOrigen, selectEstado].forEach((sel) => {
-          if (!sel) return;
-          sel.addEventListener('change', () => {
-            const href = buildHref({ page: 0 });
-            fetchEquipos(href);
-          });
-        });
-        if (resetBtn) {
-          resetBtn.addEventListener('click', () => {
-            if (searchInput) searchInput.value = '';
-            if (selectOficina) selectOficina.value = 'oficinas';
-            if (selectOrigen) selectOrigen.value = 'origenes';
-            if (selectEstado) selectEstado.value = 'estados';
-            const href = buildHref({ query: '', oficina: '', origen: '', estado: '', page: 0 });
-            fetchEquipos(href);
-          });
-        }
-
-        // Paginación y acciones delegadas
-        if (listContainer) {
-          listContainer.addEventListener('click', (e) => {
-            const pageLink = e.target.closest('a.page-link');
-            if (pageLink && !pageLink.closest('.disabled')) {
-              e.preventDefault();
-              const url = new URL(pageLink.href, window.location.origin);
-              const page = parseInt(url.searchParams.get('page') || '0', 10);
-              const size = parseInt(url.searchParams.get('size') || '10', 10);
-              setPreferredPageSize(size);
-              const href = buildHref({ page, size });
-              fetchEquipos(href);
-              return;
-            }
-
-            // Abrir modal Editar Equipo con contenido dinámico
-            const editBtn = e.target.closest('button.dropdown-item[data-bs-target="#modalEditarEquipo"][data-id]');
-            if (editBtn) {
-              e.preventDefault();
-              e.stopPropagation();
-              const id = editBtn.getAttribute('data-id');
-              const modalEl = document.getElementById('modalEditarEquipo');
-              const contentEl = document.getElementById('editar-equipo-contenido');
-              if (!id || !modalEl || !contentEl) return;
-              contentEl.innerHTML = '<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>';
-              fetch(`/equipos/equipos/editar/${id}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                .then(resp => { if (!resp.ok) throw new Error('Error HTTP ' + resp.status); return resp.text(); })
-                .then(html => {
-                  contentEl.innerHTML = html;
-                  if (typeof window.reinitializeChoices === 'function') { try { window.reinitializeChoices(modalEl); } catch (_) {} }
-                  if (window.EquipoForm && typeof window.EquipoForm.initEditar === 'function') { try { window.EquipoForm.initEditar(modalEl); } catch (_) {} }
-                  const m = bootstrap.Modal.getOrCreateInstance(modalEl);
-                  m.show();
-                })
-                .catch(err => {
-                  console.error('Error al cargar formulario de edición:', err);
-                  contentEl.innerHTML = '<div class="alert alert-danger">No se pudo cargar el formulario de edición.</div>';
-                });
-            }
-          });
-        }
-
-        // ----- Wizard & Form Crear (inline) -----
-        function reinitChoicesWithin(root) {
-          if (typeof window.reinitializeChoices === 'function') {
-            window.reinitializeChoices(root);
-          }
-        }
-
-        function setupDropzones(modalEl) {
-          if (window.DropzoneHelper && typeof window.DropzoneHelper.initUploadInputs === 'function') {
-            const config = {
-              imagen: { acceptedFiles: 'image/*' },
-              documento: { acceptedFiles: '.pdf,.doc,.docx,.xlsx,.ppt,.pptx,image/*' }
-            };
-            try { window.DropzoneHelper.initUploadInputs(modalEl, config); } catch (e) { console.warn('Dropzone Equipos:', e); }
-          }
-        }
-
-        function validateRequiredFields(stepEl) {
-          const inputs = stepEl ? stepEl.querySelectorAll('input[required], select[required], textarea[required]') : [];
-          let valid = true;
-          inputs.forEach((el) => {
-            const isValid = !!(el.value || '').trim();
-            if (!isValid) { valid = false; el.classList.add('is-invalid'); }
-            else { el.classList.remove('is-invalid'); }
-          });
-          return valid;
-        }
-
-        function getWizardStruct(modalEl) {
-          // Importante: los <section> de contenido del wizard están FUERA de #wizardProEquipo.
-          // Por eso, buscamos tanto los indicadores como las secciones dentro del modal completo.
-          const indicators = modalEl.querySelectorAll('.wizard-steps [data-target]');
-          const steps = [...indicators]
-            .map(ind => modalEl.querySelector('#' + ind.getAttribute('data-target')))
-            .filter(Boolean);
-          return { steps, indicators };
-        }
-
-        function initCrearWizard(modalEl) {
-          const wizardEl = modalEl.querySelector('#wizardProEquipo');
-          if (!wizardEl) return;
-          const { steps, indicators } = getWizardStruct(modalEl);
-          const btnPrev = modalEl.querySelector('#btnWizardPrevEquipo');
-          const btnNext = modalEl.querySelector('#btnWizardNextEquipo');
-          const formEl = modalEl.querySelector('form');
-          let current = 0;
-
-          function render() {
-            steps.forEach((s, i) => s.style.display = i === current ? '' : 'none');
-            indicators.forEach((ind, i) => ind.classList.toggle('is-active', i === current));
-            if (btnPrev) btnPrev.disabled = current === 0;
-            if (btnNext) {
-              const isLast = current === steps.length - 1;
-              btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
-            }
-          }
-          function goTo(idx) { current = Math.max(0, Math.min(idx, steps.length - 1)); render(); }
-
-          if (btnPrev) btnPrev.addEventListener('click', () => goTo(current - 1));
-          if (btnNext) btnNext.addEventListener('click', () => {
-            const isLast = current === steps.length - 1;
-            if (!isLast) {
-              // Validar los campos requeridos del paso actual antes de avanzar (como en Aplicativos)
-              const ok = validateRequiredFields(steps[current]);
-              if (!ok) {
-                const firstInvalid = steps[current].querySelector('.is-invalid');
-                if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
-                return;
-              }
-              goTo(current + 1);
-            } else {
-              // Validar último paso y enviar
-              const ok = validateRequiredFields(steps[current]);
-              if (!ok) {
-                const firstInvalid = steps[current].querySelector('.is-invalid');
-                if (firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
-                return;
-              }
-              serializeCrear(modalEl);
-              if (formEl) formEl.submit();
-            }
-          });
-
-          goTo(0);
-        }
-
-        // Inicializa el wizard al mostrar el modal de creación
-        const modalCrearEl = document.getElementById('modalCrearEquipo');
-        if (modalCrearEl) {
-            modalCrearEl.addEventListener('show.bs.modal', function () {
-                if (window.EquipoForm && typeof window.EquipoForm.initCrear === 'function') {
-                    window.EquipoForm.initCrear(modalCrearEl);
-                }
-            });
-        }
-
-        function ensureHiddenInput(formEl, name) {
-          let input = formEl.querySelector(`input[name="${name}"]`);
-          if (!input) { input = document.createElement('input'); input.type = 'hidden'; input.name = name; formEl.appendChild(input); }
-          return input;
-        }
-
-        function setupDynamicList(modalEl, listSelector, itemSelector, addBtnSelector, removeBtnAttr, fieldsMapFn) {
-          const listEl = modalEl.querySelector(listSelector);
-          if (!listEl) return { getData: () => [], getRemoved: () => [] };
-          let templateEl = null;
-          const templateCandidate = listEl.querySelector(itemSelector + '[data-index="__index__"]') ||
-            [...listEl.querySelectorAll(itemSelector)].find(el => (el.getAttribute('data-index') || '').includes('__index__')) ||
-            [...listEl.querySelectorAll(itemSelector)].find(el => el.querySelector('[name*="__index__"]'));
-          if (templateCandidate) { templateEl = templateCandidate.cloneNode(true); templateCandidate.remove(); }
-          const removed = [];
-          function applyIndex(el, index) {
-            el.setAttribute('data-index', String(index));
-            el.querySelectorAll('[name]').forEach(n => {
-              const name = n.getAttribute('name'); if (!name) return; n.setAttribute('name', name.replace('__index__', String(index))); });
-          }
-          function addItem() {
-            if (!templateEl) return; const index = listEl.querySelectorAll(itemSelector).length; const item = templateEl.cloneNode(true);
-            applyIndex(item, index);
-            item.querySelectorAll('input,select,textarea').forEach(el => el.value = '');
-            const btnRemove = item.querySelector('[' + removeBtnAttr + ']');
-            if (btnRemove) btnRemove.addEventListener('click', () => { const idInput = item.querySelector('[name*="idComponente"], [name*="idAplicativo"]'); const idVal = idInput ? parseInt(idInput.value || '0', 10) : 0; if (idVal) removed.push(idVal); item.remove(); });
-            listEl.appendChild(item); reinitChoicesWithin(item);
-          }
-          const btnAdd = modalEl.querySelector(addBtnSelector);
-          if (btnAdd) btnAdd.addEventListener('click', addItem);
-          listEl.querySelectorAll(itemSelector).forEach(item => {
-            const btnRemove = item.querySelector('[' + removeBtnAttr + ']');
-            if (btnRemove) btnRemove.addEventListener('click', () => { const idInput = item.querySelector('[name*="idComponente"], [name*="idAplicativo"]'); const idVal = idInput ? parseInt(idInput.value || '0', 10) : 0; if (idVal) removed.push(idVal); item.remove(); });
-          });
-          // No depender de IDs: considerar objetos válidos si tienen algún campo con contenido
-          return {
-            getData: () => [...listEl.querySelectorAll(itemSelector)]
-              .map(fieldsMapFn)
-              .filter(x => {
-                if (!x) return false;
-                return Object.values(x).some(v => {
-                  if (v === null || v === undefined) return false;
-                  const s = typeof v === 'string' ? v.trim() : String(v);
-                  return s.length > 0 && s !== '0';
-                });
-              }),
-            getRemoved: () => removed.slice()
-          };
-        }
-
-        // Helper: obtener el texto visible de una opción seleccionada o el valor del input
-        function getSelectedTextFrom(item, selector) {
-          const el = item.querySelector(selector);
-          if (!el) return '';
-          if (el.tagName === 'SELECT') {
-            const opt = el.options[el.selectedIndex];
-            return (opt && opt.text ? opt.text : '').trim();
-          }
-          return (el.value || '').trim();
-        }
-
-        function serializeCrear(modalEl) {
-          const formEl = modalEl.querySelector('form'); if (!formEl) return;
-          const espec = setupDynamicList(
-            modalEl,
-            '[data-spec-list]', '[data-spec-item]', '[data-add-spec]', 'data-remove-spec',
-            (item) => ({
-              // Permitir trabajar sin ID: enviar también nombres legibles
-              idCategoriaComponente: item.querySelector('[name*="idCategoriaComponente"]') ? parseInt(item.querySelector('[name*="idCategoriaComponente"]').value || '0', 10) : null,
-              categoriaNombre: getSelectedTextFrom(item, '[name*="idCategoriaComponente"]'),
-
-              idComponente: item.querySelector('[name*="idComponente"]') ? parseInt(item.querySelector('[name*="idComponente"]').value || '0', 10) : null,
-              componenteNombre: getSelectedTextFrom(item, '[name*="idComponente"]')
-            })
-          ).getData();
-          const apps = setupDynamicList(
-            modalEl,
-            '[data-app-list]', '[data-app-item]', '[data-add-app]', 'data-remove-app',
-            (item) => ({
-              idAplicativo: item.querySelector('[name*="idAplicativo"]') ? parseInt(item.querySelector('[name*="idAplicativo"]').value || '0', 10) : null,
-              aplicativoNombre: getSelectedTextFrom(item, '[name*="idAplicativo"]'),
-              versionInstalacion: (item.querySelector('[name*="versionInstalacion"]')?.value || '').trim()
-            })
-          ).getData();
-          ensureHiddenInput(formEl, 'especificacionesJson').value = JSON.stringify(espec);
-          ensureHiddenInput(formEl, 'instalacionesJson').value = JSON.stringify(apps);
-        }
-
-      });
-    </script>
+  <!-- Scripts específicos del módulo de Equipos -->
+  <script src="/js/common/dropzone-helper.js"></script>
+  <script src="/js/formsData/form-equipo.js"></script>
+  <script src="/js/modules/equipos-ui.js"></script>
+  <script src="/js/common/file-previewer.js"></script>
 
 </body>
 

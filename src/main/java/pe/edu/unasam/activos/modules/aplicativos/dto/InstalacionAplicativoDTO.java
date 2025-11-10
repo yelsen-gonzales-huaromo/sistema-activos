@@ -1,6 +1,5 @@
 package pe.edu.unasam.activos.modules.aplicativos.dto;
 
-import jakarta.validation.constraints.*;
 import lombok.*;
 import pe.edu.unasam.activos.common.enums.EstadoInstalacion;
 
@@ -13,22 +12,9 @@ public class InstalacionAplicativoDTO {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Request {
-
-        @NotNull(message = "El equipo es obligatorio")
         private Integer idEquipo;
-
-        @NotNull(message = "El aplicativo es obligatorio")
+        private Integer idLicencia;
         private Integer idAplicativo;
-
-        @Size(max = 20, message = "La versión no debe exceder 20 caracteres")
-        private String versionInstalacion;
-
-        @NotNull(message = "La fecha de instalación es obligatoria")
-        @PastOrPresent(message = "La fecha de instalación no puede ser futura")
-        private LocalDate fechaInstalacion;
-
-        @NotNull(message = "El estado de instalación es obligatorio")
-        private EstadoInstalacion estadoInstalacion;
     }
 
     @Data
@@ -38,8 +24,9 @@ public class InstalacionAplicativoDTO {
     public static class Response {
         private Integer idEquipo;
         private String nombreEquipo;
-        private Integer idAplicativo;
-        private String nombreAplicativo;
+        private Integer idLicencia;
+        private Integer idAplicativo; // derivado desde la licencia
+        private String nombreAplicativo; // derivado desde la licencia
         private String versionInstalacion;
         private LocalDate fechaInstalacion;
         private EstadoInstalacion estadoInstalacion;

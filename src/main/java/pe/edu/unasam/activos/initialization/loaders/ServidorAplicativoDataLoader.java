@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 
 @Component
-@Order(30)
+@Order(33)
 @RequiredArgsConstructor
 public class ServidorAplicativoDataLoader extends AbstractDataLoader {
 

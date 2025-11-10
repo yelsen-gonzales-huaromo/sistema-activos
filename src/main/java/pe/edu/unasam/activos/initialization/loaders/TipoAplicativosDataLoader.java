@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(21)
+@Order(20)
 @RequiredArgsConstructor
 public class TipoAplicativosDataLoader extends AbstractDataLoader {
 
@@ -32,16 +32,20 @@ public class TipoAplicativosDataLoader extends AbstractDataLoader {
         List<TipoAplicativo> tipos = new ArrayList<>();
 
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Sistema Operativo").requiereLicencia(true).build());
-        tipos.add(TipoAplicativo.builder().tipoAplicativo("Base de Datos").requiereLicencia(false).build());
+        // Bases de Datos: se asignarán licencias a las propietarias y 'Open Source' a las libres
+        tipos.add(TipoAplicativo.builder().tipoAplicativo("Base de Datos").requiereLicencia(true).build());
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Ofimática").requiereLicencia(true).build());
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Antivirus").requiereLicencia(true).build());
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Navegador").requiereLicencia(false).build());
-        tipos.add(TipoAplicativo.builder().tipoAplicativo("Utilidad").requiereLicencia(false).build());
-        tipos.add(TipoAplicativo.builder().tipoAplicativo("Desarrollo").requiereLicencia(false).build());
+        // Utilidades: mezclar propietarias (TeamViewer/AnyDesk) y libres (7-Zip/VLC)
+        tipos.add(TipoAplicativo.builder().tipoAplicativo("Utilidad").requiereLicencia(true).build());
+        // Desarrollo: mezclar propietarias (IntelliJ/Visual Studio) y libres (VSCode/Eclipse/Git)
+        tipos.add(TipoAplicativo.builder().tipoAplicativo("Desarrollo").requiereLicencia(true).build());
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Virtualización").requiereLicencia(true).build());
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Seguridad").requiereLicencia(true).build());
-        tipos.add(TipoAplicativo.builder().tipoAplicativo("Gestión Académica").requiereLicencia(true).build());
-        tipos.add(TipoAplicativo.builder().tipoAplicativo("ERP/Administrativo").requiereLicencia(true).build());
+        // Sistemas institucionales UNASAM no requieren licencia por equipo
+        tipos.add(TipoAplicativo.builder().tipoAplicativo("Gestión Académica").requiereLicencia(false).build());
+        tipos.add(TipoAplicativo.builder().tipoAplicativo("ERP/Administrativo").requiereLicencia(false).build());
         tipos.add(TipoAplicativo.builder().tipoAplicativo("Middleware").requiereLicencia(false).build());
 
         tipoAplicativoRepository.saveAll(tipos);

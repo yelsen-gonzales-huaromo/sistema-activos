@@ -16,7 +16,7 @@ import pe.edu.unasam.activos.modules.sistema.repository.RolRepository;
 import java.time.LocalTime;
 
 @Component
-@Order(8)
+@Order(7)
 @RequiredArgsConstructor
 public class UsuarioDataLoader extends AbstractDataLoader {
     

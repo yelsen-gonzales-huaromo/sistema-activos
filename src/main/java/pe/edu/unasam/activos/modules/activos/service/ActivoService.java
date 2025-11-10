@@ -69,6 +69,9 @@ public class ActivoService {
         entity.setFechaAdquisicion(request.getFechaAdquisicion());
         entity.setFechaExpiracion(request.getFechaExpiracion());
         entity.setPrecioActivo(request.getPrecioActivo());
+        
+        // Si la ruta viene vacía, se interpreta como eliminación del archivo.
+        // trimToNull se encarga de convertir strings vacíos a null.
         entity.setRutaDocumento(trimToNull(request.getRutaDocumento()));
         entity.setRutaImagen(trimToNull(request.getRutaImagen()));
 

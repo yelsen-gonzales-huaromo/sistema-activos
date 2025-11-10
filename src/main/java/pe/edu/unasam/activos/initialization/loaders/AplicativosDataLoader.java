@@ -1,8 +1,10 @@
 package pe.edu.unasam.activos.initialization.loaders;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import pe.edu.unasam.activos.common.enums.EstadoAplicativo;
 import pe.edu.unasam.activos.initialization.AbstractDataLoader;
 import pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo;
@@ -11,24 +13,21 @@ import pe.edu.unasam.activos.modules.aplicativos.repository.AplicativoRepository
 import pe.edu.unasam.activos.modules.aplicativos.repository.TipoAplicativoRepository;
 import pe.edu.unasam.activos.modules.activos.domain.Activo;
 import pe.edu.unasam.activos.modules.activos.repository.ActivoRepository;
-import pe.edu.unasam.activos.modules.ubicaciones.domain.Origen;
-import pe.edu.unasam.activos.modules.ubicaciones.repository.OrigenRepository;
-import pe.edu.unasam.activos.modules.proveedores.domain.Proveedor;
-import pe.edu.unasam.activos.modules.proveedores.repository.ProveedorRepository;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(27)
+@Order(28)
 @RequiredArgsConstructor
+@Slf4j
 public class AplicativosDataLoader extends AbstractDataLoader {
 
         private final AplicativoRepository aplicativoRepository;
         private final TipoAplicativoRepository tipoAplicativoRepository;
         private final ActivoRepository activoRepository;
-        private final OrigenRepository origenRepository;
-        private final ProveedorRepository proveedorRepository;
 
         @Override
         protected String getLoaderName() {
@@ -41,32 +40,23 @@ public class AplicativosDataLoader extends AbstractDataLoader {
         }
 
         @Override
+        @Transactional
         protected void loadData() {
                 List<Aplicativo> aplicativos = new ArrayList<>();
-                // Primero: sembrar Activos con su Origen y Proveedor si no existen
-                List<Activo> activosSemilla = seedActivosConOrigenProveedor();
-                // Seleccionar un activo base para asociar inicialmente a los aplicativos
-                // creados
-                Activo activoBase = activosSemilla.stream().findFirst().orElseGet(this::ensureActivoBase);
-
-                // Obtener tipos de aplicativo
-                TipoAplicativo tipoSO = tipoAplicativoRepository.findByTipoAplicativo("Sistema Operativo").orElse(null);
-                TipoAplicativo tipoDB = tipoAplicativoRepository.findByTipoAplicativo("Base de Datos").orElse(null);
-                TipoAplicativo tipoOfimatica = tipoAplicativoRepository.findByTipoAplicativo("Ofimática").orElse(null);
-                TipoAplicativo tipoAntivirus = tipoAplicativoRepository.findByTipoAplicativo("Antivirus").orElse(null);
-                TipoAplicativo tipoNavegador = tipoAplicativoRepository.findByTipoAplicativo("Navegador").orElse(null);
-                TipoAplicativo tipoUtilidad = tipoAplicativoRepository.findByTipoAplicativo("Utilidad").orElse(null);
-                TipoAplicativo tipoDesarrollo = tipoAplicativoRepository.findByTipoAplicativo("Desarrollo")
-                                .orElse(null);
-                TipoAplicativo tipoVirtualizacion = tipoAplicativoRepository.findByTipoAplicativo("Virtualización")
-                                .orElse(null);
-                TipoAplicativo tipoSeguridad = tipoAplicativoRepository.findByTipoAplicativo("Seguridad").orElse(null);
-                TipoAplicativo tipoAcademico = tipoAplicativoRepository.findByTipoAplicativo("Gestión Académica")
-                                .orElse(null);
-                TipoAplicativo tipoERP = tipoAplicativoRepository.findByTipoAplicativo("ERP/Administrativo")
-                                .orElse(null);
-                TipoAplicativo tipoMiddleware = tipoAplicativoRepository.findByTipoAplicativo("Middleware")
-                                .orElse(null);
+                Activo activoBase = ensureActivoBase();
+                // Obtener o crear tipos de aplicativo de forma segura
+                TipoAplicativo tipoSO = getOrCreateTipo("Sistema Operativo", true);
+                TipoAplicativo tipoDB = getOrCreateTipo("Base de Datos", true);
+                TipoAplicativo tipoOfimatica = getOrCreateTipo("Ofimática", true);
+                TipoAplicativo tipoAntivirus = getOrCreateTipo("Antivirus", true);
+                TipoAplicativo tipoNavegador = getOrCreateTipo("Navegador", false);
+                TipoAplicativo tipoUtilidad = getOrCreateTipo("Utilidad", false);
+                TipoAplicativo tipoDesarrollo = getOrCreateTipo("Desarrollo", false);
+                TipoAplicativo tipoVirtualizacion = getOrCreateTipo("Virtualización", false);
+                TipoAplicativo tipoSeguridad = getOrCreateTipo("Seguridad", true);
+                TipoAplicativo tipoAcademico = getOrCreateTipo("Gestión Académica", false);
+                TipoAplicativo tipoERP = getOrCreateTipo("ERP/Administrativo", true);
+                TipoAplicativo tipoMiddleware = getOrCreateTipo("Middleware", false);
 
                 // ==================== SISTEMAS OPERATIVOS ====================
 
@@ -78,7 +68,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("21H2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -89,7 +79,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("23H2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -99,7 +89,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("22H2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -109,7 +99,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("22.04 LTS")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -120,7 +110,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("22.04 LTS")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -130,7 +120,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("9")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -141,7 +131,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("12 Bookworm")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSO)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== BASES DE DATOS ====================
@@ -154,7 +144,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("16.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDB)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -165,7 +155,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("8.2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDB)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -175,7 +165,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("11.2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDB)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -186,7 +176,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("16.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDB)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -197,7 +187,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("7.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDB)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -207,7 +197,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("7.2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDB)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== OFIMÁTICA ====================
@@ -220,7 +210,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2024")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoOfimatica)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -230,7 +220,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2021")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoOfimatica)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -240,7 +230,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("7.6")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoOfimatica)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -251,7 +241,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2024.001")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoOfimatica)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -262,7 +252,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2024.001")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoOfimatica)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== ANTIVIRUS Y SEGURIDAD ====================
@@ -275,7 +265,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("10.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAntivirus)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -285,7 +275,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("11.8")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAntivirus)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -295,7 +285,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2024")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAntivirus)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -305,7 +295,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("7.2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSeguridad)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -315,7 +305,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("20.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoSeguridad)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== NAVEGADORES ====================
@@ -327,7 +317,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("120.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoNavegador)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -337,7 +327,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("121.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoNavegador)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -348,7 +338,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("120.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoNavegador)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== UTILIDADES ====================
@@ -360,7 +350,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("6.24")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoUtilidad)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -370,7 +360,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("23.01")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoUtilidad)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -380,7 +370,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("15.48")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoUtilidad)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -390,7 +380,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("8.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoUtilidad)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -400,7 +390,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("3.0.20")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoUtilidad)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== DESARROLLO ====================
@@ -412,7 +402,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.85")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -422,7 +412,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2023.3")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -432,7 +422,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2023-12")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -442,7 +432,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("17.8")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -452,7 +442,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2.43")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -462,7 +452,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("20.10 LTS")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -472,7 +462,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("3.12")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -482,7 +472,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("4.26")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -492,7 +482,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("10.20")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoDesarrollo)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== VIRTUALIZACIÓN ====================
@@ -504,7 +494,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("8.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoVirtualizacion)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -514,7 +504,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("8.0 U1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoVirtualizacion)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -524,7 +514,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2022")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoVirtualizacion)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -534,7 +524,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("7.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoVirtualizacion)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -544,7 +534,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("8.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoVirtualizacion)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== MIDDLEWARE ====================
@@ -556,7 +546,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("10.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoMiddleware)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -567,7 +557,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2.4.58")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoMiddleware)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -577,7 +567,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.25")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoMiddleware)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -588,7 +578,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("10.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoMiddleware)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== SISTEMAS ACADÉMICOS UNASAM ====================
@@ -601,7 +591,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("3.5.2")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -612,7 +602,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("4.1.7")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -623,7 +613,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2.8.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -634,7 +624,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.9.3")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -645,7 +635,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.5.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -655,7 +645,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2.1.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -666,6 +656,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("3.2.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoAcademico)
+                                .activo(activoBase)
                                 .build());
 
                 // ==================== SISTEMAS ADMINISTRATIVOS/ERP ====================
@@ -678,6 +669,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("3.2.1")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -688,6 +680,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2.5.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -697,6 +690,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.3.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -706,6 +700,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.4.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -715,6 +710,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.2.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -724,7 +720,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("2.1.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -734,7 +730,7 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.2.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
-                                .requiereLicencia(false)
+                                .activo(activoBase)
                                 .build());
 
                 aplicativos.add(Aplicativo.builder()
@@ -744,101 +740,35 @@ public class AplicativosDataLoader extends AbstractDataLoader {
                                 .versionActual("1.0.0")
                                 .estadoAplicativo(EstadoAplicativo.ACTIVO)
                                 .tipoAplicativo(tipoERP)
-                                .requiereLicencia(true)
+                                .activo(activoBase)
                                 .build());
 
-                for (Aplicativo ap : aplicativos) {
-                        ap.setActivo(activoBase);
-                }
                 aplicativoRepository.saveAll(aplicativos);
+                log.info("Aplicativos sembrados: {}", aplicativos.size());
         }
 
         // La bandera requiereLicencia ahora se define explícitamente en cada builder.
+    private Activo ensureActivoBase() {
+        // Busca un activo base específico para aplicativos. Si no existe, crea uno genérico sin dependencias.
+        return activoRepository.findAll().stream()
+                .filter(a -> "ACTIVO_BASE_APLICATIVOS".equalsIgnoreCase(String.valueOf(a.getObservaciones())))
+                .findFirst()
+                .orElseGet(() -> activoRepository.findAll().stream().findFirst()
+                        .orElseGet(() -> {
+                            Activo nuevo = Activo.builder()
+                                    .fechaAdquisicion(LocalDate.now().minusMonths(6))
+                                    .precioActivo(BigDecimal.ZERO)
+                                    .observaciones("ACTIVO_BASE_APLICATIVOS")
+                                    .build();
+                            return activoRepository.save(nuevo);
+                        }));
+    }
 
-        private Activo ensureActivoBase() {
-                return activoRepository.findAll().stream().findFirst().orElseGet(() -> {
-                        // Crear un activo base con asociaciones si es posible
-                        Origen origenCompra = origenRepository.findByNombreOrigen("Compra").orElse(null);
-                        Proveedor proveedorMicrosoft = findProveedorByNombre("Microsoft Perú");
-                        Activo nuevo = Activo.builder()
-                                        .fechaAdquisicion(java.time.LocalDate.now().minusMonths(6))
-                                        .fechaExpiracion(null)
-                                        .precioActivo(java.math.BigDecimal.ZERO)
-                                        .observaciones("Activo base para aplicativos iniciales")
-                                        .rutaDocumento(null)
-                                        .rutaImagen(null)
-                                        .origen(origenCompra)
-                                        .proveedor(proveedorMicrosoft)
-                                        .build();
-                        return activoRepository.save(nuevo);
-                });
-        }
-
-        private List<Activo> seedActivosConOrigenProveedor() {
-                // Si ya existen activos, devolverlos y no sembrar nuevamente
-                if (activoRepository.count() > 0) {
-                        return activoRepository.findAll();
-                }
-
-                Origen origenCompra = origenRepository.findByNombreOrigen("Compra").orElse(null);
-                Origen origenDonacion = origenRepository.findByNombreOrigen("Donación").orElse(null);
-
-                Proveedor proveedorMicrosoft = findProveedorByNombre("Microsoft Perú");
-                Proveedor proveedorOracle = findProveedorByNombre("Oracle Perú");
-                Proveedor proveedorEset = findProveedorByNombre("ESET Latinoamérica");
-                Proveedor proveedorClaro = findProveedorByNombre("Claro Perú");
-
-                List<Activo> activos = new ArrayList<>();
-                activos.add(Activo.builder()
-                                .fechaAdquisicion(java.time.LocalDate.now().minusMonths(12))
-                                .fechaExpiracion(null)
-                                .precioActivo(new java.math.BigDecimal("15000.00"))
-                                .observaciones("Licencias y suscripciones Microsoft para aplicativos y sistemas")
-                                .rutaDocumento(null)
-                                .rutaImagen(null)
-                                .origen(origenCompra)
-                                .proveedor(proveedorMicrosoft)
-                                .build());
-
-                activos.add(Activo.builder()
-                                .fechaAdquisicion(java.time.LocalDate.now().minusMonths(18))
-                                .fechaExpiracion(null)
-                                .precioActivo(new java.math.BigDecimal("22000.00"))
-                                .observaciones("Soporte y licencias Oracle para base de datos empresarial")
-                                .rutaDocumento(null)
-                                .rutaImagen(null)
-                                .origen(origenCompra)
-                                .proveedor(proveedorOracle)
-                                .build());
-
-                activos.add(Activo.builder()
-                                .fechaAdquisicion(java.time.LocalDate.now().minusMonths(8))
-                                .fechaExpiracion(null)
-                                .precioActivo(new java.math.BigDecimal("9000.00"))
-                                .observaciones("Licencias de seguridad endpoint corporativa")
-                                .rutaDocumento(null)
-                                .rutaImagen(null)
-                                .origen(origenCompra)
-                                .proveedor(proveedorEset)
-                                .build());
-
-                activos.add(Activo.builder()
-                                .fechaAdquisicion(java.time.LocalDate.now().minusMonths(10))
-                                .fechaExpiracion(null)
-                                .precioActivo(new java.math.BigDecimal("12000.00"))
-                                .observaciones("Servicios cloud y comunicaciones institucionales")
-                                .rutaDocumento(null)
-                                .rutaImagen(null)
-                                .origen(origenDonacion != null ? origenDonacion : origenCompra)
-                                .proveedor(proveedorClaro)
-                                .build());
-
-                return activoRepository.saveAll(activos);
-        }
-
-        private Proveedor findProveedorByNombre(String nombre) {
-                // No hay método exacto por nombre; se usa búsqueda parcial
-                return proveedorRepository.findByNombreProveedorContainingIgnoreCase(nombre)
-                                .stream().findFirst().orElse(null);
-        }
+    private TipoAplicativo getOrCreateTipo(String nombre, boolean requiereLicenciaDefault) {
+        return tipoAplicativoRepository.findByTipoAplicativo(nombre)
+                .orElseGet(() -> tipoAplicativoRepository.save(TipoAplicativo.builder()
+                        .tipoAplicativo(nombre)
+                        .requiereLicencia(requiereLicenciaDefault)
+                        .build()));
+    }
 }

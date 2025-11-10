@@ -352,7 +352,7 @@
         .then(html => {
           detalleContenido.innerHTML = html;
           try { if (window.reinitializeChoices) window.reinitializeChoices(detalleContenido); } catch (_) { /* noop */ }
-          // Enlazar acciones de detalle (copiar y preview)
+          // Enlazar acciones de detalle (copiar)
           wireDetalleActions(detalleContenido);
           // Inicializar previsualización inline dentro del tab "Activo"
           try { initInlinePreview(detalleContenido); } catch (_) { /* noop */ }
@@ -362,98 +362,6 @@
           detalleContenido.innerHTML = `<div class="alert alert-danger">No se pudo cargar el detalle.</div>`;
         });
     });
-  }
-
-  // Inicializa la previsualización inline (imagen / documento) dentro del modal de detalle
-  function initInlinePreview(root) {
-    const container = root.querySelector('#licenciaInlinePreviewContainer');
-    if (!container) return;
-
-    const zoomOut = root.querySelector('#inlinePreviewZoomOut');
-    const zoomIn = root.querySelector('#inlinePreviewZoomIn');
-    const fitBtn = root.querySelector('#inlinePreviewFit');
-    const rotateBtn = root.querySelector('#inlinePreviewRotate');
-    const openNew = root.querySelector('#inlinePreviewOpenNew');
-    const download = root.querySelector('#inlinePreviewDownload');
-
-    let scale = 1;
-    let rotation = 0;
-    let currentType = null; // 'image' | 'doc'
-
-    function clear() { container.innerHTML = ''; }
-    function setToolbarFor(type) {
-      const enableImage = type === 'image';
-      [zoomOut, zoomIn, fitBtn, rotateBtn].forEach(btn => { if (btn) btn.disabled = !enableImage; });
-    }
-
-    function renderImage(url) {
-      clear();
-      const wrap = document.createElement('div');
-      wrap.className = 'd-flex justify-content-center align-items-center p-3';
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = 'Previsualización';
-      img.className = 'img-fluid rounded shadow-sm';
-      img.style.transition = 'transform 0.15s ease-in-out';
-      wrap.appendChild(img);
-      container.appendChild(wrap);
-
-      // Controles
-      scale = 1; rotation = 0;
-      function applyTransform() { img.style.transform = `scale(${scale}) rotate(${rotation}deg)`; }
-      zoomIn && (zoomIn.onclick = () => { scale = Math.min(scale + 0.1, 5); applyTransform(); });
-      zoomOut && (zoomOut.onclick = () => { scale = Math.max(scale - 0.1, 0.2); applyTransform(); });
-      fitBtn && (fitBtn.onclick = () => { scale = 1; rotation = 0; applyTransform(); });
-      rotateBtn && (rotateBtn.onclick = () => { rotation = (rotation + 90) % 360; applyTransform(); });
-    }
-
-    function renderDoc(url) {
-      clear();
-      const isPdf = /\.pdf($|\?)/i.test(url);
-      const src = isPdf ? url : ('https://view.officeapps.live.com/op/view.aspx?src=' + encodeURIComponent(new URL(url, window.location.origin).href));
-      const ratio = document.createElement('div');
-      ratio.className = 'ratio ratio-16x9';
-      const iframe = document.createElement('iframe');
-      iframe.className = 'w-100 h-100 border-0';
-      iframe.src = src;
-      iframe.setAttribute('allowfullscreen', '');
-      ratio.appendChild(iframe);
-      container.appendChild(ratio);
-
-      // Desactivar controles de imagen para documentos
-      [zoomOut, zoomIn, fitBtn, rotateBtn].forEach(btn => { if (btn) btn.onclick = null; });
-    }
-
-    function render(type, url) {
-      currentType = type;
-      setToolbarFor(type);
-      if (openNew) openNew.href = url || '#';
-      if (download) download.href = url || '#';
-      if (type === 'image') renderImage(url); else renderDoc(url);
-    }
-
-    // Carga automática (prioriza documento, luego imagen) desde data-attributes
-    const defaultUrlImage = container.getAttribute('data-img-url');
-    const defaultUrlDoc = container.getAttribute('data-doc-url');
-    if (defaultUrlDoc) render('doc', defaultUrlDoc);
-    else if (defaultUrlImage) render('image', defaultUrlImage);
-    else {
-      clear();
-      container.innerHTML = '<div class="text-muted p-4">Sin contenido para previsualizar.</div>';
-      setToolbarFor(null);
-    }
-
-    // También inicializar al cambiar al tab "Activo"
-    const tabBtn = root.querySelector('#tab-activo-btn');
-    if (tabBtn) {
-      tabBtn.addEventListener('shown.bs.tab', function () {
-        const hasContent = container.children.length > 0;
-        if (!hasContent) {
-          if (defaultUrlDoc) render('doc', defaultUrlDoc);
-          else if (defaultUrlImage) render('image', defaultUrlImage);
-        }
-      });
-    }
   }
 
   // Función reutilizable para abrir el visor de archivos (imagen / documento)

@@ -1,5 +1,7 @@
 package pe.edu.unasam.activos.modules.equipos.dto;
 
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.*;
 import lombok.*;
 import pe.edu.unasam.activos.common.enums.EstadoEquipo;
@@ -21,8 +23,7 @@ public class EquipoDTO {
 
         @Size(max = 10000, message = "El detalle no debe exceder 10000 caracteres")
         private String detalleEquipo;
-
-        @NotNull(message = "El estado del equipo es obligatorio")
+        
         private EstadoEquipo estadoEquipo;
 
         @NotNull(message = "La categoría del equipo es obligatoria")
@@ -49,7 +50,10 @@ public class EquipoDTO {
         private Integer idActivo;
         private String rutaDocumento;
         private String rutaImagen;
-        // Campos de solo lectura para presentación en listas
+        private Double precioActivo;
+        private LocalDate fechaAdquisicionActivo;
+        private LocalDate fechaExpiracionActivo;
+        private String observacionesActivo;
         private String nombreCategoriaEquipo;
         private String nombreMarca;
         private String nombreModelo;

@@ -16,7 +16,7 @@ import pe.edu.unasam.activos.modules.sistema.service.PermisoService;
 import java.util.*;
 
 @Component
-@Order(4)
+@Order(3)
 @RequiredArgsConstructor
 public class PermisosDataLoader extends AbstractDataLoader {
 

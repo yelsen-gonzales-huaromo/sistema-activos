@@ -82,14 +82,14 @@
                                 <span class="ti ti-dots-vertical"></span>
                             </button>
                             <ul class="dropdown-menu">
-                                <li>
+                                <li sec:authorize="hasAuthority('APLICATIVOS_ACCEDER')">
                                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
                                         data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
                                         <i class="ti ti-eye me-2"></i>Ver detalle
                                     </button>
                                 </li>
                                 <li sec:authorize="hasAuthority('EQUIPOS_EDITAR')">
-                                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                                    <button class="dropdown-item" type="button"
                                         data-bs-target="#modalEditarEquipo" th:attr="data-id=${equipo.idEquipo}">
                                         <i class="ti ti-pencil me-2"></i>Editar
                                     </button>
@@ -100,7 +100,7 @@
                                 <li sec:authorize="hasAuthority('EQUIPOS_ELIMINAR')">
                                     <button class="dropdown-item text-danger" type="button" data-bs-toggle="modal"
                                         data-bs-target="#modalEliminarEquipo" th:attr="data-id=${equipo.idEquipo}"
-                                        th:attrappend="data-equipo-codigo=${equipo.codigoEquipo}">
+                                        th:attrappend="data-equipo-codigo=${equipo.codigoEquipo},data-equipo-categoria=${equipo.nombreCategoriaEquipo},data-equipo-marca=${equipo.nombreMarca},data-equipo-modelo=${equipo.nombreModelo}">
                                         <i class="ti ti-trash me-2"></i>Eliminar
                                     </button>
                                 </li>

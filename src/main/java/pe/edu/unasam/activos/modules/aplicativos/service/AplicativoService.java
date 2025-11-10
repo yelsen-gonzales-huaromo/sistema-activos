@@ -100,22 +100,19 @@ public class AplicativoService {
         entity.setVersionActual(request.getVersionActual());
         // Establecer estado por defecto como ACTIVO si no se proporciona
         entity.setEstadoAplicativo(Optional.ofNullable(request.getEstadoAplicativo()).orElse(EstadoAplicativo.ACTIVO));
-        // Nuevo: persistir flag de licencia (por defecto false)
-        entity.setRequiereLicencia(Optional.ofNullable(request.getRequiereLicencia()).orElse(Boolean.FALSE));
 
         Integer idTipo = request.getIdTipoAplicativo();
         TipoAplicativo tipo = tipoAplicativoRepository.findById(idTipo)
                 .orElseThrow(() -> new IllegalArgumentException("Tipo de aplicativo no encontrado"));
         entity.setTipoAplicativo(tipo);
 
-        // Asignar Activo si se envía desde frontend
-        if (request.getIdActivo() != null) {
-            Activo act = activoRepository.findById(request.getIdActivo())
-                    .orElseThrow(() -> new IllegalArgumentException("Activo no encontrado"));
-            entity.setActivo(act);
-        } else {
-            entity.setActivo(null);
+        // Asignación obligatoria de Activo
+        if (request.getIdActivo() == null) {
+            throw new IllegalArgumentException("El activo asociado es obligatorio");
         }
+        Activo act = activoRepository.findById(request.getIdActivo())
+                .orElseThrow(() -> new IllegalArgumentException("Activo no encontrado"));
+        entity.setActivo(act);
     }
 
     private String normalizeQuery(String q) {
@@ -130,6 +127,8 @@ public class AplicativoService {
                 .orElse(null);
         String nombreTipo = Optional.ofNullable(a.getTipoAplicativo()).map(TipoAplicativo::getTipoAplicativo)
                 .orElse(null);
+        Boolean requiereLic = Optional.ofNullable(a.getTipoAplicativo()).map(TipoAplicativo::getRequiereLicencia)
+                .orElse(Boolean.FALSE);
         Integer idActivo = Optional.ofNullable(a.getActivo()).map(Activo::getIdActivo).orElse(null);
         String rutaImagenActivo = Optional.ofNullable(a.getActivo()).map(Activo::getRutaImagen).orElse(null);
         List<ApiAplicativo> apiRels = apiAplicativoRepository.findByAplicativo_IdAplicativo(a.getIdAplicativo());
@@ -158,7 +157,7 @@ public class AplicativoService {
                 .urlAplicativo(a.getUrlAplicativo())
                 .versionActual(a.getVersionActual())
                 .estadoAplicativo(a.getEstadoAplicativo())
-                .requiereLicencia(Optional.ofNullable(a.getRequiereLicencia()).orElse(Boolean.FALSE))
+                .requiereLicencia(requiereLic)
                 .idTipoAplicativo(idTipo)
                 .nombreTipoAplicativo(nombreTipo)
                 .idActivo(idActivo)

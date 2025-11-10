@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import pe.edu.unasam.activos.common.enums.EstadoInstalacion;
 import pe.edu.unasam.activos.modules.equipos.domain.Equipo;
+import pe.edu.unasam.activos.modules.licencias.domain.Licencia;
 import java.time.LocalDate;
 
 @Entity
@@ -23,8 +24,8 @@ public class InstalacionAplicativo {
     
     @Id
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "fk_idaplicativo", referencedColumnName = "idaplicativo")
-    private Aplicativo aplicativo;
+    @JoinColumn(name = "fk_idlicencia", referencedColumnName = "idlicencia")
+    private Licencia licencia;
     
     @Column(name = "version_instalacion", length = 20)
     private String versionInstalacion;

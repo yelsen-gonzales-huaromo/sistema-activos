@@ -10,7 +10,7 @@ import pe.edu.unasam.activos.modules.ubicaciones.repository.DepartamentoReposito
 import java.util.Arrays;
 
 @Component
-@Order(12)
+@Order(11)
 @RequiredArgsConstructor
 public class DepartamentosDataLoader extends AbstractDataLoader {
 

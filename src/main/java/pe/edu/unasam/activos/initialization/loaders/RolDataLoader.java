@@ -9,7 +9,7 @@ import pe.edu.unasam.activos.modules.sistema.domain.Rol;
 import pe.edu.unasam.activos.modules.sistema.repository.RolRepository;
 
 @Component
-@Order(5)
+@Order(4)
 @RequiredArgsConstructor
 public class RolDataLoader extends AbstractDataLoader {
 

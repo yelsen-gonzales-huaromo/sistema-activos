@@ -10,7 +10,7 @@ import pe.edu.unasam.activos.modules.mantenimientos.repository.TipoMantenimiento
 import java.util.Arrays;
 
 @Component
-@Order(20)
+@Order(18)
 @RequiredArgsConstructor
 public class TipoMantenimientosDataLoader extends AbstractDataLoader {
 

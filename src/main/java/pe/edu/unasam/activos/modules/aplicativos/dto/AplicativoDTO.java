@@ -1,6 +1,7 @@
 package pe.edu.unasam.activos.modules.aplicativos.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,9 +33,9 @@ public class AplicativoDTO {
 
         private EstadoAplicativo estadoAplicativo;
 
-        private Boolean requiereLicencia;
-
         private Integer idTipoAplicativo;
+        
+        @NotNull(message = "El activo asociado es obligatorio")
         private Integer idActivo;
 
         // Asociaciones opcionales: 0..N APIs y Servidores

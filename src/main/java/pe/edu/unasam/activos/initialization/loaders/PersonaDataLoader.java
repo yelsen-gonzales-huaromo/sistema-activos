@@ -10,7 +10,7 @@ import pe.edu.unasam.activos.modules.personas.domain.Persona;
 import pe.edu.unasam.activos.modules.personas.repository.PersonaRepository;
 
 @Component
-@Order(7)
+@Order(6)
 @RequiredArgsConstructor
 public class PersonaDataLoader extends AbstractDataLoader {
 

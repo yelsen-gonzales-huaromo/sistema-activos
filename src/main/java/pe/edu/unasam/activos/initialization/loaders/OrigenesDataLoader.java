@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(17)
+@Order(16)
 @RequiredArgsConstructor
 public class OrigenesDataLoader extends AbstractDataLoader {
 

@@ -58,7 +58,7 @@
                                                     <label class="form-label">
                                                         Origen <span class="text-danger">*</span>
                                                     </label>
-                                                    <select class="form-select" name="origen" data-choices required>
+                                                    <select class="form-select" name="idOrigen" data-choices required>
                                                         <option value="">Seleccione origen</option>
                                                         <option th:if="${#vars.containsVariable('origenes')}"
                                                             th:each="o : ${origenes}" th:value="${o.idOrigen}"
@@ -70,7 +70,7 @@
                                                     <label class="form-label">
                                                         Proveedor <span class="text-danger">*</span>
                                                     </label>
-                                                    <select class="form-select" name="proveedor" data-choices required>
+                                                    <select class="form-select" name="idProveedor" data-choices required>
                                                         <option value="">Seleccione proveedor</option>
                                                         <option th:if="${#vars.containsVariable('proveedores')}"
                                                             th:each="p : ${proveedores}" th:value="${p.idProveedor}"
@@ -223,7 +223,7 @@
                                                 <div class="col-md-4">
                                                     <label class="form-label">Categoría</label>
                                                     <select class="form-select" name="idCategoriaComponente"
-                                                        data-choices>
+                                                        data-choices required>
                                                         <option value="">Seleccione categoría</option>
                                                         <option
                                                             th:if="${#vars.containsVariable('categoriasComponentes')}"
@@ -231,6 +231,7 @@
                                                             th:value="${cc.idCategoriaComponente}"
                                                             th:text="${cc.categoriaComponente}"></option>
                                                     </select>
+                                                    <div class="invalid-feedback">Debe seleccionar una categoria</div>
                                                 </div>
                                                 <div class="col-md-8">
                                                     <label class="form-label">
@@ -299,8 +300,7 @@
                                                             th:attr="
                                                                 data-tipo=${a.tipoAplicativo != null ? a.tipoAplicativo.tipoAplicativo : '—'},
                                                                 data-version=${a.versionActual != null ? a.versionActual : ''},
-                                                                data-licencia=${#vars.containsVariable('licenciasPorApp') && licenciasPorApp[a.idAplicativo] != null ? licenciasPorApp[a.idAplicativo] : 'Sin licencia'},
-                                                                data-requiere-licencia=${a.requiereLicencia != null ? a.requiereLicencia : (a.tipoAplicativo != null ? a.tipoAplicativo.requiereLicencia : false)}">
+                                                                data-licencia=${#vars.containsVariable('licenciasPorApp') && licenciasPorApp[a.idAplicativo] != null ? licenciasPorApp[a.idAplicativo] : 'Sin licencia'}">
                                                         </option>
                                                     </select>
                                                     <div class="invalid-feedback">El aplicativo es requerido.</div>

@@ -18,20 +18,43 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Cerrar"></button>
                 </div>
-                <form th:action="@{/equipos/equipos/eliminar}" method="post">
+                
+                <!-- IMPORTANTE: Agregar th:action con Thymeleaf para incluir CSRF automáticamente -->
+                <form th:action="@{/equipos/equipos/delete/1}" method="post" id="formEliminarEquipo">
+                    <!-- Token CSRF: Thymeleaf lo incluye automáticamente cuando usas th:action -->
+                    <!-- Pero por seguridad, también lo agregamos explícitamente -->
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    
                     <div class="modal-body">
-                        <input type="hidden" name="idEquipo" id="deleteIdEquipo">
-                        <div class="alert alert-danger-subtle d-flex align-items-center" role="alert">
-                            <i class="ti ti-alert-triangle me-2"></i>
-                            <div>
-                                Esta acción no se puede deshacer. ¿Deseas eliminar el equipo
-                                <strong id="deleteEquipoCodigo">(código): ((categoriaEquipo))</strong>?
+                        <p>¿Estás seguro de que deseas eliminar el siguiente equipo? Esta acción no se puede deshacer.</p>
+                        
+                        <div class="card bg-danger-subtle border-danger mt-3">
+                            <div class="card-body">
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-3">Código:</dt>
+                                    <dd class="col-sm-9">
+                                        <strong id="deleteEquipoCodigo" class="text-danger-emphasis"></strong>
+                                    </dd>
+
+                                    <dt class="col-sm-3">Categoría:</dt>
+                                    <dd class="col-sm-9"><span id="deleteEquipoCategoria"></span></dd>
+
+                                    <dt class="col-sm-3">Marca:</dt>
+                                    <dd class="col-sm-9"><span id="deleteEquipoMarca"></span></dd>
+
+                                    <dt class="col-sm-3">Modelo:</dt>
+                                    <dd class="col-sm-9"><span id="deleteEquipoModelo"></span></dd>
+                                </dl>
                             </div>
                         </div>
                     </div>
+
                     <div class="modal-footer">
                         <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="ti ti-trash me-1"></i>
+                            Eliminar
+                        </button>
                     </div>
                 </form>
             </div>

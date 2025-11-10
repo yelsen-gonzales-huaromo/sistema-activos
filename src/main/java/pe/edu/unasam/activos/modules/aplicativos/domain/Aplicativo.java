@@ -44,9 +44,6 @@ public class Aplicativo {
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_aplicativo")
     private EstadoAplicativo estadoAplicativo;
-
-    @Column(name = "requiere_licencia")
-    private Boolean requiereLicencia;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idtipo_aplicativo", referencedColumnName = "idtipo_aplicativo")

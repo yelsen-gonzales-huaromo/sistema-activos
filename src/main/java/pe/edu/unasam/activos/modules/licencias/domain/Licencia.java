@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 @Builder
 @SQLDelete(sql = "UPDATE licencias SET deleted_at = NOW(), estado_licencia = 'CANCELADO' WHERE idlicencia = ?")
 @SQLRestriction("deleted_at IS NULL")
-@Check(constraints = "cantidad_disponible >= 0 AND cantidad_disponible <= cantidad_licencia")
+@Check(constraints = "(cantidad_disponible IS NULL OR cantidad_disponible >= 0) AND (cantidad_licencia IS NULL OR cantidad_disponible IS NULL OR cantidad_disponible <= cantidad_licencia)")
 public class Licencia {
 
     @Id
@@ -31,13 +31,13 @@ public class Licencia {
     @Column(name = "idlicencia")
     private Integer idLicencia;
 
-    @Column(name = "clave_licencia", length = 100, nullable = false, unique = true)
+    @Column(name = "clave_licencia", length = 100, nullable = true, unique = true)
     private String claveLicencia;
 
-    @Column(name = "cantidad_licencia", nullable = false)
+    @Column(name = "cantidad_licencia", nullable = true)
     private Integer cantidadLicencia;
 
-    @Column(name = "cantidad_disponible", nullable = false)
+    @Column(name = "cantidad_disponible", nullable = true)
     private Integer cantidadDisponible;
 
     @Enumerated(EnumType.STRING)
@@ -52,8 +52,8 @@ public class Licencia {
     @JoinColumn(name = "fk_idtipo_licencia", referencedColumnName = "idtipo_licencia")
     private TipoLicencia tipoLicencia;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "fk_idactivo", referencedColumnName = "idactivo")
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "fk_idactivo", referencedColumnName = "idactivo", nullable = true)
     private Activo activo;
 
     @CreatedDate

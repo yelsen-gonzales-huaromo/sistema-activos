@@ -34,14 +34,15 @@ public class EquipoService {
     private final AsignacionActivoService asignacionActivoService;
 
     @Transactional(readOnly = true)
-    public Page<EquipoDTO.Response> getAll(String query, Integer oficinaId, Integer origenId, Integer proveedorId, EstadoEquipo estado, Pageable pageable) {
+    public Page<EquipoDTO.Response> getAll(String query, Integer oficinaId, Integer origenId, Integer proveedorId,
+            EstadoEquipo estado, Pageable pageable) {
         return equipoRepository.searchWithFilters(
-                        (query != null ? query.trim() : null),
-                        oficinaId,
-                        origenId,
-                        proveedorId,
-                        estado,
-                        pageable)
+                (query != null ? query.trim() : null),
+                oficinaId,
+                origenId,
+                proveedorId,
+                estado,
+                pageable)
                 .map(this::toDto);
     }
 
@@ -62,7 +63,8 @@ public class EquipoService {
         }
 
         CategoriaEquipo categoria = categoriaEquipoRepository.findById(request.getIdCategoriaEquipo())
-                .orElseThrow(() -> new NotFoundException("Categoría de equipo no encontrada con ID: " + request.getIdCategoriaEquipo()));
+                .orElseThrow(() -> new NotFoundException(
+                        "Categoría de equipo no encontrada con ID: " + request.getIdCategoriaEquipo()));
         Modelo modelo = modeloRepository.findById(request.getIdModelo())
                 .orElseThrow(() -> new NotFoundException("Modelo no encontrado con ID: " + request.getIdModelo()));
 
@@ -70,7 +72,7 @@ public class EquipoService {
         equipo.setCodigoEquipo(request.getCodigoEquipo());
         equipo.setNumSerie(request.getNumSerie());
         equipo.setDetalleEquipo(request.getDetalleEquipo());
-        equipo.setEstadoEquipo(request.getEstadoEquipo());
+        equipo.setEstadoEquipo(request.getEstadoEquipo() != null ? request.getEstadoEquipo() : EstadoEquipo.OPERATIVO);
         equipo.setCategoriaEquipo(categoria);
         equipo.setModelo(modelo);
 
@@ -93,14 +95,17 @@ public class EquipoService {
         }
 
         CategoriaEquipo categoria = categoriaEquipoRepository.findById(request.getIdCategoriaEquipo())
-                .orElseThrow(() -> new NotFoundException("Categoría de equipo no encontrada con ID: " + request.getIdCategoriaEquipo()));
+                .orElseThrow(() -> new NotFoundException(
+                        "Categoría de equipo no encontrada con ID: " + request.getIdCategoriaEquipo()));
         Modelo modelo = modeloRepository.findById(request.getIdModelo())
                 .orElseThrow(() -> new NotFoundException("Modelo no encontrado con ID: " + request.getIdModelo()));
 
         equipo.setCodigoEquipo(request.getCodigoEquipo());
         equipo.setNumSerie(request.getNumSerie());
         equipo.setDetalleEquipo(request.getDetalleEquipo());
-        equipo.setEstadoEquipo(request.getEstadoEquipo());
+        if (request.getEstadoEquipo() != null) {
+            equipo.setEstadoEquipo(request.getEstadoEquipo());
+        }
         equipo.setCategoriaEquipo(categoria);
         equipo.setModelo(modelo);
 
@@ -121,15 +126,14 @@ public class EquipoService {
     }
 
     private EquipoDTO.Response toDto(Equipo equipo) {
-        String nombreCategoria = (equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getCategoriaEquipo() : null);
+        String nombreCategoria = (equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getCategoriaEquipo()
+                : null);
         String nombreMarca = (equipo.getModelo() != null && equipo.getModelo().getMarca() != null
                 ? equipo.getModelo().getMarca().getNombreMarca()
                 : null);
         String nombreModelo = (equipo.getModelo() != null ? equipo.getModelo().getNombreModelo() : null);
         String nombreOrigen = null;
         String nombreProveedor = null;
-        String rutaDocumento = null;
-        String rutaImagen = null;
         String nombreOficinaActual = null;
         if (equipo.getActivo() != null) {
             if (equipo.getActivo().getOrigen() != null) {
@@ -141,8 +145,7 @@ public class EquipoService {
                     nombreProveedor = equipo.getActivo().getProveedor().getRazonSocial();
                 }
             }
-            rutaDocumento = equipo.getActivo().getRutaDocumento();
-            rutaImagen = equipo.getActivo().getRutaImagen();
+
             nombreOficinaActual = asignacionActivoService.obtenerNombreOficinaActualPorActivo(
                     equipo.getActivo().getIdActivo());
         }
@@ -154,15 +157,23 @@ public class EquipoService {
                 .detalleEquipo(equipo.getDetalleEquipo())
                 .estadoEquipo(equipo.getEstadoEquipo())
                 .idActivo(equipo.getActivo() != null ? equipo.getActivo().getIdActivo() : null)
-                .idCategoriaEquipo(equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getIdCategoriaEquipos() : null)
+                .idCategoriaEquipo(
+                        equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getIdCategoriaEquipos()
+                                : null)
                 .idModelo(equipo.getModelo() != null ? equipo.getModelo().getIdModelo() : null)
-                .rutaDocumento(rutaDocumento)
-                .rutaImagen(rutaImagen)
                 .nombreCategoriaEquipo(nombreCategoria)
                 .nombreMarca(nombreMarca)
                 .nombreModelo(nombreModelo)
                 .nombreOrigen(nombreOrigen)
                 .nombreProveedor(nombreProveedor)
+                .rutaDocumento(equipo.getActivo() != null ? equipo.getActivo().getRutaDocumento() : null)
+                .rutaImagen(equipo.getActivo() != null ? equipo.getActivo().getRutaImagen() : null)
+                .precioActivo(equipo.getActivo() != null && equipo.getActivo().getPrecioActivo() != null
+                        ? equipo.getActivo().getPrecioActivo().doubleValue() // Safe conversion
+                        : null)
+                .fechaAdquisicionActivo(equipo.getActivo() != null ? equipo.getActivo().getFechaAdquisicion() : null)
+                .fechaExpiracionActivo(equipo.getActivo() != null ? equipo.getActivo().getFechaExpiracion() : null)
+                .observacionesActivo(equipo.getActivo() != null ? equipo.getActivo().getObservaciones() : null)
                 .nombreOficinaActual(nombreOficinaActual)
                 .build();
     }

@@ -11,6 +11,8 @@ import java.util.List;
 public interface InstalacionAplicativoRepository extends JpaRepository<InstalacionAplicativo, InstalacionAplicativoId> {
     
     List<InstalacionAplicativo> findByEquipo_IdEquipo(Integer idEquipo);
+
+    List<InstalacionAplicativo> findByLicencia_IdLicencia(Integer idLicencia);
     
-    List<InstalacionAplicativo> findByAplicativo_IdAplicativo(Integer idAplicativo);
+    List<InstalacionAplicativo> findByLicencia_Aplicativo_IdAplicativo(Integer idAplicativo);
 }

@@ -7,7 +7,8 @@ import lombok.*;
 @Setter 
 @NoArgsConstructor 
 @AllArgsConstructor
+@EqualsAndHashCode
 public class EquipoEspecificacionId implements Serializable {
-    private Equipo equipo;
-    private Componente componente;
+    private Integer equipo;
+    private Integer componente;
 }

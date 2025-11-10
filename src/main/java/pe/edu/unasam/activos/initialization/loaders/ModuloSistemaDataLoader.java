@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(2)
+@Order(1)
 @RequiredArgsConstructor
 public class ModuloSistemaDataLoader extends AbstractDataLoader {
 

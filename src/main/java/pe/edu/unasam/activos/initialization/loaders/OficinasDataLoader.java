@@ -18,7 +18,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-@Order(14)
+@Order(13)
 @RequiredArgsConstructor
 public class OficinasDataLoader extends AbstractDataLoader {
 

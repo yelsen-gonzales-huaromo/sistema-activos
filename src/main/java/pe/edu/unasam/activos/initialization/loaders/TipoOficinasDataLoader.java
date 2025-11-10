@@ -10,7 +10,7 @@ import pe.edu.unasam.activos.modules.ubicaciones.repository.TipoOficinaRepositor
 import java.util.Arrays;
 
 @Component
-@Order(13)
+@Order(12)
 @RequiredArgsConstructor
 public class TipoOficinasDataLoader extends AbstractDataLoader {
 

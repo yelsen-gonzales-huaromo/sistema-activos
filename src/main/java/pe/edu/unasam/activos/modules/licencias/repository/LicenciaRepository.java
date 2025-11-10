@@ -64,4 +64,12 @@ public interface LicenciaRepository extends JpaRepository<Licencia, Integer> {
   java.util.List<Licencia> findDisponiblesByAplicativo(@Param("appId") Integer appId,
       @Param("estado") EstadoLicencia estado);
 
+  @Query("""
+          SELECT l FROM Licencia l
+          WHERE l.aplicativo.idAplicativo = :appId
+            AND LOWER(l.tipoLicencia.tipoLicencia) = LOWER(:tipoNombre)
+      """)
+  java.util.Optional<Licencia> findByAplicativoAndTipoNombre(@Param("appId") Integer appId,
+      @Param("tipoNombre") String tipoNombre);
+
 }

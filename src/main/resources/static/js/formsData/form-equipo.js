@@ -23,6 +23,36 @@
         
         const targetValue = selectedValue ?? selectEl.getAttribute('data-current');
 
+        // Helper: aplica selección con reintentos breves para casos con filtro asincrónico
+        function applySelectionWithRetry(instance, el, value) {
+            if (!value) return;
+            let attempts = 0;
+            const maxAttempts = 6;
+            const delayMs = 80;
+
+            function tryApply() {
+                try {
+                    if (instance && typeof instance.setChoiceByValue === 'function') {
+                        instance.setChoiceByValue(String(value));
+                    } else {
+                        el.value = String(value);
+                    }
+                } catch (_) {}
+
+                // Verificar si quedó aplicado
+                const applied = String(el.value || '') === String(value);
+                if (applied) return;
+                attempts++;
+                if (attempts < maxAttempts) {
+                    setTimeout(tryApply, delayMs);
+                }
+            }
+
+            // Primer intento y programar reintentos si es necesario
+            // Usamos rAF para asegurar que el DOM de Choices ya se montó
+            requestAnimationFrame(tryApply);
+        }
+
         // Si tiene Choices inicializado
         if (selectEl.choices && typeof selectEl.choices.clearChoices === 'function') {
             const choicesInstance = selectEl.choices;
@@ -51,13 +81,9 @@
             
             choicesInstance.setChoices(choices, 'value', 'label', true);
             
-            // Establecer valor seleccionado
+            // Establecer valor seleccionado (con reintentos breves tras filtrar)
             if (targetValue && String(targetValue).trim()) {
-                try { 
-                    choicesInstance.setChoiceByValue(String(targetValue)); 
-                } catch (e) { 
-                    console.warn('No se pudo establecer el valor:', targetValue, e);
-                }
+                applySelectionWithRetry(choicesInstance, selectEl, targetValue);
             }
             
             // Limpiar atributo data-current
@@ -170,7 +196,23 @@
         });
 
         // Cargar inicial si ya hay una categoría seleccionada
-        const initialCat = (categorySelect.value || '').trim();
+        let initialCat = (categorySelect.value || '').trim();
+        if (!initialCat) {
+            // Intentar usar data-current si existe (caso edición)
+            const dc = categorySelect.getAttribute('data-current');
+            if (dc && String(dc).trim() !== '') {
+                initialCat = String(dc).trim();
+                try {
+                    if (categorySelect.choices && typeof categorySelect.choices.setChoiceByValue === 'function') {
+                        categorySelect.choices.setChoiceByValue(initialCat);
+                    } else {
+                        categorySelect.value = initialCat;
+                    }
+                } catch (_) { try { categorySelect.value = initialCat; } catch (_) {} }
+                // Mantener data-current para consistencia, no lo removemos globalmente
+            }
+        }
+
         if (initialCat) {
             console.log('Cargando datos iniciales para categoría:', initialCat);
             fetchForCategory(initialCat);
@@ -247,7 +289,22 @@
             fetchForMarca(this.value);
         });
 
-        const initialMarca = (marcaSelect.value || '').trim();
+        let initialMarca = (marcaSelect.value || '').trim();
+        if (!initialMarca) {
+            // Intentar usar data-current si existe (caso edición)
+            const dc = marcaSelect.getAttribute('data-current');
+            if (dc && String(dc).trim() !== '') {
+                initialMarca = String(dc).trim();
+                try {
+                    if (marcaSelect.choices && typeof marcaSelect.choices.setChoiceByValue === 'function') {
+                        marcaSelect.choices.setChoiceByValue(initialMarca);
+                    } else {
+                        marcaSelect.value = initialMarca;
+                    }
+                } catch (_) { try { marcaSelect.value = initialMarca; } catch (_) {} }
+            }
+        }
+
         if (initialMarca) {
             fetchForMarca(initialMarca);
         } else {
@@ -272,15 +329,12 @@
             
             listEl.appendChild(card);
             
-            // Reinicializar Choices en la nueva tarjeta
             if (typeof window.reinitializeChoices === 'function') {
                 window.reinitializeChoices(card);
             }
-            
-            // IMPORTANTE: Inicializar el filtrado de categoría para la nueva tarjeta
+
             handleCategoryChange(card);
 
-            // Inicializar renderizado de insignias en tarjetas de aplicativos
             try {
                 initAppCard(card);
             } catch (err) {
@@ -304,7 +358,7 @@
 
     // Funciones para obtener datos de especificaciones y aplicativos
     function getSpecsData(container) {
-        const cards = qsa(container, '#specList .spec-card, [data-spec-list] [data-spec-item]');
+        const cards = qsa(container, '[data-spec-list] [data-spec-item]');
         return cards.map(card => {
             const idComponente = ((qs(card, 'select[name="idComponente"], select[name*="idComponente"]') || {}).value || '').trim();
             return {
@@ -313,18 +367,39 @@
         }).filter(it => it.idComponente);
     }
 
-    function getAppsData(container) {
+    function formatDateISO(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    // IDs de aplicativos seleccionados (para cálculos en edición)
+    function getAppIds(container) {
         const cards = qsa(container, '#appList .app-card, [data-app-list] [data-app-item]');
+        return cards.map(card => {
+            const idAplicativo = ((qs(card, 'select[name="idAplicativo"], select[name*="idAplicativo"]') || {}).value || '').trim();
+            return idAplicativo ? parseInt(idAplicativo, 10) : null;
+        }).filter(Boolean);
+    }
+
+    function getAppsData(container, { mode } = {}) {
+        const cards = qsa(container, '#appList .app-card, [data-app-list] [data-app-item]');
+        const today = formatDateISO(new Date());
         return cards.map(card => {
             const idAplicativo = ((qs(card, 'select[name="idAplicativo"], select[name*="idAplicativo"]') || {}).value || '').trim();
             const version = ((qs(card, 'input[name="versionInstalacion"], input[name*="versionInstalacion"]') || {}).value || '').trim();
             const idLicencia = ((qs(card, 'select[name="idLicencia"], select[name*="idLicencia"]') || {}).value || '').trim();
+            const licNum = idLicencia ? parseInt(idLicencia, 10) : null;
+
+            // El frontend solo necesita enviar los IDs. El backend se encarga del resto.
             return {
                 idAplicativo: idAplicativo ? parseInt(idAplicativo, 10) : null,
-                versionInstalacion: version || null,
-                idLicencia: idLicencia ? parseInt(idLicencia, 10) : null
+                idLicencia: licNum
             };
-        }).filter(it => it.idAplicativo);
+        })
+        // Enviar solo instalaciones con licencia válida
+        .filter(it => (it.idAplicativo && typeof it.idAplicativo === 'number' && !Number.isNaN(it.idAplicativo)));
     }
 
     // Inicializa badges de tipo, licencia y uso dentro de una tarjeta de aplicativo
@@ -343,8 +418,6 @@
             const opt = select.selectedOptions && select.selectedOptions[0];
             const tipo = opt ? (opt.dataset.tipo || '') : '';
             const version = opt ? (opt.dataset.version || '') : '';
-            const requiereStr = opt ? (opt.dataset.requiereLicencia || '') : '';
-            const requiereLicencia = String(requiereStr).toLowerCase() === 'true';
             const appIdStr = (select.value || '').trim();
             const appId = appIdStr ? parseInt(appIdStr, 10) : null;
 
@@ -369,15 +442,16 @@
                 let colorClass = 'bg-secondary-soft text-secondary';
                 if (licTipo) {
                     colorClass = isGratis ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning';
-                } else if (requiereLicencia) {
-                    colorClass = 'bg-danger-soft text-danger';
                 }
                 licBadge.textContent = `Licencia: ${licLabel}`;
                 licBadge.className = `badge rounded-pill ${colorClass}`;
             }
             if (usoBadge) {
-                const usoLabel = requiereLicencia ? 'Requiere licencia' : 'Opcional';
-                const usoClass = requiereLicencia ? 'bg-primary-soft text-primary' : 'bg-secondary-soft text-secondary';
+                const usoLabel = licLabel;
+                let usoClass = 'bg-secondary-soft text-secondary';
+                if (licTipo) {
+                    usoClass = isGratis ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning';
+                }
                 usoBadge.textContent = `Uso: ${usoLabel}`;
                 usoBadge.className = `badge rounded-pill ${usoClass}`;
             }
@@ -387,7 +461,8 @@
             
             // Mostrar/ocultar bloque de licencia y poblar opciones (consistente con helper updateChoices)
             if (licBlock && licSelect) {
-                if (requiereLicencia && appId) {
+                const requiresLicense = !!licTipo && !isGratis && !/sin\s*licencia/i.test(String(licTipo));
+                if (requiresLicense && appId) {
                     licBlock.style.display = '';
                     const star = qs(card, '[data-license-required-star]');
                     const help = qs(card, '[data-license-help]');
@@ -406,7 +481,8 @@
                             // No mostrar comentario dinámico de conteo de licencias
                             if (help) help.textContent = '';
                             try {
-                                updateChoices(licSelect, mapped, 'value', 'label', 'Seleccione clave de licencia', true, 'No hay licencias para este aplicativo');
+                                const licCurrent = licSelect.getAttribute('data-current');
+                                updateChoices(licSelect, mapped, 'value', 'label', 'Seleccione clave de licencia', true, 'No hay licencias para este aplicativo', licCurrent);
                             } catch (e) {
                                 console.warn('Fallo al actualizar opciones de licencia', e);
                             }
@@ -418,7 +494,8 @@
                             // Quitar comentario dinámico para evitar superposición con versión sugerida
                             if (help) help.textContent = '';
                             try {
-                                updateChoices(licSelect, [], 'value', 'label', 'Seleccione clave de licencia', true, 'No hay licencias para este aplicativo');
+                                const licCurrent = licSelect.getAttribute('data-current');
+                                updateChoices(licSelect, [], 'value', 'label', 'Seleccione clave de licencia', true, 'No hay licencias para este aplicativo', licCurrent);
                             } catch (_) {}
                         });
                 } else {
@@ -433,6 +510,22 @@
                         updateChoices(licSelect, [], 'value', 'label', 'No requiere licencia', true);
                         licSelect.value = '';
                     } catch (_) {}
+
+                    // Si es una licencia gratuita (Open Source), autoasignar la licencia libre
+                    if (isGratis && appId) {
+                        fetch(`/software/licencias/api/by-aplicativo/${appId}`, { headers: { 'Accept': 'application/json' } })
+                            .then(resp => resp.ok ? resp.json() : [])
+                            .then(list => {
+                                if (Array.isArray(list) && list.length > 0) {
+                                    // Seleccionar la primera coincidencia (debería ser la Open Source asegurada en backend)
+                                    const first = list[0];
+                                    if (first && typeof first.idLicencia === 'number') {
+                                        licSelect.value = String(first.idLicencia);
+                                    }
+                                }
+                            })
+                            .catch(() => {});
+                    }
                 }
             }
         }
@@ -479,6 +572,7 @@
             reset() { show(0); },
             currentIndex() { return current; },
             count() { return steps.length; },
+            goto(i) { const idx = Math.max(0, Math.min(steps.length - 1, Number(i))); show(idx); }
         };
     }
 
@@ -504,7 +598,7 @@
                     if (btnPrev) btnPrev.style.display = current > 0 ? '' : 'none';
                     if (btnNext) {
                         const isLast = current === total - 1;
-                        btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
+                        btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar' : 'Siguiente';
                         btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
                     }
                 }
@@ -601,7 +695,7 @@
                 if (btnNext) btnNext.disabled = true;
 
                 const specsData = getSpecsData(form);
-                const appsData = getAppsData(form);
+                const appsData = getAppsData(form, { mode: 'crear' });
 
                 let specsInput = form.querySelector('input[name="especificacionesJson"]');
                 if (!specsInput) {
@@ -635,8 +729,8 @@
 
             console.log('Inicializando formulario de editar equipo');
 
-            const btnPrev = qs(container, '#btnWizardPrevEquipo');
-            const btnNext = qs(container, '#btnWizardNextEquipo');
+            const btnPrev = qs(container, '#btnWizardPrevEquipoEdit');
+            const btnNext = qs(container, '#btnWizardNextEquipoEdit');
             
             const wizard = initWizard(form, [
                 '#step-equipo-activo', 
@@ -647,7 +741,7 @@
                     if (btnPrev) btnPrev.style.display = current > 0 ? '' : 'none';
                     if (btnNext) {
                         const isLast = current === total - 1;
-                        btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
+                        btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar Cambios' : 'Siguiente';
                         btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
                     }
                 }
@@ -655,6 +749,40 @@
 
             if (typeof window.reinitializeChoices === 'function') {
                 try { window.reinitializeChoices(container); } catch (_) {}
+            }
+
+            // Inicializar tarjetas dinámicas también en edición
+            try {
+                initDynamicCards({ 
+                    container, 
+                    addBtnSelector: '[data-add-spec]', 
+                    listSelector: '[data-spec-list]', 
+                    templateSelector: '#specCardTpl', 
+                    removeBtnSelector: '[data-remove-spec]' 
+                });
+
+                initDynamicCards({ 
+                    container, 
+                    addBtnSelector: '#btnAddApp', 
+                    listSelector: '[data-app-list]', 
+                    templateSelector: '#appCardTpl', 
+                    removeBtnSelector: '.btn-remove-app' 
+                });
+            } catch (err) {
+                console.warn('No se pudieron inicializar tarjetas dinámicas en edición:', err);
+            }
+
+            // Inicializar Dropzone para edición (imagen/documento)
+            try {
+                if (window.DropzoneHelper && typeof window.DropzoneHelper.initUploadInputs === 'function') {
+                    const config = {
+                        imagen: { acceptedFiles: 'image/*' },
+                        documento: { acceptedFiles: '.pdf,.doc,.docx,.xlsx,.ppt,.pptx,image/*' }
+                    };
+                    window.DropzoneHelper.initUploadInputs(container, config);
+                }
+            } catch (err) {
+                console.warn('Dropzone (editar equipo):', err);
             }
 
             // CRÍTICO: Inicializar filtrado en tarjetas existentes de edición
@@ -672,6 +800,10 @@
                 try { initAppCard(card); } catch (err) { console.warn('Error al inicializar meta en app-card (edición):', err); }
             });
 
+            // Capturar conjunto inicial para poder calcular eliminaciones al guardar
+            const initialSpecIds = getSpecsData(form).map(s => s.idComponente);
+            const initialAppIds = getAppIds(form);
+
             if (btnPrev) {
                 btnPrev.addEventListener('click', (e) => { 
                     e.preventDefault(); 
@@ -683,22 +815,27 @@
                 btnNext.addEventListener('click', (e) => {
                     e.preventDefault();
                     const currentStepEl = qsa(form, '.wizard-content > section')[wizard.currentIndex()];
+
+                    // Validar campos requeridos del paso actual
                     const inputsInStep = qsa(currentStepEl, 'input[required], select[required], textarea[required]');
                     let stepIsValid = true;
-                    inputsInStep.forEach(input => { 
-                        if (!input.checkValidity()) { 
-                            stepIsValid = false; 
-                        } 
+                    inputsInStep.forEach(input => {
+                        if (!input.checkValidity()) {
+                            stepIsValid = false;
+                        }
                     });
+
                     form.classList.add('was-validated');
-                    if (!stepIsValid) { 
-                        currentStepEl.querySelector(':invalid')?.focus(); 
-                        return; 
+
+                    if (!stepIsValid) {
+                        currentStepEl.querySelector(':invalid')?.focus();
+                        return;
                     }
-                    if (wizard.currentIndex() < wizard.count() - 1) { 
-                        wizard.next(); 
-                    } else { 
-                        submitFormEditar(); 
+
+                    if (wizard.currentIndex() < wizard.count() - 1) {
+                        wizard.next();
+                    } else {
+                        submitFormEditar();
                     }
                 });
             }
@@ -706,10 +843,10 @@
             function submitFormEditar() {
                 if (!form) return;
                 if (btnNext) btnNext.disabled = true;
-                
+
                 const specsData = getSpecsData(form);
-                const appsData = getAppsData(form);
-                
+                const appsData = getAppsData(form, { mode: 'editar' });
+
                 let specsInput = form.querySelector('input[name="especificacionesJson"]');
                 if (!specsInput) {
                     specsInput = document.createElement('input');
@@ -717,8 +854,8 @@
                     specsInput.name = 'especificacionesJson';
                     form.appendChild(specsInput);
                 }
-                specsInput.value = specsData.length ? JSON.stringify(specsData) : '';
-                
+                specsInput.value = specsData.length > 0 ? JSON.stringify(specsData) : '';
+
                 let appsInput = form.querySelector('input[name="instalacionesJson"]');
                 if (!appsInput) {
                     appsInput = document.createElement('input');
@@ -726,8 +863,8 @@
                     appsInput.name = 'instalacionesJson';
                     form.appendChild(appsInput);
                 }
-                appsInput.value = appsData.length ? JSON.stringify(appsData) : '';
-                
+                appsInput.value = appsData.length > 0 ? JSON.stringify(appsData) : '';
+
                 console.log('Enviando formulario de edición con:', { specsData, appsData });
                 form.submit();
             }

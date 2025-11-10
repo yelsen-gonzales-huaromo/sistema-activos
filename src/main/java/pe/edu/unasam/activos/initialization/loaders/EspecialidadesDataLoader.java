@@ -11,7 +11,7 @@ import pe.edu.unasam.activos.modules.personas.repository.EspecialidadTecnicoRepo
 import java.util.Arrays;
 
 @Component
-@Order(10)
+@Order(9)
 @RequiredArgsConstructor
 public class EspecialidadesDataLoader extends AbstractDataLoader {
 

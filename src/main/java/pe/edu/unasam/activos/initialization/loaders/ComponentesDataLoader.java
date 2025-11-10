@@ -17,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ComponentesDataLoader extends AbstractDataLoader {
 
-     private final ComponenteRepository componentesRepository;
+    private final ComponenteRepository componentesRepository;
     private final CategoriaComponenteRepository categoriaComponenteRepository;
 
     @Override
@@ -49,9 +49,9 @@ public class ComponentesDataLoader extends AbstractDataLoader {
         CategoriaComponente red = getCategoria("Red");
         CategoriaComponente ene = getCategoria("Energía");
         CategoriaComponente audio = getCategoria("Audio");
-        /*CategoriaComponente enfriamiento = getCategoria("Enfriamiento");
+        CategoriaComponente enfriamiento = getCategoria("Enfriamiento");
         CategoriaComponente case_gabinete = getCategoria("Case/Gabinete");
-        CategoriaComponente seguridad = getCategoria("Seguridad");*/
+        CategoriaComponente seguridad = getCategoria("Seguridad");
 
         // ==================== SISTEMAS OPERATIVOS ====================
         // Windows 11
@@ -986,6 +986,52 @@ public class ComponentesDataLoader extends AbstractDataLoader {
         componentes.add(crearComponente("Audio Nahimic 3", "Tecnología de audio Nahimic 3 para gaming", audio));
         componentes.add(crearComponente("Audio DTS:X Ultra", "Tecnología de audio DTS:X Ultra surround", audio));
         componentes.add(crearComponente("Tarjeta de Sonido PCIe 5.1", "Tarjeta de sonido PCIe 5.1 canales", audio));
+        componentes.add(crearComponente("Tarjeta de Sonido PCIe 7.1", "Tarjeta de sonido PCIe 7.1 canales profesional", audio));
+        componentes.add(crearComponente("Altavoces Estéreo 2.0", "Altavoces estéreo 2.0 integrados", audio));
+        componentes.add(crearComponente("Altavoces Estéreo con Subwoofer 2.1", "Sistema de altavoces 2.1 con subwoofer", audio));
+        componentes.add(crearComponente("Micrófono Array Dual", "Micrófono array dual con cancelación de ruido", audio));
+        componentes.add(crearComponente("Webcam HD 720p", "Cámara web HD 720p integrada", audio));
+        componentes.add(crearComponente("Webcam Full HD 1080p", "Cámara web Full HD 1080p con mic dual", audio));
+        componentes.add(crearComponente("Webcam 2K con Windows Hello", "Cámara web 2K con reconocimiento facial Windows Hello", audio));
+
+        // ==================== ENFRIAMIENTO ====================
+        componentes.add(crearComponente("Ventilador CPU Stock Intel", "Ventilador stock Intel para procesadores non-K", enfriamiento));
+        componentes.add(crearComponente("Ventilador CPU Stock AMD Wraith", "Ventilador stock AMD Wraith Stealth/Prism", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU Torre Básico", "Cooler de torre básico 120mm", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU Torre 120mm", "Cooler de torre 120mm (TDP 150W)", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU Torre Dual 140mm", "Cooler de torre dual 140mm (TDP 220W)", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU AIO 120mm", "Cooler líquido AIO 120mm", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU AIO 240mm", "Cooler líquido AIO 240mm (TDP 250W)", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU AIO 280mm", "Cooler líquido AIO 280mm (TDP 280W)", enfriamiento));
+        componentes.add(crearComponente("Cooler CPU AIO 360mm", "Cooler líquido AIO 360mm (TDP 350W)", enfriamiento));
+        componentes.add(crearComponente("Ventilador Case 120mm", "Ventilador de gabinete 120mm", enfriamiento));
+        componentes.add(crearComponente("Ventilador Case 140mm", "Ventilador de gabinete 140mm", enfriamiento));
+        componentes.add(crearComponente("Ventilador Case 120mm RGB", "Ventilador de gabinete 120mm con iluminación RGB", enfriamiento));
+        componentes.add(crearComponente("Sistema de Refrigeración Pasiva", "Sistema de enfriamiento pasivo sin ventilador", enfriamiento));
+
+        // ==================== CASE/GABINETE ====================
+        componentes.add(crearComponente("Case Mini-ITX", "Gabinete Mini-ITX compacto", case_gabinete));
+        componentes.add(crearComponente("Case Micro-ATX", "Gabinete Micro-ATX", case_gabinete));
+        componentes.add(crearComponente("Case ATX Mid Tower", "Gabinete ATX Mid Tower", case_gabinete));
+        componentes.add(crearComponente("Case ATX Full Tower", "Gabinete ATX Full Tower", case_gabinete));
+        componentes.add(crearComponente("Case ATX Mid Tower RGB", "Gabinete ATX Mid Tower con panel de vidrio templado y RGB", case_gabinete));
+        componentes.add(crearComponente("Case Gaming RGB", "Gabinete gaming con iluminación RGB y ventilación frontal", case_gabinete));
+        componentes.add(crearComponente("Rack 19\" 42U", "Rack para servidores 19\" 42U", case_gabinete));
+        componentes.add(crearComponente("Rack 19\" 24U", "Rack para servidores 19\" 24U", case_gabinete));
+        componentes.add(crearComponente("Rack 19\" 12U", "Rack para servidores 19\" 12U", case_gabinete));
+        componentes.add(crearComponente("Chasis Servidor 1U", "Chasis de servidor formato 1U rack mount", case_gabinete));
+        componentes.add(crearComponente("Chasis Servidor 2U", "Chasis de servidor formato 2U rack mount", case_gabinete));
+        componentes.add(crearComponente("Chasis Servidor 4U", "Chasis de servidor formato 4U rack mount", case_gabinete));
+
+        // ==================== SEGURIDAD ====================
+        componentes.add(crearComponente("TPM 2.0", "Módulo de plataforma segura TPM 2.0", seguridad));
+        componentes.add(crearComponente("Chip de Seguridad T2", "Chip de seguridad Apple T2", seguridad));
+        componentes.add(crearComponente("Lector de Huella Dactilar", "Lector biométrico de huella dactilar", seguridad));
+        componentes.add(crearComponente("Reconocimiento Facial IR", "Cámara IR para reconocimiento facial (Windows Hello)", seguridad));
+        componentes.add(crearComponente("Smart Card Reader", "Lector de tarjetas inteligentes", seguridad));
+        componentes.add(crearComponente("Encriptación Hardware AES 256-bit", "Encriptación por hardware AES 256-bit", seguridad));
+        componentes.add(crearComponente("BIOS con Secure Boot", "BIOS UEFI con arranque seguro", seguridad));
+        componentes.add(crearComponente("Kensington Lock", "Ranura de seguridad Kensington para cable antirrobo", seguridad));
 
         componentesRepository.saveAll(componentes);
     }
@@ -1000,8 +1046,6 @@ public class ComponentesDataLoader extends AbstractDataLoader {
 
     private CategoriaComponente getCategoria(String nombre) {
         return categoriaComponenteRepository.findByCategoriaComponente(nombre)
-                .orElseGet(() -> categoriaComponenteRepository.save(
-                        CategoriaComponente.builder().categoriaComponente(nombre).build()
-                ));
+                .orElseThrow(() -> new RuntimeException("Categoría no encontrada: " + nombre));
     }
 }

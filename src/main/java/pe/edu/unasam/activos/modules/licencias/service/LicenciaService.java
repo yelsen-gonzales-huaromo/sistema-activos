@@ -6,13 +6,22 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityNotFoundException;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.hibernate.LazyInitializationException;
+
+import pe.edu.unasam.activos.common.enums.EstadoAsignacion;
 import pe.edu.unasam.activos.common.enums.EstadoLicencia;
+import pe.edu.unasam.activos.common.exception.BusinessException;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.activos.domain.Activo;
 import pe.edu.unasam.activos.modules.activos.repository.ActivoRepository;
@@ -21,6 +30,7 @@ import pe.edu.unasam.activos.modules.licencias.domain.TipoLicencia;
 import pe.edu.unasam.activos.modules.licencias.dto.LicenciaDTO;
 import pe.edu.unasam.activos.modules.licencias.repository.LicenciaRepository;
 import pe.edu.unasam.activos.modules.licencias.repository.TipoLicenciaRepository;
+import pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo;
 import pe.edu.unasam.activos.modules.aplicativos.repository.AplicativoRepository;
 
 @Service
@@ -55,11 +65,40 @@ public class LicenciaService {
         if (idAplicativo == null) {
             return java.util.Collections.emptyList();
         }
-        return licenciaRepository
-                .findDisponiblesByAplicativo(idAplicativo, EstadoLicencia.ACTIVO)
-                .stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+        // Obtener licencias disponibles para el aplicativo
+        List<Licencia> disponibles = licenciaRepository
+                .findDisponiblesByAplicativo(idAplicativo, EstadoLicencia.ACTIVO);
+
+        // Si el aplicativo no requiere licencia, garantizar una licencia Open Source de
+        // referencia
+        try {
+            var appOpt = aplicativoRepository.findById(idAplicativo);
+            if (appOpt.isPresent()) {
+                var app = appOpt.get();
+                Boolean requiereLicencia = null;
+                try {
+                    requiereLicencia = app.getTipoAplicativo() != null ? app.getTipoAplicativo().getRequiereLicencia()
+                            : null;
+                } catch (org.hibernate.LazyInitializationException ex) {
+                    // ignorar y tratar como no requiere si no cargó
+                }
+                if (Boolean.FALSE.equals(requiereLicencia)) {
+                    Licencia libre = ensureLibrePorAplicativo(idAplicativo);
+                    if (libre != null) {
+                        // Evitar duplicados
+                        boolean exists = disponibles.stream()
+                                .anyMatch(l -> l.getIdLicencia().equals(libre.getIdLicencia()));
+                        if (!exists) {
+                            disponibles.add(libre);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // No bloquear la respuesta si hay error en asegurar licencia libre
+        }
+
+        return disponibles.stream().map(this::convertToDto).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -74,23 +113,43 @@ public class LicenciaService {
                 .orElseThrow(() -> new NotFoundException(
                         "Tipo de licencia no encontrado con ID: " + request.getIdTipoLicencia()));
 
-        Activo activo = activoRepository.findById(request.getIdActivo())
-                .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
-
         var aplicativo = (request.getIdAplicativo() != null)
                 ? aplicativoRepository.findById(request.getIdAplicativo())
                         .orElseThrow(() -> new NotFoundException(
                                 "Aplicativo no encontrado con ID: " + request.getIdAplicativo()))
                 : null;
 
-        Licencia licencia = new Licencia();
-        licencia.setClaveLicencia(request.getClaveLicencia());
-        licencia.setCantidadLicencia(request.getCantidadLicencia());
-        licencia.setCantidadDisponible(request.getCantidadLicencia());
-        licencia.setTipoLicencia(tipoLicencia);
-        licencia.setActivo(activo);
-        licencia.setAplicativo(aplicativo);
+        boolean esLibre = tipoLicencia.getTipoLicencia() != null
+                && tipoLicencia.getTipoLicencia().equalsIgnoreCase("Open Source");
 
+        Activo activo = null;
+        if (!esLibre) {
+            activo = activoRepository.findById(request.getIdActivo())
+                    .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
+        }
+
+        Licencia licencia = new Licencia();
+        // Clave: si es libre y no se envía, usar simbólica SIN-CLAVE-{idAplicativo}
+        String claveReq = request.getClaveLicencia();
+        if (esLibre && (claveReq == null || claveReq.trim().isEmpty())) {
+            String sufijo = (aplicativo != null && aplicativo.getIdAplicativo() != null)
+                    ? aplicativo.getIdAplicativo().toString()
+                    : "GEN";
+            claveReq = "SIN-CLAVE-" + sufijo;
+        }
+        licencia.setClaveLicencia(claveReq);
+
+        if (esLibre) {
+            licencia.setCantidadLicencia(0);
+            licencia.setCantidadDisponible(0);
+        } else {
+            licencia.setCantidadLicencia(request.getCantidadLicencia());
+            licencia.setCantidadDisponible(request.getCantidadLicencia());
+        }
+
+        licencia.setTipoLicencia(tipoLicencia);
+        licencia.setActivo(activo); // nulo si es libre
+        licencia.setAplicativo(aplicativo);
         licencia.setEstadoLicencia(EstadoLicencia.ACTIVO);
 
         return convertToDto(licenciaRepository.save(licencia));
@@ -105,13 +164,19 @@ public class LicenciaService {
                         "Tipo de licencia no encontrado con ID: " + request.getIdTipoLicencia()));
 
         // Si no se envía idActivo desde el formulario, conservar el actual
+        boolean esLibre = tipoLicencia.getTipoLicencia() != null
+                && tipoLicencia.getTipoLicencia().equalsIgnoreCase("Open Source");
+
         Activo activo = null;
-        if (request.getIdActivo() != null) {
-            activo = activoRepository.findById(request.getIdActivo())
-                    .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
-        } else {
-            activo = licencia.getActivo();
-        }
+        if (!esLibre) {
+            if (request.getIdActivo() != null) {
+                activo = activoRepository.findById(request.getIdActivo())
+                        .orElseThrow(
+                                () -> new NotFoundException("Activo no encontrado con ID: " + request.getIdActivo()));
+            } else {
+                activo = licencia.getActivo();
+            }
+        } // si es libre, mantener activo en null
 
         // Si no se envía idAplicativo, mantener el actual
         var aplicativo = (request.getIdAplicativo() != null)
@@ -122,9 +187,21 @@ public class LicenciaService {
 
         Integer nuevaCantidad = request.getCantidadLicencia();
         Integer disponibleActual = licencia.getCantidadDisponible() != null ? licencia.getCantidadDisponible() : 0;
-        licencia.setClaveLicencia(request.getClaveLicencia());
-        licencia.setCantidadLicencia(nuevaCantidad);
-        licencia.setCantidadDisponible(Math.min(disponibleActual, nuevaCantidad));
+        String claveReq = request.getClaveLicencia();
+        if (esLibre && (claveReq == null || claveReq.trim().isEmpty())) {
+            String sufijo = (aplicativo != null && aplicativo.getIdAplicativo() != null)
+                    ? aplicativo.getIdAplicativo().toString()
+                    : "GEN";
+            claveReq = "SIN-CLAVE-" + sufijo;
+        }
+        licencia.setClaveLicencia(claveReq);
+        if (esLibre) {
+            licencia.setCantidadLicencia(0);
+            licencia.setCantidadDisponible(0);
+        } else {
+            licencia.setCantidadLicencia(nuevaCantidad);
+            licencia.setCantidadDisponible(Math.min(disponibleActual, nuevaCantidad));
+        }
         licencia.setTipoLicencia(tipoLicencia);
         licencia.setActivo(activo);
         licencia.setAplicativo(aplicativo);
@@ -147,6 +224,125 @@ public class LicenciaService {
         return convertToDto(licenciaRepository.save(licencia));
     }
 
+    /**
+     * Consume una unidad disponible de la licencia indicada. Si la disponibilidad
+     * llega a 0, cambia el estado a SUSPENDIDO.
+     * Usa bloqueo pesimista para evitar condiciones de carrera.
+     */
+    public LicenciaDTO.Response consumirUnidad(Integer idLicencia) {
+        if (idLicencia == null) {
+            throw new BusinessException("Debe seleccionar una licencia para consumir.");
+        }
+        Licencia licencia = licenciaRepository.findByIdForUpdate(idLicencia)
+                .orElseThrow(() -> new NotFoundException("Licencia no encontrada con ID: " + idLicencia));
+
+        // No consumir unidades para licencias de tipo Open Source (gratuitas)
+        try {
+            String tipoNombre = licencia.getTipoLicencia() != null ? licencia.getTipoLicencia().getTipoLicencia()
+                    : null;
+            if (tipoNombre != null && tipoNombre.equalsIgnoreCase("Open Source")) {
+                return convertToDto(licencia);
+            }
+        } catch (org.hibernate.LazyInitializationException ex) {
+            // si no está disponible el tipo, continuar con la lógica estándar
+        }
+
+        if (licencia.getEstadoLicencia() != EstadoLicencia.ACTIVO) {
+            throw new BusinessException("La licencia no está activa.");
+        }
+        Integer disponible = licencia.getCantidadDisponible() != null ? licencia.getCantidadDisponible() : 0;
+        if (disponible <= 0) {
+            throw new BusinessException("No hay unidades disponibles para la licencia seleccionada.");
+        }
+
+        int nuevoDisponible = disponible - 1;
+        licencia.setCantidadDisponible(nuevoDisponible);
+        if (nuevoDisponible == 0) {
+            licencia.setEstadoLicencia(EstadoLicencia.SUSPENDIDO);
+        }
+        return convertToDto(licenciaRepository.save(licencia));
+    }
+
+    /**
+     * Libera (devuelve) una unidad de la licencia indicada. Si la disponibilidad
+     * pasa a ser mayor que 0, asegura que el estado quede en ACTIVO.
+     * Usa bloqueo pesimista para evitar condiciones de carrera.
+     */
+    public LicenciaDTO.Response liberarUnidad(Integer idLicencia) {
+        if (idLicencia == null) {
+            throw new BusinessException("Debe seleccionar una licencia para liberar.");
+        }
+        Licencia licencia = licenciaRepository.findByIdForUpdate(idLicencia)
+                .orElseThrow(() -> new NotFoundException("Licencia no encontrada con ID: " + idLicencia));
+
+        // No alterar disponibilidad para licencias de tipo Open Source (gratuitas)
+        try {
+            String tipoNombre = licencia.getTipoLicencia() != null ? licencia.getTipoLicencia().getTipoLicencia()
+                    : null;
+            if (tipoNombre != null && tipoNombre.equalsIgnoreCase("Open Source")) {
+                return convertToDto(licencia);
+            }
+        } catch (org.hibernate.LazyInitializationException ex) {
+            // si no está disponible el tipo, continuar con la lógica estándar
+        }
+
+        Integer disponible = licencia.getCantidadDisponible() != null ? licencia.getCantidadDisponible() : 0;
+        Integer total = licencia.getCantidadLicencia() != null ? licencia.getCantidadLicencia() : 0;
+
+        int nuevoDisponible = disponible + 1;
+        if (total > 0 && nuevoDisponible > total) {
+            nuevoDisponible = total;
+        }
+        licencia.setCantidadDisponible(nuevoDisponible);
+
+        if (nuevoDisponible > 0) {
+            licencia.setEstadoLicencia(EstadoLicencia.ACTIVO);
+        }
+
+        return convertToDto(licenciaRepository.save(licencia));
+    }
+
+    /**
+     * Asegura que exista una licencia de tipo "Open Source" para el aplicativo
+     * indicado.
+     * Si no existe, la crea con clave sintética y estado ACTIVO.
+     * Para evitar interferir con disponibilidad, se guarda sin activo asociado.
+     */
+    public Licencia ensureLibrePorAplicativo(Integer idAplicativo) {
+        if (idAplicativo == null)
+            return null;
+        // Si ya existe, devolverla
+        var existente = licenciaRepository.findByAplicativoAndTipoNombre(idAplicativo, "Open Source");
+        if (existente.isPresent())
+            return existente.get();
+
+        // Obtener tipo "Open Source"
+        var tipoLibre = tipoLicenciaRepository.findByTipoLicencia("Open Source")
+                .orElseThrow(() -> new NotFoundException("Tipo de licencia 'Open Source' no encontrado"));
+        var app = aplicativoRepository.findById(idAplicativo)
+                .orElseThrow(() -> new NotFoundException("Aplicativo no encontrado con ID: " + idAplicativo));
+
+        // Para crear una licencia libre, necesitamos un activo base.
+        // Usamos el del aplicativo como fallback si no hay uno específico para licencias.
+        Activo activoBase = activoRepository.findAll().stream()
+                .filter(a -> "ACTIVO_BASE_LICENCIAS".equalsIgnoreCase(String.valueOf(a.getObservaciones())))
+                .findFirst().orElse(app.getActivo());
+
+        // Clave simbólica (no requiere derivación del nombre)
+        String clave = "SIN-CLAVE-" + idAplicativo;
+
+        Licencia nueva = Licencia.builder()
+                .claveLicencia(clave)
+                .cantidadLicencia(0)
+                .cantidadDisponible(0)
+                .estadoLicencia(EstadoLicencia.ACTIVO)
+                .aplicativo(app)
+                .tipoLicencia(tipoLibre)
+                .activo(activoBase)
+                .build();
+        return licenciaRepository.save(nueva);
+    }
+
     private LicenciaDTO.Response convertToDto(Licencia licencia) {
 
         final var aplicativo = licencia.getAplicativo();
@@ -159,7 +355,6 @@ public class LicenciaService {
         String nombreOficina = null;
         String nombreOrigen = null;
         String nombreProveedor = null;
-        // Variables seguras para campos del activo que podrían lanzar EntityNotFound
         LocalDate fechaAdq = null;
         LocalDate fechaExp = null;
         BigDecimal precio = null;
@@ -167,7 +362,6 @@ public class LicenciaService {
         String observaciones = null;
         if (aplicativo != null) {
             nombreAplicativo = aplicativo.getNombreAplicativo();
-            // Preferir la imagen del activo si existe; si no, usar la del aplicativo
             try {
                 if (activo != null) {
                     rutaImagenAplicativo = activo.getRutaImagen();
@@ -185,19 +379,18 @@ public class LicenciaService {
             }
         }
 
-        // Resolver oficina actual del activo (ASIGNADO y sin fecha de devolución)
         if (activo != null) {
             Integer idAct = null;
             try {
                 idAct = activo.getIdActivo();
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 idAct = null;
             }
             if (idAct != null) {
                 try {
                     var opt = asignacionActivoRepository
                             .findTopByActivo_IdActivoAndEstadoAsignacionAndFechaDevolucionIsNullOrderByFechaAsignacionDesc(
-                                    idAct, pe.edu.unasam.activos.common.enums.EstadoAsignacion.ASIGNADO);
+                                    idAct, EstadoAsignacion.ASIGNADO);
                     if (opt.isPresent() && opt.get().getOficina() != null) {
                         nombreOficina = opt.get().getOficina().getNombreOficina();
                     }
@@ -209,45 +402,43 @@ public class LicenciaService {
                 if (activo.getOrigen() != null) {
                     nombreOrigen = activo.getOrigen().getNombreOrigen();
                 }
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 nombreOrigen = null;
             }
             try {
                 if (activo.getProveedor() != null) {
                     nombreProveedor = activo.getProveedor().getNombreProveedor();
                 }
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 nombreProveedor = null;
             }
             // Lectura segura de propiedades del activo que podrían inicializar el proxy
             try {
                 fechaAdq = activo.getFechaAdquisicion();
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 fechaAdq = null;
             }
             try {
                 fechaExp = activo.getFechaExpiracion();
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 fechaExp = null;
             }
             try {
                 precio = activo.getPrecioActivo();
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 precio = null;
             }
             try {
                 rutaDoc = activo.getRutaDocumento();
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 rutaDoc = null;
             }
             try {
                 observaciones = activo.getObservaciones();
-            } catch (LazyInitializationException | jakarta.persistence.EntityNotFoundException ignored) {
+            } catch (LazyInitializationException | EntityNotFoundException ignored) {
                 observaciones = null;
             }
         }
-
-        // La oficina actual se obtiene desde la última asignación del activo.
 
         return LicenciaDTO.Response.builder()
                 .idLicencia(licencia.getIdLicencia())
@@ -272,34 +463,34 @@ public class LicenciaService {
 
     // Helpers para controladores: listado y agregaciones reutilizables
     @Transactional(readOnly = true)
-    public java.util.List<Licencia> listarTodasConRelaciones() {
+    public List<Licencia> listarTodasConRelaciones() {
         return licenciaRepository.findAllWithRelations();
     }
 
     @Transactional(readOnly = true)
-    public java.util.Map<Integer, String> mapLicenciasPorAplicativoIds(java.util.Set<Integer> appIds) {
+    public Map<Integer, String> mapLicenciasPorAplicativoIds(Set<Integer> appIds) {
         if (appIds == null || appIds.isEmpty()) {
-            return java.util.Collections.emptyMap();
+            return Collections.emptyMap();
         }
         var licencias = licenciaRepository.findAllWithRelations();
         return licencias.stream()
                 .filter(l -> l.getAplicativo() != null && l.getTipoLicencia() != null
                         && appIds.contains(l.getAplicativo().getIdAplicativo()))
-                .collect(java.util.stream.Collectors.toMap(
+                .collect(Collectors.toMap(
                         l -> l.getAplicativo().getIdAplicativo(),
                         l -> l.getTipoLicencia().getTipoLicencia(),
                         (a, b) -> a));
     }
 
     @Transactional(readOnly = true)
-    public java.util.Map<Integer, String> mapLicenciasPorAplicativos(
-            java.util.Collection<pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo> aplicativos) {
+    public Map<Integer, String> mapLicenciasPorAplicativos(
+            Collection<Aplicativo> aplicativos) {
         if (aplicativos == null || aplicativos.isEmpty()) {
-            return java.util.Collections.emptyMap();
+            return Collections.emptyMap();
         }
-        java.util.Set<Integer> appIds = aplicativos.stream()
-                .map(pe.edu.unasam.activos.modules.aplicativos.domain.Aplicativo::getIdAplicativo)
-                .collect(java.util.stream.Collectors.toSet());
+        Set<Integer> appIds = aplicativos.stream()
+                .map(Aplicativo::getIdAplicativo)
+                .collect(Collectors.toSet());
         return mapLicenciasPorAplicativoIds(appIds);
     }
 }

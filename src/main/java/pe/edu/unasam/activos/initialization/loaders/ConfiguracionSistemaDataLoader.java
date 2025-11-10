@@ -8,7 +8,7 @@ import pe.edu.unasam.activos.modules.sistema.domain.ConfiguracionSistema;
 import pe.edu.unasam.activos.modules.sistema.repository.ConfiguracionSistemaRepository;
 
 @Component
-@Order(9)
+@Order(8)
 @RequiredArgsConstructor
 public class ConfiguracionSistemaDataLoader extends AbstractDataLoader {
 

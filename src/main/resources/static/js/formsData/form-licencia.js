@@ -111,7 +111,7 @@ const LicenciaForm = {
         if (btnPrev) btnPrev.disabled = current === 0;
         if (btnNext) {
           const isLast = current >= (total - 1);
-          btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
+          btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar' : 'Siguiente';
           btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
         }
       }
@@ -122,35 +122,39 @@ const LicenciaForm = {
 
     if (btnPrev) btnPrev.addEventListener('click', (e) => { e.preventDefault(); wizard.prev(); });
 
-    function submitForm() {
-      if (!form) return;
-      const submitBtn = btnNext; // último botón
-      if (submitBtn) submitBtn.disabled = true;
-
-      // Validar todos los campos requeridos antes de enviar
-      const allValid = validateRequiredFields(container);
-      if (!allValid) { if (submitBtn) submitBtn.disabled = false; return; }
-
-      // Validar relación de fechas cuando expiración se ingresa
-      const datesOk = validateDates(form);
-      if (!datesOk) { if (submitBtn) submitBtn.disabled = false; return; }
-
-      // Envío normal del formulario para conservar flash y mostrar toasts
-      try {
-        form.submit();
-      } catch (err) {
-        if (submitBtn) submitBtn.disabled = false;
-      }
-    }
-
     if (btnNext) btnNext.addEventListener('click', (e) => {
       e.preventDefault();
-      const isLast = wizard.currentIndex() >= (wizard.count() - 1);
-      if (!isLast) { wizard.next(); return; }
-      submitForm();
+      const currentStepEl = qsa(form, '.wizard-content > section')[wizard.currentIndex()];
+
+      // Validar campos requeridos del paso actual
+      const stepIsValid = validateRequiredFields(currentStepEl);
+      if (!stepIsValid) {
+        currentStepEl.querySelector(':invalid')?.focus();
+        return;
+      }
+
+      if (wizard.currentIndex() < wizard.count() - 1) {
+        wizard.next();
+      } else {
+        // Último paso: validar todo y enviar
+        const allValid = validateRequiredFields(form);
+        const datesOk = validateDates(form);
+
+        if (allValid && datesOk) {
+          if (btnNext) btnNext.disabled = true;
+          try {
+            form.submit();
+          } catch (err) {
+            if (btnNext) btnNext.disabled = false;
+          }
+        } else if (!allValid) {
+          form.querySelector(':invalid')?.focus();
+        } else if (!datesOk) {
+          form.querySelector('input[name="fechaExpiracion"]')?.focus();
+        }
+      }
     });
-  }
-  ,
+  },
   initEditar(modalEl) {
     const container = modalEl || document;
     // Idempotente
@@ -165,8 +169,8 @@ const LicenciaForm = {
         if (btnPrev) btnPrev.disabled = current === 0;
         if (btnNext) {
           const isLast = current >= (total - 1);
-          btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
-          btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
+          btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar Cambios' : 'Siguiente';
+          btnNext.setAttribute('aria-label', isLast ? 'Guardar Cambios' : 'Siguiente');
         }
       }
     });
@@ -176,32 +180,35 @@ const LicenciaForm = {
 
     if (btnPrev) btnPrev.addEventListener('click', (e) => { e.preventDefault(); wizard.prev(); });
 
-    function submitForm() {
-      if (!form) return;
-      const submitBtn = btnNext;
-      if (submitBtn) submitBtn.disabled = true;
-
-      const allValid = validateRequiredFields(container);
-      if (!allValid) { if (submitBtn) submitBtn.disabled = false; return; }
-
-      const datesOk = validateDates(form);
-      if (!datesOk) { if (submitBtn) submitBtn.disabled = false; return; }
-
-      try { form.submit(); } catch (err) { if (submitBtn) submitBtn.disabled = false; }
-    }
-
     if (btnNext) btnNext.addEventListener('click', (e) => {
       e.preventDefault();
-      const isLast = wizard.currentIndex() >= (wizard.count() - 1);
-      if (!isLast) {
-        // Validar solo el paso actual antes de avanzar
-        const currentStepSel = ['#step-licencia-activo', '#step-licencia-datos'][wizard.currentIndex()];
-        const ok = validateRequiredFields(qs(container, currentStepSel));
-        if (!ok) return;
-        wizard.next();
+      const currentStepEl = qsa(form, '.wizard-content > section')[wizard.currentIndex()];
+
+      const stepIsValid = validateRequiredFields(currentStepEl);
+      if (!stepIsValid) {
+        currentStepEl.querySelector(':invalid')?.focus();
         return;
       }
-      submitForm();
+
+      if (wizard.currentIndex() < wizard.count() - 1) {
+        wizard.next();
+      } else {
+        const allValid = validateRequiredFields(form);
+        const datesOk = validateDates(form);
+
+        if (allValid && datesOk) {
+          if (btnNext) btnNext.disabled = true;
+          try {
+            form.submit();
+          } catch (err) {
+            if (btnNext) btnNext.disabled = false;
+          }
+        } else if (!allValid) {
+          form.querySelector(':invalid')?.focus();
+        } else if (!datesOk) {
+          form.querySelector('input[name="fechaExpiracion"]')?.focus();
+        }
+      }
     });
   }
 };

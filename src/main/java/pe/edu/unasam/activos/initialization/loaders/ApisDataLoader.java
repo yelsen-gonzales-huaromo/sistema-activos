@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(15)
+@Order(14)
 @RequiredArgsConstructor
 public class ApisDataLoader extends AbstractDataLoader {
 

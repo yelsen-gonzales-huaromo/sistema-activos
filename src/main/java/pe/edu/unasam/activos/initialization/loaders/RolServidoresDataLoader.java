@@ -12,7 +12,7 @@ import pe.edu.unasam.activos.modules.servidores.repository.RolServidorRepository
 import java.util.Arrays;
 
 @Component
-@Order(16)
+@Order(15)
 @RequiredArgsConstructor
 public class RolServidoresDataLoader extends AbstractDataLoader {
 

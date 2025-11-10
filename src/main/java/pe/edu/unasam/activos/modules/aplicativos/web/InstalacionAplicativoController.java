@@ -48,8 +48,8 @@ public class InstalacionAplicativoController {
     @PostMapping("/delete")
     @ResponseBody
     @PreAuthorize("hasAuthority('EQUIPOS_ELIMINAR') or hasAuthority('EQUIPOS_EDITAR')")
-    public Map<String, Object> eliminar(@RequestParam Integer idEquipo, @RequestParam Integer idAplicativo) {
-        instalacionService.eliminar(idEquipo, idAplicativo);
+    public Map<String, Object> eliminar(@RequestParam Integer idEquipo, @RequestParam Integer idLicencia) {
+        instalacionService.desactivarInstalacion(idEquipo, idLicencia);
         Map<String, Object> resp = new HashMap<>();
         resp.put("success", true);
         return resp;

@@ -10,7 +10,7 @@ import pe.edu.unasam.activos.modules.personas.repository.CargoRepository;
 import java.util.Arrays;
 
 @Component
-@Order(11)
+@Order(10)
 @RequiredArgsConstructor
 public class CargosDataLoader extends AbstractDataLoader {
 

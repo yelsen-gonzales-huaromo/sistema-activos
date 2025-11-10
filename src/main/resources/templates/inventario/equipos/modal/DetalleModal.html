@@ -33,8 +33,14 @@
     </div>
 
     <!-- Fragmento de detalle: renderizado desde el controlador -->
-    <div class="container-fluid" th:fragment="detalle" th:if="${equipo}">
-        <div class="row gy-3">
+    <div class="container-fluid" th:fragment="detalle">
+        <!-- Verificación de existencia del equipo -->
+        <div th:if="${equipo == null}" class="alert alert-warning">
+            <i class="ti ti-alert-triangle me-2"></i>
+            No se pudo cargar la información del equipo.
+        </div>
+
+        <div th:if="${equipo != null}" class="row gy-3">
             <div class="col-12 d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-3">
                     <i class="ti ti-device-desktop text-primary fs-4"></i>
@@ -44,13 +50,14 @@
                     </div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <span class="badge" th:classappend="${equipo.estadoEquipo == 'ACTIVO' 
-                                ? 'bg-success-subtle text-success-emphasis' 
-                                : (equipo.estadoEquipo == 'INACTIVO' 
-                                    ? 'bg-danger-subtle text-danger-emphasis' 
+                    <span class="badge" th:classappend="${equipo.estadoEquipo != null and equipo.estadoEquipo.name() == 'OPERATIVO' 
+                                ? 'bg-success-subtle text-success-emphasis'
+                                : (equipo.estadoEquipo != null and equipo.estadoEquipo.name() == 'INOPERATIVO'
+                                    ? 'bg-danger-subtle text-danger-emphasis'
                                     : 'bg-secondary-subtle text-secondary-emphasis') }"
-                        th:text="${equipo.estadoEquipo} ?: '—'">Estado</span>
-                    <span class="badge bg-primary-subtle text-primary-emphasis" th:if="${equipo.nombreOficinaActual}"
+                        th:text="${equipo.estadoEquipo != null ? equipo.estadoEquipo : '—'}">Estado</span>
+                    <span class="badge bg-primary-subtle text-primary-emphasis"
+                        th:if="${equipo.nombreOficinaActual != null and !#strings.isEmpty(equipo.nombreOficinaActual)}"
                         th:text="${equipo.nombreOficinaActual}">Oficina</span>
                 </div>
             </div>
@@ -69,10 +76,11 @@
                             <i class="ti ti-id-badge me-1"></i> Activo
                         </button>
                     </li>
-                    <li class="nav-item" role="presentation" th:if="${equipo.rutaImagen}">
+                    <li class="nav-item" role="presentation" th:if="${(equipo.rutaDocumento != null and !#strings.isEmpty(equipo.rutaDocumento)) 
+                                or (equipo.rutaImagen != null and !#strings.isEmpty(equipo.rutaImagen))}">
                         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-imagen" type="button"
                             role="tab">
-                            <i class="ti ti-photo me-1"></i> Imagen
+                            <i class="ti ti-file-text me-1"></i> Archivos
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -95,29 +103,32 @@
                             <table class="table table-sm align-middle mb-0">
                                 <tbody>
                                     <tr>
-                                        <th class="text-muted">Código</th>
-                                        <td><code class="fw-semibold" th:text="${equipo.codigoEquipo} ?: '—'"></code>
+                                        <th class="text-muted" style="width: 30%;">Código</th>
+                                        <td><code class="fw-semibold"
+                                                th:text="${equipo.codigoEquipo != null ? equipo.codigoEquipo : '—'}"></code>
                                         </td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Serie</th>
-                                        <td th:text="${equipo.numSerie} ?: '—'"></td>
+                                        <td th:text="${equipo.numSerie != null ? equipo.numSerie : '—'}"></td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Categoría</th>
-                                        <td th:text="${equipo.nombreCategoriaEquipo} ?: '—'"></td>
+                                        <td
+                                            th:text="${equipo.nombreCategoriaEquipo != null ? equipo.nombreCategoriaEquipo : '—'}">
+                                        </td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Marca</th>
-                                        <td th:text="${equipo.nombreMarca} ?: '—'"></td>
+                                        <td th:text="${equipo.nombreMarca != null ? equipo.nombreMarca : '—'}"></td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Modelo</th>
-                                        <td th:text="${equipo.nombreModelo} ?: '—'"></td>
+                                        <td th:text="${equipo.nombreModelo != null ? equipo.nombreModelo : '—'}"></td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Detalle</th>
-                                        <td th:text="${equipo.detalleEquipo} ?: '—'"></td>
+                                        <td th:text="${equipo.detalleEquipo != null ? equipo.detalleEquipo : '—'}"></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -127,27 +138,34 @@
                     <!-- Tab: Datos del activo -->
                     <div class="tab-pane fade" id="tab-activo" role="tabpanel">
                         <div class="row g-3 align-items-start">
-                            <div class="col-12 col-md-8">
+                            <div class="col-12"
+                                th:classappend="${(equipo.rutaImagen != null and !#strings.isEmpty(equipo.rutaImagen)) ? 'col-md-8' : ''}">
                                 <div class="table-responsive">
                                     <table class="table table-sm align-middle mb-0">
                                         <tbody>
                                             <tr>
-                                                <th class="text-muted">Origen</th>
-                                                <td th:text="${equipo.nombreOrigen} ?: '—'"></td>
+                                                <th class="text-muted" style="width: 35%;">Origen</th>
+                                                <td
+                                                    th:text="${equipo.nombreOrigen != null ? equipo.nombreOrigen : '—'}">
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <th class="text-muted">Proveedor</th>
-                                                <td th:text="${equipo.nombreProveedor} ?: '—'"></td>
+                                                <td
+                                                    th:text="${equipo.nombreProveedor != null ? equipo.nombreProveedor : '—'}">
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <th class="text-muted">Oficina actual</th>
-                                                <td th:text="${equipo.nombreOficinaActual} ?: 'No asignado'"></td>
+                                                <td
+                                                    th:text="${equipo.nombreOficinaActual != null ? equipo.nombreOficinaActual : 'No asignado'}">
+                                                </td>
                                             </tr>
                                             <tr th:if="${equipo.precioActivo != null}">
                                                 <th class="text-muted">Costo del activo</th>
                                                 <td>
-                                                    <span
-                                                        th:text="${#numbers.formatDecimal(equipo.precioActivo, 1, 'POINT', 2, 'COMMA')}"></span>
+                                                    S/ <span
+                                                        th:text="${#numbers.formatDecimal(equipo.precioActivo, 1, 'COMMA', 2, 'POINT')}"></span>
                                                 </td>
                                             </tr>
                                             <tr th:if="${equipo.fechaAdquisicionActivo != null}">
@@ -166,21 +184,23 @@
                                                 <th class="text-muted">Documento</th>
                                                 <td>
                                                     <a class="btn btn-sm btn-outline-primary"
-                                                        th:if="${equipo.rutaDocumento}"
+                                                        th:if="${equipo.rutaDocumento != null and !#strings.isEmpty(equipo.rutaDocumento)}"
                                                         th:href="${equipo.rutaDocumento}" target="_blank">
                                                         <i class="ti ti-external-link"></i> Abrir documento
                                                     </a>
                                                     <span class="text-muted"
-                                                        th:unless="${equipo.rutaDocumento}">—</span>
+                                                        th:unless="${equipo.rutaDocumento != null and !#strings.isEmpty(equipo.rutaDocumento)}">—</span>
                                                 </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
-                            <div class="col-12 col-md-4" th:if="${equipo.rutaImagen}">
+                            <div class="col-12 col-md-4"
+                                th:if="${equipo.rutaImagen != null and !#strings.isEmpty(equipo.rutaImagen)}">
                                 <div class="d-flex flex-column align-items-center">
-                                    <img th:src="${equipo.rutaImagen}" alt="Imagen del equipo" class="img-thumbnail">
+                                    <img th:src="${equipo.rutaImagen}" alt="Imagen del equipo" class="img-thumbnail"
+                                        style="max-height: 250px; object-fit: cover;">
                                     <small class="text-muted mt-2">Vista rápida</small>
                                 </div>
                             </div>
@@ -188,63 +208,108 @@
                     </div>
 
                     <!-- Tab: Imagen del equipo -->
-                    <div class="tab-pane fade" id="tab-imagen" role="tabpanel" th:if="${equipo.rutaImagen}">
-                        <div class="d-flex flex-column align-items-center">
-                            <img th:src="${equipo.rutaImagen}" alt="Imagen del equipo" class="img-thumbnail">
-                            <small class="text-muted mt-2">Vista rápida</small>
+                    <div class="tab-pane fade" id="tab-imagen" role="tabpanel" th:if="${(equipo.rutaDocumento != null and !#strings.isEmpty(equipo.rutaDocumento)) 
+                                or (equipo.rutaImagen != null and !#strings.isEmpty(equipo.rutaImagen))}">
+                        <div class="card bg-body-tertiary border-0">
+                            <div class="card-body p-0">
+                                <!-- Toolbar -->
+                                <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary"
+                                    id="equipoInlinePreviewToolbar">
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="equipoInlinePreviewZoomOut" title="Alejar"><i
+                                            class="ti ti-zoom-out"></i></button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="equipoInlinePreviewZoomIn" title="Acercar"><i
+                                            class="ti ti-zoom-in"></i></button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="equipoInlinePreviewFit" title="Ajustar al ancho"><i
+                                            class="ti ti-arrows-maximize"></i></button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button"
+                                        id="equipoInlinePreviewRotate" title="Rotar"><i
+                                            class="ti ti-rotate-clockwise"></i></button>
+                                    <span class="flex-grow-1"></span>
+                                    <a class="btn btn-sm btn-outline-primary" id="equipoInlinePreviewOpenNew"
+                                        target="_blank"><i class="ti ti-external-link"></i></a>
+                                    <a class="btn btn-sm btn-primary" id="equipoInlinePreviewDownload"
+                                        target="_blank"><i class="ti ti-download"></i></a>
+                                </div>
+                                <!-- Contenedor de contenido con URLs en data-attributes -->
+                                <div id="equipoInlinePreviewContainer" class="position-relative"
+                                    style="min-height: 50vh;"
+                                    th:attr="data-img-url=${equipo.rutaImagen}, data-doc-url=${equipo.rutaDocumento}">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Tab: Especificaciones técnicas -->
                     <div class="tab-pane fade" id="tab-especificaciones" role="tabpanel">
-                        <div th:if="${especificaciones != null and !especificaciones.isEmpty()}">
-                            <div class="table-responsive">
-                                <table class="table table-sm align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Componente</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="s : ${especificaciones}">
-                                            <td th:text="${s.idComponente}">-</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                        <div class="d-flex flex-column gap-3"
+                            th:if="${especificaciones != null and !especificaciones.isEmpty()}">
+                            <!-- Tarjeta de especificación -->
+                            <div class="border rounded-3 p-3" th:each="s : ${especificaciones}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-cpu-2 fs-5 text-primary"></i>
+                                    <strong class="card-title small"
+                                        th:text="${s.nombreComponente != null ? s.nombreComponente : 'Componente'}">Especificación</strong>
+                                </div>
+                                <div class="mt-2 d-flex flex-wrap align-items-center gap-2 small">
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"
+                                        th:if="${s.categoriaComponente != null}">
+                                        <i class="ti ti-tag me-1"></i>
+                                        <span th:text="${s.categoriaComponente}">Categoría</span>
+                                    </span>
+                                    <span class="badge rounded-pill"
+                                        th:classappend="${s.estadoEspecificacion != null and s.estadoEspecificacion.name() == 'ACTIVO' ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'}"
+                                        th:text="${s.estadoEspecificacion != null ? s.estadoEspecificacion : 'DESCONOCIDO'}">
+                                        Estado
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                        <div class="text-muted" th:if="${especificaciones == null or especificaciones.isEmpty()}">No hay
-                            especificaciones registradas.</div>
+                        <div class="text-muted text-center p-4"
+                            th:if="${especificaciones == null or especificaciones.isEmpty()}">
+                            <i class="ti ti-info-circle fs-3 d-block mb-2"></i>
+                            No hay especificaciones registradas.
+                        </div>
                     </div>
 
                     <!-- Tab: Instalaciones de aplicativos -->
                     <div class="tab-pane fade" id="tab-aplicativos" role="tabpanel">
-                        <div th:if="${instalaciones != null and !instalaciones.isEmpty()}">
-                            <div class="table-responsive">
-                                <table class="table table-sm align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Aplicativo</th>
-                                            <th>Versión</th>
-                                            <th>Fecha</th>
-                                            <th>Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="i : ${instalaciones}">
-                                            <td th:text="${i.nombreAplicativo} ?: '—'">—</td>
-                                            <td th:text="${i.versionInstalacion} ?: '—'">—</td>
-                                            <td
-                                                th:text="${i.fechaInstalacion != null ? #temporals.format(i.fechaInstalacion, 'dd/MM/yyyy') : '—'}">
-                                                —</td>
-                                            <td th:text="${i.estadoInstalacion} ?: '—'">—</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                        <div class="d-flex flex-column gap-3"
+                            th:if="${instalaciones != null and !instalaciones.isEmpty()}">
+                            <!-- Tarjeta de aplicativo -->
+                            <div class="border rounded-3 p-3" th:each="i : ${instalaciones}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-apps fs-5 text-primary"></i>
+                                    <strong class="card-title small"
+                                        th:text="${i.nombreAplicativo != null ? i.nombreAplicativo : 'Aplicativo'}">Aplicativo</strong>
+                                </div>
+                                <div class="mt-2 d-flex flex-wrap align-items-center gap-2 small">
+                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis"
+                                        th:if="${i.versionInstalacion != null}">
+                                        <i class="ti ti-git-commit me-1"></i>
+                                        <span th:text="${'v' + i.versionInstalacion}">Versión</span>
+                                    </span>
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"
+                                        th:if="${i.fechaInstalacion != null}">
+                                        <i class="ti ti-calendar me-1"></i>
+                                        <span
+                                            th:text="${#temporals.format(i.fechaInstalacion, 'dd/MM/yyyy')}">Fecha</span>
+                                    </span>
+                                    <span class="badge rounded-pill"
+                                        th:classappend="${i.estadoInstalacion != null and i.estadoInstalacion.name() == 'INSTALADO' ? 'bg-success-subtle text-success-emphasis' : 'bg-warning-subtle text-warning-emphasis'}"
+                                        th:text="${i.estadoInstalacion != null ? i.estadoInstalacion : 'DESCONOCIDO'}">
+                                        Estado
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                        <div class="text-muted" th:if="${instalaciones == null or instalaciones.isEmpty()}">No hay
-                            instalaciones registradas.</div>
+                        <div class="text-muted text-center p-4"
+                            th:if="${instalaciones == null or instalaciones.isEmpty()}">
+                            <i class="ti ti-info-circle fs-3 d-block mb-2"></i>
+                            No hay instalaciones registradas.
+                        </div>
                     </div>
                 </div>
             </div>

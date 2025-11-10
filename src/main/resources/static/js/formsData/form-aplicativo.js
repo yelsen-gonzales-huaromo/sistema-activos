@@ -68,7 +68,7 @@
           if (btnPrev) btnPrev.disabled = current === 0;
           if (btnNext) {
             const isLast = current >= (total - 1);
-            btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
+            btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar' : 'Siguiente';
             btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
           }
         }
@@ -151,8 +151,8 @@
           if (btnPrev) btnPrev.disabled = current === 0;
           if (btnNext) {
             const isLast = current >= (total - 1);
-            btnNext.textContent = isLast ? 'Guardar' : 'Siguiente';
-            btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
+            btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar Cambios' : 'Siguiente';
+            btnNext.setAttribute('aria-label', isLast ? 'Guardar Cambios' : 'Siguiente');
           }
         }
       });

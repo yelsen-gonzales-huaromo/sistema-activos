@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(23)
+@Order(22)
 @RequiredArgsConstructor
 public class CategoriasComponentesDataLoader extends AbstractDataLoader {
 
@@ -47,6 +47,9 @@ public class CategoriasComponentesDataLoader extends AbstractDataLoader {
         categorias.add(CategoriaComponente.builder().categoriaComponente("Audio").build());
         categorias.add(CategoriaComponente.builder().categoriaComponente("Dimensiones").build());
         categorias.add(CategoriaComponente.builder().categoriaComponente("Peso").build());
+        categorias.add(CategoriaComponente.builder().categoriaComponente("Enfriamiento").build());
+        categorias.add(CategoriaComponente.builder().categoriaComponente("Case/Gabinete").build());
+        categorias.add(CategoriaComponente.builder().categoriaComponente("Seguridad").build());
 
         categoriaComponenteRepository.saveAll(categorias);
     }

@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(29)
+@Order(32)
 @RequiredArgsConstructor
 public class ServidorRecursosDataLoader extends AbstractDataLoader {
 
