@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Modal cambiar Estado de Equipo -->
+    <div class="modal fade" id="modalCambiarEstadoEquipo" tabindex="-1" aria-labelledby="cambiarEstadoEquipoLabel"
+        aria-hidden="true" th:fragment="modalCambiarEstadoEquipo">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header position-relative modal-shape-header" id="cambiarEstadoHeader">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="fs-2" id="cambiarEstadoIcon"></i>
+                        <div>
+                            <h5 class="mb-0" id="cambiarEstadoEquipoLabel">Cambiar Estado</h5>
+                            <p class="fs-10 mb-0" id="cambiarEstadoSubtitulo">Confirma la acción.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <form th:action="@{/equipos/equipos/cambiar-estado/1}" method="post" id="formCambiarEstadoEquipo"
+                    class="needs-validation" novalidate>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <div class="modal-body">
+                        <p id="cambiarEstadoMensaje">¿Estás seguro?</p>
+                        <div class="mt-3">
+                            <label for="observacionCambio" class="form-label">Observación / Motivo <span
+                                    class="text-danger">*</span></label>
+                            <textarea class="form-control" id="observacionCambio" name="observacion" rows="3"
+                                placeholder="Describe el motivo del cambio de estado." required></textarea>
+                            <div class="invalid-feedback">Debes especificar una observación.</div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn" id="btnConfirmarCambioEstado"><i
+                                class="me-1"></i>Confirmar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

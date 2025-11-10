@@ -216,6 +216,56 @@
                 if (qs('#deleteEquipoMarca')) qs('#deleteEquipoMarca').textContent = marca;
                 if (qs('#deleteEquipoModelo')) qs('#deleteEquipoModelo').textContent = modelo;
             }
+
+            // Modal Unificado: Cambiar Estado
+            const cambiarEstadoBtn = e.target.closest('button.dropdown-item[data-bs-target="#modalCambiarEstadoEquipo"][data-id]');
+            if (cambiarEstadoBtn) {
+                const id = cambiarEstadoBtn.dataset.id;
+                const codigo = cambiarEstadoBtn.dataset.equipoCodigo || '';
+                const estadoActual = cambiarEstadoBtn.dataset.equipoEstado || '';
+
+                const modal = qs('#modalCambiarEstadoEquipo');
+                if (!modal) return;
+
+                const form = qs('#formCambiarEstadoEquipo', modal);
+                const header = qs('#cambiarEstadoHeader', modal);
+                const icon = qs('#cambiarEstadoIcon', modal);
+                const title = qs('#cambiarEstadoEquipoLabel', modal);
+                const subtitle = qs('#cambiarEstadoSubtitulo', modal);
+                const message = qs('#cambiarEstadoMensaje', modal);
+                const btnConfirmar = qs('#btnConfirmarCambioEstado', modal);
+                const observacion = qs('#observacionCambio', modal);
+
+                form.action = `/equipos/equipos/cambiar-estado/${id}`;
+                if (observacion) observacion.value = '';
+
+                if (estadoActual === 'INOPERATIVO') {
+                    // Configurar para DAR DE ALTA
+                    header.className = 'modal-header bg-success text-white position-relative modal-shape-header';
+                    icon.className = 'ti ti-thumb-up fs-2';
+                    title.textContent = 'Reactivar Equipo';
+                    subtitle.textContent = `Confirma la reactivación del equipo ${codigo}.`;
+                    message.innerHTML = `Vas a reactivar el equipo <strong class="text-success-emphasis">${codigo}</strong>. Pasará a estado <span class="badge bg-success-subtle text-success-emphasis">OPERATIVO</span>.`;
+                    btnConfirmar.className = 'btn btn-success';
+                    btnConfirmar.innerHTML = `<i class="ti ti-check me-1"></i> Reactivar Equipo`;
+                } else {
+                    // Configurar para DAR DE BAJA
+                    header.className = 'modal-header bg-warning text-dark position-relative modal-shape-header';
+                    
+                    icon.className = 'ti ti-archive fs-2';
+                    title.textContent = 'Dar de Baja Equipo';
+                    subtitle.textContent = `Confirma la baja del equipo ${codigo}.`;
+                    message.innerHTML = `Estás a punto de dar de baja el equipo <strong class="text-warning-emphasis">${codigo}</strong>. Pasará a estado <span class="badge bg-danger-subtle text-danger-emphasis">INOPERATIVO</span>.`;
+                    btnConfirmar.className = 'btn btn-danger';
+                    btnConfirmar.innerHTML = `<i class="ti ti-archive me-1"></i> Confirmar Baja`;
+                }
+
+                // Apertura robusta de la modal incluso si falta el atributo data-bs-toggle
+                try {
+                    const m = bootstrap.Modal.getOrCreateInstance(modal);
+                    m.show();
+                } catch (_) { /* noop */ }
+            }
         });
 
         listContainer?.addEventListener('change', e => {

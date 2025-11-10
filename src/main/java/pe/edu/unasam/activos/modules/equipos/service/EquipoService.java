@@ -125,6 +125,25 @@ public class EquipoService {
         equipoRepository.deleteById(id);
     }
 
+    @Transactional    
+    public EquipoDTO.Response cambiarEstado(Integer id, String observacion) {
+        Equipo equipo = equipoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Equipo no encontrado con ID: " + id));
+
+        // Lógica de transición de estado centralizada en el backend
+        EstadoEquipo estadoActual = equipo.getEstadoEquipo();
+        EstadoEquipo nuevoEstado = (estadoActual == EstadoEquipo.INOPERATIVO) 
+                                    ? EstadoEquipo.OPERATIVO 
+                                    : EstadoEquipo.INOPERATIVO;
+        equipo.setEstadoEquipo(nuevoEstado);
+
+        if (equipo.getActivo() != null) {
+            Activo activo = equipo.getActivo();
+            activo.setObservaciones(observacion);
+            activoRepository.save(activo);
+        }
+        return toDto(equipoRepository.save(equipo));
+    }
     private EquipoDTO.Response toDto(Equipo equipo) {
         String nombreCategoria = (equipo.getCategoriaEquipo() != null ? equipo.getCategoriaEquipo().getCategoriaEquipo()
                 : null);

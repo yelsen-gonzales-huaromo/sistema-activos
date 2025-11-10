@@ -36,7 +36,7 @@ public class InstalacionAplicativoService {
         public List<InstalacionAplicativoDTO.Response> listarPorEquipo(Integer idEquipo) {
                 return instalacionRepository.findByEquipo_IdEquipo(idEquipo)
                                 .stream()
-                                .filter(ia -> ia.getEstadoInstalacion() == EstadoInstalacion.INSTALADO || ia.getEstadoInstalacion() == EstadoInstalacion.PRODUCCION)
+                                .filter(ia -> ia.getEstadoInstalacion() == EstadoInstalacion.INSTALADO || ia.getEstadoInstalacion() == EstadoInstalacion.DESINSTALADO)
                                 .map(this::toDto).collect(Collectors.toList());
         }
 

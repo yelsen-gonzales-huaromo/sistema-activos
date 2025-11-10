@@ -7,7 +7,7 @@
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th style="width:60px">N°</th>
+                    <th>N°</th>
                     <th>Código</th>
                     <th>Serie</th>
                     <th>Categoría</th>
@@ -89,9 +89,15 @@
                                     </button>
                                 </li>
                                 <li sec:authorize="hasAuthority('EQUIPOS_EDITAR')">
-                                    <button class="dropdown-item" type="button"
-                                        data-bs-target="#modalEditarEquipo" th:attr="data-id=${equipo.idEquipo}">
+                                    <button class="dropdown-item" type="button" data-bs-target="#modalEditarEquipo"
+                                        th:attr="data-id=${equipo.idEquipo}">
                                         <i class="ti ti-pencil me-2"></i>Editar
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('EQUIPOS_EDITAR')">
+                                    <button class="dropdown-item" type="button" data-bs-target="#modalCambiarEstadoEquipo"
+                                        th:attr="data-id=${equipo.idEquipo}, data-equipo-codigo=${equipo.codigoEquipo}, data-equipo-estado=${equipo.estadoEquipo}">
+                                        <i class="ti ti-arrows-exchange me-2"></i>Cambiar Estado
                                     </button>
                                 </li>
                                 <li>

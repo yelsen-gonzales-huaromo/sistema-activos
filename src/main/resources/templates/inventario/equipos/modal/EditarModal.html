@@ -165,7 +165,18 @@
                                             </select>
                                             <div class="invalid-feedback">Debe seleccionar un modelo.</div>
                                         </div>
-
+                                        <!-- Oficina (opcional) -->
+                                        <div class="col-md-12">
+                                            <label class="form-label">Oficina (opcional)</label>
+                                            <select class="form-select" name="idOficina" data-choices data-choices-search>
+                                                <option value="">Sin asignación</option>
+                                                <option th:if="${#vars.containsVariable('oficinas')}"
+                                                        th:each="o : ${oficinas}"
+                                                        th:value="${o.idOficina}"
+                                                        th:text="${o.nombreOficina}"
+                                                        th:selected="${#vars.containsVariable('oficinaActualId') and oficinaActualId != null and o.idOficina == oficinaActualId}"></option>
+                                            </select>
+                                        </div>
                                         <div class="col-12">
                                             <label class="form-label">Detalle del equípo</label>
                                             <textarea class="form-control" name="detalleEquipo" rows="3"

@@ -33,6 +33,7 @@ import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.config.PaginationProperties;
 import pe.edu.unasam.activos.modules.activos.dto.ActivoDTO;
 import pe.edu.unasam.activos.modules.activos.service.ActivoService;
+import pe.edu.unasam.activos.modules.activos.service.AsignacionActivoService;
 import pe.edu.unasam.activos.modules.aplicativos.service.AplicativoService;
 import pe.edu.unasam.activos.modules.aplicativos.dto.InstalacionAplicativoDTO;
 import pe.edu.unasam.activos.modules.aplicativos.service.InstalacionAplicativoService;
@@ -62,6 +63,7 @@ public class EquipoController {
     private final ActivoService activoService;
     private final InstalacionAplicativoService instalacionAplicativoService;
     private final EquipoEspecificacionService equipoEspecificacionService;
+    private final AsignacionActivoService asignacionActivoService;
 
     private final CategoriaEquipoRepository categoriaEquipoRepository;
     private final MarcaRepository marcaRepository;
@@ -82,6 +84,28 @@ public class EquipoController {
                 .map(FieldError::getDefaultMessage)
                 .distinct()
                 .collect(Collectors.joining("\n"));
+    }
+
+    private void loadFormModelData(Model model) {
+        // Datos para formularios
+        model.addAttribute("categorias", categoriaEquipoRepository.findAll());
+        model.addAttribute("modelos", modeloRepository.findAll());
+        model.addAttribute("marcas", marcaRepository.findAll());
+        model.addAttribute("componentes", componenteRepository.findAll());
+        model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
+        Set<String> tiposInstalables = aplicativoService.parseTiposInstalables(installableTiposProp);
+        var aplicativosFiltrados = aplicativoService.listarInstalablesActivos(tiposInstalables);
+        model.addAttribute("aplicativos", aplicativosFiltrados);
+        model.addAttribute("oficinas", oficinaRepository.findAll());
+        model.addAttribute("origenes", origenRepository.findAll());
+        model.addAttribute("proveedores", proveedorRepository.findAll());
+        var licencias = licenciaService.listarTodasConRelaciones();
+        model.addAttribute("licencias", licencias);
+        Map<Integer, String> licenciasPorApp = licenciaService.mapLicenciasPorAplicativos(aplicativosFiltrados);
+        model.addAttribute("licenciasPorApp", licenciasPorApp);
+        // Estados para el selector
+        model.addAttribute("estadoEquipos", EstadoEquipo.values());
+        model.addAttribute("estadoInstalaciones", EstadoInstalacion.values());
     }
 
     // Mapper configurado para soportar Java Time (LocalDate) y ser tolerante con
@@ -150,25 +174,8 @@ public class EquipoController {
             model.addAttribute("estado", estado);
             model.addAttribute("pageSizes", paginationProperties.getAllowedSizes());
             model.addAttribute("defaultPageSize", paginationProperties.getDefaultSize());
-            // Estados para el selector
-            model.addAttribute("estadoEquipos", EstadoEquipo.values());
 
-            // Datos para formularios
-            model.addAttribute("categorias", categoriaEquipoRepository.findAll());
-            model.addAttribute("modelos", modeloRepository.findAll());
-            model.addAttribute("marcas", marcaRepository.findAll());
-            model.addAttribute("componentes", componenteRepository.findAll());
-            model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
-            Set<String> tiposInstalables = aplicativoService.parseTiposInstalables(installableTiposProp);
-            var aplicativosFiltrados = aplicativoService.listarInstalablesActivos(tiposInstalables);
-            model.addAttribute("aplicativos", aplicativosFiltrados);
-            model.addAttribute("oficinas", oficinaRepository.findAll());
-            model.addAttribute("origenes", origenRepository.findAll());
-            model.addAttribute("proveedores", proveedorRepository.findAll());
-            var licencias = licenciaService.listarTodasConRelaciones();
-            model.addAttribute("licencias", licencias);
-            Map<Integer, String> licenciasPorApp = licenciaService.mapLicenciasPorAplicativos(aplicativosFiltrados);
-            model.addAttribute("licenciasPorApp", licenciasPorApp);
+            loadFormModelData(model);
 
             // Objetos base separados para registro
             if (!model.containsAttribute("activo")) {
@@ -196,6 +203,7 @@ public class EquipoController {
             BindingResult equipoResult,
             @RequestParam(value = "especificacionesJson", required = false) String especificacionesJson,
             @RequestParam(value = "instalacionesJson", required = false) String instalacionesJson,
+            @RequestParam(value = "idOficina", required = false) Integer idOficina,
             RedirectAttributes ra) {
         try {
             if (activoResult.hasErrors() || equipoResult.hasErrors()) {
@@ -212,7 +220,7 @@ public class EquipoController {
                                 ? (activoResult.hasErrors() ? "\n" : "") + buildErrorMessage(equipoResult)
                                 : "");
                 ra.addFlashAttribute("error",
-                        mensaje.isBlank() ? "Validación fallida al registrar activo y equipo." : mensaje);
+                        mensaje.isBlank() ? "Validación fallida al registrar el equipo." : mensaje);
                 ra.addFlashAttribute("modalCrearError", true);
                 return "redirect:/equipos/equipos";
             }
@@ -232,6 +240,20 @@ public class EquipoController {
             // 2) Crear Equipo vinculado al activo
             equipo.setIdActivo(activoResp.getIdActivo());
             EquipoDTO.Response equipoResp = equipoService.create(equipo);
+
+            // 2.1) Asignar a oficina si se seleccionó en el formulario (opcional)
+            try {
+                if (idOficina != null) {
+                    asignacionActivoService.gestionarAsignacion(activoResp.getIdActivo(), idOficina);
+                }
+            } catch (Exception exAsignacion) {
+                // Registrar advertencia sin bloquear registro principal
+                Object existingWarningObj = ra.getFlashAttributes().get("warning");
+                String existingWarning = existingWarningObj instanceof String ? (String) existingWarningObj : "";
+                String newWarning = (existingWarning.isBlank() ? "" : existingWarning + "\n")
+                        + "No se pudo asignar oficina: " + exAsignacion.getMessage();
+                ra.addFlashAttribute("warning", newWarning);
+            }
 
             // 3) Procesar especificaciones e instalaciones enviadas como JSON opcional
             StringBuilder warnings = new StringBuilder();
@@ -279,7 +301,7 @@ public class EquipoController {
                 }
             }
 
-            ra.addFlashAttribute("success", "Activo y equipo registrados correctamente.");
+            ra.addFlashAttribute("success", "Equipo registrado correctamente.");
             if (warnings.length() > 0) {
                 ra.addFlashAttribute("warning", warnings.toString());
             }
@@ -287,7 +309,7 @@ public class EquipoController {
             ra.addFlashAttribute("error", ex.getMessage());
             ra.addFlashAttribute("modalCrearError", true);
         } catch (Exception ex) {
-            ra.addFlashAttribute("error", "Ocurrió un error al registrar activo/equipo: " + ex.getMessage());
+            ra.addFlashAttribute("error", "Ocurrió un error al registrar el equipo: " + ex.getMessage());
             ra.addFlashAttribute("modalCrearError", true);
         }
         return "redirect:/equipos/equipos";
@@ -300,15 +322,7 @@ public class EquipoController {
             // Cargar DTO para edición
             EquipoDTO.Response editForm = equipoService.getById(id);
             model.addAttribute("editForm", editForm);
-            // Catálogos necesarios (alineado a listar, como en Licencias)
-            model.addAttribute("categorias", categoriaEquipoRepository.findAll());
-            model.addAttribute("modelos", modeloRepository.findAll());
-            model.addAttribute("marcas", marcaRepository.findAll());
-            model.addAttribute("estadoEquipos", EstadoEquipo.values());
-            model.addAttribute("estadoInstalaciones", EstadoInstalacion.values());
-            // Paso extra: datos auxiliares que se usan en crear (consistencia de modales)
-            model.addAttribute("componentes", componenteRepository.findAll());
-            model.addAttribute("categoriasComponentes", categoriaComponenteRepository.findAll());
+            loadFormModelData(model);
             // Mapa seguro: idComponente -> idCategoriaComponente (evita indexación en
             // plantilla)
             try {
@@ -326,15 +340,6 @@ public class EquipoController {
                 model.addAttribute("categoriaPorComponente", categoriaPorComponente);
             } catch (Exception ignored) {
             }
-            java.util.Set<String> tiposInstalablesEdit = aplicativoService.parseTiposInstalables(installableTiposProp);
-            var aplicativosFiltradosEdit = aplicativoService.listarInstalablesActivos(tiposInstalablesEdit);
-            if (aplicativosFiltradosEdit == null)
-                aplicativosFiltradosEdit = java.util.Collections.emptyList();
-            model.addAttribute("aplicativos", aplicativosFiltradosEdit);
-            model.addAttribute("oficinas", oficinaRepository.findAll());
-            model.addAttribute("origenes", origenRepository.findAll());
-            model.addAttribute("proveedores", proveedorRepository.findAll());
-
             // Datos del activo asociado para prellenar en el modal de edición
             if (editForm != null && editForm.getIdActivo() != null) {
                 try {
@@ -342,6 +347,13 @@ public class EquipoController {
                     model.addAttribute("activoEdit", activoEdit);
                 } catch (Exception ignored) {
                     // Si no se puede cargar el activo, se omite sin romper la vista
+                }
+                // Preselección de oficina actual del activo (si hay asignación abierta)
+                try {
+                    Integer oficinaActualId = asignacionActivoService
+                            .obtenerIdOficinaActualPorActivo(editForm.getIdActivo());
+                    model.addAttribute("oficinaActualId", oficinaActualId);
+                } catch (Exception ignored) {
                 }
             }
 
@@ -358,16 +370,6 @@ public class EquipoController {
             } catch (Exception ignored) {
             }
             model.addAttribute("marcaActualId", marcaActualId);
-
-            // Mapear licencias por aplicativo (alineado con listar)
-            var licencias = licenciaService.listarTodasConRelaciones();
-            if (licencias == null)
-                licencias = java.util.Collections.emptyList();
-            model.addAttribute("licencias", licencias);
-            Map<Integer, String> licenciasPorApp = licenciaService.mapLicenciasPorAplicativos(aplicativosFiltradosEdit);
-            if (licenciasPorApp == null)
-                licenciasPorApp = java.util.Collections.emptyMap();
-            model.addAttribute("licenciasPorApp", licenciasPorApp);
 
             // Listas existentes para el equipo
             var especificaciones = equipoEspecificacionService.listarTodasPorEquipo(id);
@@ -428,6 +430,7 @@ public class EquipoController {
             @ModelAttribute("activo") ActivoDTO.Request activo,
             @RequestParam(value = "especificacionesJson", required = false) String especificacionesJson,
             @RequestParam(value = "instalacionesJson", required = false) String instalacionesJson,
+            @RequestParam(value = "idOficina", required = false) Integer idOficina,
             RedirectAttributes ra) {
         try {
             if (bindingResult.hasErrors()) {
@@ -456,6 +459,17 @@ public class EquipoController {
                     String existingWarning = existingWarningObj instanceof String ? (String) existingWarningObj : ""; //
                     String newWarning = (existingWarning.isBlank() ? "" : existingWarning + "\n")
                             + "No se pudo actualizar datos del activo: " + exActivo.getMessage();
+                    ra.addFlashAttribute("warning", newWarning);
+                }
+                // Asignación opcional de oficina durante la edición
+                // El nuevo método gestiona la asignación, cambio o desasignación.
+                try {
+                    asignacionActivoService.gestionarAsignacion(equipoActualizado.getIdActivo(), idOficina);
+                } catch (Exception exAsignacion) {
+                    Object existingWarningObj = ra.getFlashAttributes().get("warning");
+                    String existingWarning = existingWarningObj instanceof String ? (String) existingWarningObj : "";
+                    String newWarning = (existingWarning.isBlank() ? "" : existingWarning + "\n")
+                            + "No se pudo gestionar la asignación de oficina: " + exAsignacion.getMessage();
                     ra.addFlashAttribute("warning", newWarning);
                 }
             }
@@ -512,7 +526,6 @@ public class EquipoController {
     }
 
     // ==================== Subida de archivos (Imagen del Equipo)
-    // ====================
     @ResponseBody
     @PostMapping("/upload/imagen")
     @PreAuthorize("hasAnyAuthority('EQUIPOS_CREAR','EQUIPOS_EDITAR')")
@@ -621,6 +634,21 @@ public class EquipoController {
         }
     }
 
+    @PostMapping("/cambiar-estado/{id}")
+    @PreAuthorize("hasAuthority('EQUIPOS_EDITAR')")
+    public String cambiarEstado(@PathVariable Integer id, @RequestParam("observacion") String observacion,
+            RedirectAttributes ra) {
+        try {
+            equipoService.cambiarEstado(id, observacion);
+            ra.addFlashAttribute("success", "El estado del equipo ha sido actualizado correctamente.");
+        } catch (NotFoundException | BusinessException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "No se pudo cambiar el estado del equipo: " + ex.getMessage());
+        }
+        return "redirect:/equipos/equipos";
+    }
+
     @PostMapping("/delete/{id}")
     @PreAuthorize("hasAuthority('EQUIPOS_ELIMINAR')")
     public String eliminarEquipo(@PathVariable Integer id, RedirectAttributes ra) {
@@ -647,6 +675,13 @@ public class EquipoController {
             equipoService.delete(id);
             if (idActivo != null) {
                 try {
+                    // Marcar asignación del activo como DADO_DE_BAJA y colocar fecha de devolución
+                    try {
+                        asignacionActivoService.darDeBajaPorActivo(idActivo);
+                    } catch (Exception exAsign) {
+                        warnings.append("No se pudo marcar asignación como DADO_DE_BAJA: ")
+                                .append(exAsign.getMessage()).append("\n");
+                    }
                     activoService.delete(idActivo);
                 } catch (Exception exActivo) {
                     warnings.append("Advertencia: No se pudo eliminar el activo asociado (ID: ").append(idActivo)

@@ -43,7 +43,7 @@ public class ServidorAplicativoService {
                                                 + request.getServidor().getIdServidor()));
                 ServidorAplicativo rel = ServidorAplicativo.builder().aplicativo(app).servidor(servidor)
                                 .estadoInstalacion(Optional.ofNullable(request.getEstadoInstalacion())
-                                                .orElse(EstadoInstalacion.PRODUCCION))
+                                                .orElse(EstadoInstalacion.INSTALADO))
                                 .build();
                 servidorAplicativoRepository.save(rel);
         }
@@ -52,10 +52,7 @@ public class ServidorAplicativoService {
         public void sincronizarPorIds(Aplicativo app, List<Integer> servidorIds) {
                 List<ServidorAplicativo> existentes = servidorAplicativoRepository
                                 .findByAplicativo_IdAplicativo(app.getIdAplicativo());
-                Set<Integer> actuales = existentes.stream()
-                                .map(rel -> rel.getServidor() != null ? rel.getServidor().getIdServidor() : null)
-                                .filter(java.util.Objects::nonNull)
-                                .collect(Collectors.toSet());
+               
                 Set<Integer> nuevos = (servidorIds == null ? new java.util.HashSet<>()
                                 : servidorIds.stream()
                                                 .filter(java.util.Objects::nonNull)
@@ -65,15 +62,7 @@ public class ServidorAplicativoService {
                 existentes.stream().filter(rel -> !nuevos.contains(rel.getServidor().getIdServidor()))
                                 .forEach(servidorAplicativoRepository::delete);
 
-                // Agregar nuevas relaciones
-                nuevos.stream()
-                                .filter(id -> !actuales.contains(id))
-                                .map(id -> servidorRepository.findById(id)
-                                                .orElseThrow(() -> new NotFoundException(
-                                                                "Servidor no encontrado con ID: " + id)))
-                                .map(servidor -> ServidorAplicativo.builder().aplicativo(app).servidor(servidor)
-                                                .estadoInstalacion(EstadoInstalacion.PRODUCCION).build())
-                                .forEach(servidorAplicativoRepository::save);
+         
         }
 
 }

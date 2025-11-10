@@ -77,7 +77,7 @@ public class ServidorAplicativoDataLoader extends AbstractDataLoader {
                 instalaciones.add(ServidorAplicativo.builder()
                         .servidor(servidorOpt.get())
                         .aplicativo(aplicativoOpt.get())
-                        .estadoInstalacion(EstadoInstalacion.PRODUCCION)
+                        .estadoInstalacion(EstadoInstalacion.INSTALADO)
                         .build());
             }
         };

@@ -1,5 +1,5 @@
 package pe.edu.unasam.activos.common.enums;
 
 public enum EstadoInstalacion {
-    PRODUCCION, INSTALADO, DESINSTALADO
+    INSTALADO, DESINSTALADO
 }

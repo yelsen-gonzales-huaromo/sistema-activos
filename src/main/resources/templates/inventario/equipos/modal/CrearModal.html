@@ -70,7 +70,8 @@
                                                     <label class="form-label">
                                                         Proveedor <span class="text-danger">*</span>
                                                     </label>
-                                                    <select class="form-select" name="idProveedor" data-choices required>
+                                                    <select class="form-select" name="idProveedor" data-choices
+                                                        required>
                                                         <option value="">Seleccione proveedor</option>
                                                         <option th:if="${#vars.containsVariable('proveedores')}"
                                                             th:each="p : ${proveedores}" th:value="${p.idProveedor}"
@@ -162,6 +163,15 @@
                                                         <option value="">Seleccione modelo</option>
                                                     </select>
                                                     <div class="invalid-feedback">Debe seleccionar un modelo.</div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <label class="form-label">Oficina (opcional)</label>
+                                                    <select class="form-select" name="idOficina" data-choices data-choices-search>
+                                                        <option value="">Sin asignación</option>
+                                                        <option th:if="${#vars.containsVariable('oficinas')}"
+                                                            th:each="o : ${oficinas}" th:value="${o.idOficina}"
+                                                            th:text="${o.nombreOficina}"></option>
+                                                    </select>
                                                 </div>
                                                 <div class="col-12">
                                                     <label class="form-label">Detalle del equípo</label>
