@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import pe.edu.unasam.activos.common.enums.TipoServidor;
 
+import java.util.List;
+
 public class ServidorDTO {
 
     @Data
@@ -36,6 +38,8 @@ public class ServidorDTO {
 
         @NotNull(message = "Debe seleccionar el rol del servidor")
         private Integer idRolServidor;
+
+        private List<Integer> recursoIds;
     }
 
     @Data
@@ -52,5 +56,6 @@ public class ServidorDTO {
         private TipoServidor tipoServidor;
         private Integer idRolServidor;
         private String rolServidorNombre;
+        private List<Integer> recursoIds;
     }
 }

@@ -10,10 +10,12 @@ import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.servidores.domain.RolServidor;
 import pe.edu.unasam.activos.modules.servidores.domain.Servidor;
 import pe.edu.unasam.activos.modules.servidores.dto.ServidorDTO;
+import pe.edu.unasam.activos.modules.servidores.dto.ServidorRecursoDTO;
 import pe.edu.unasam.activos.modules.servidores.repository.RolServidorRepository;
 import pe.edu.unasam.activos.modules.servidores.repository.ServidorRepository;
 import pe.edu.unasam.activos.common.enums.TipoServidor;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -25,11 +27,12 @@ public class ServidorService {
 
     private final ServidorRepository servidorRepository;
     private final RolServidorRepository rolServidorRepository;
+    private final ServidorRecursoService servidorRecursoService;
 
     @Transactional(readOnly = true)
-    public Page<ServidorDTO.Response> listar(String query, TipoServidor tipo, Pageable pageable) {
+    public Page<ServidorDTO.Response> listar(String query, TipoServidor tipo, Integer idRol, Pageable pageable) {
         String q = trimToNull(query);
-        Page<Servidor> page = servidorRepository.searchByQueryAndTipo(q, tipo, pageable);
+        Page<Servidor> page = servidorRepository.searchByQueryAndTipo(q, tipo, idRol, pageable);
         return page.map(this::toDto);
     }
 
@@ -40,7 +43,18 @@ public class ServidorService {
 
     @Transactional(readOnly = true)
     public Optional<ServidorDTO.Response> getById(Integer id) {
-        return servidorRepository.findById(id).map(this::toDto);
+        return servidorRepository.findById(id).map(servidor -> {
+            ServidorDTO.Response dto = toDto(servidor);
+            List<Integer> recursoIds = servidorRecursoService.getRecursosByServidor(id).stream()
+                    .map(ServidorRecursoDTO.Response::getIdRecurso).collect(Collectors.toList());
+            dto.setRecursoIds(recursoIds);
+            return dto;
+        });
+    }
+
+    @Transactional(readOnly = true)
+    public List<ServidorRecursoDTO.Response> getRecursosByServidorId(Integer id) {
+        return servidorRecursoService.getRecursosByServidor(id);
     }
 
     public ServidorDTO.Response crear(ServidorDTO.Request request) {
@@ -66,7 +80,10 @@ public class ServidorService {
                 .rolServidor(rol)
                 .build();
 
-        return toDto(servidorRepository.save(s));
+        Servidor saved = servidorRepository.save(s);
+        servidorRecursoService.asignarRecursosAServidor(saved.getIdServidor(), request.getRecursoIds());
+
+        return toDto(saved);
     }
 
     public ServidorDTO.Response actualizar(Integer id, ServidorDTO.Request request) {
@@ -98,7 +115,9 @@ public class ServidorService {
         s.setUsuarioAdmin(request.getUsuarioAdmin());
         s.setTipoServidor(request.getTipoServidor());
 
-        return toDto(servidorRepository.save(s));
+        Servidor updated = servidorRepository.save(s);
+        servidorRecursoService.asignarRecursosAServidor(updated.getIdServidor(), request.getRecursoIds());
+        return toDto(updated);
     }
 
     public void eliminar(Integer id) {
@@ -119,6 +138,7 @@ public class ServidorService {
                 .tipoServidor(s.getTipoServidor())
                 .idRolServidor(s.getRolServidor() != null ? s.getRolServidor().getIdRolServidor() : null)
                 .rolServidorNombre(s.getRolServidor() != null ? s.getRolServidor().getRolServidor() : null)
+                .recursoIds(Collections.emptyList()) // Default, se llena en getById si es necesario
                 .build();
     }
 

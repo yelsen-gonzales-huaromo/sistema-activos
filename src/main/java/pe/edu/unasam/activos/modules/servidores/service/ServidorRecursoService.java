@@ -33,28 +33,25 @@ public class ServidorRecursoService {
                                 .collect(Collectors.toList());
         }
 
-        public void asignarRecursosAServidor(Integer idServidor, List<ServidorRecursoDTO.Request> recursos) {
+        public void asignarRecursosAServidor(Integer idServidor, List<Integer> recursoIds) {
                 Servidor servidor = servidorRepository.findById(idServidor)
                                 .orElseThrow(() -> new NotFoundException(
                                                 "Servidor no encontrado con ID: " + idServidor));
 
-                // Eliminar asignaciones existentes
                 List<ServidorRecurso> existentes = servidorRecursoRepository.findByServidor_IdServidor(idServidor);
                 servidorRecursoRepository.deleteAll(existentes);
 
-                // Crear nuevas asignaciones (solo asociación servidor-recurso)
-                for (ServidorRecursoDTO.Request recursoRequest : recursos) {
-                        if (recursoRequest.getIdRecurso() != null) {
-                                Recurso recurso = recursoRepository.findById(recursoRequest.getIdRecurso())
-                                                .orElseThrow(() -> new NotFoundException(
-                                                                "Recurso no encontrado con ID: "
-                                                                                + recursoRequest.getIdRecurso()));
+                if (recursoIds != null && !recursoIds.isEmpty()) {
+                        List<Recurso> recursosAsignar = recursoRepository.findAllById(recursoIds);
+                        if (recursosAsignar.size() != recursoIds.size()) {
+                                throw new NotFoundException("Uno o más recursos no fueron encontrados.");
+                        }
 
+                        for (Recurso recurso : recursosAsignar) {
                                 ServidorRecurso servidorRecurso = ServidorRecurso.builder()
                                                 .servidor(servidor)
                                                 .recurso(recurso)
                                                 .build();
-
                                 servidorRecursoRepository.save(servidorRecurso);
                         }
                 }

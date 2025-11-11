@@ -27,14 +27,21 @@
         <div class="card-body">
             <!-- Búsqueda -->
             <form id="filterFormServidores" th:action="@{/servidor/servidores}" method="get" class="row g-3 py-2">
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <input type="text" class="form-control"
                         placeholder="Buscar por nombre, hosting, IP, usuario o puerto" name="query"
                         id="searchInputServidores" th:value="${query}">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
+                    <select class="form-select" name="rolId" id="rolServidorSelect" data-choices>
+                        <option value="roles">Todos los roles</option>
+                        <option th:each="r : ${roles}" th:value="${r.idRolServidor}" th:text="${r.rolServidor}"
+                            th:selected="${rol != null and rol == r.idRolServidor}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
                     <select class="form-select" name="tipo" id="tipoServidorSelect" data-choices>
-                        <option value="todos">Todos los tipos</option>
+                        <option value="tipos">Todos los tipos</option>
                         <option th:each="t : ${tiposServidor}" th:value="${t}" th:text="${t}"
                             th:selected="${tipo == t}"></option>
                     </select>
@@ -53,21 +60,79 @@
     <div th:replace="~{servidor/servidores/modal/EditarModal :: modalEditarServidor}"></div>
     <div th:replace="~{servidor/servidores/modal/Eliminar :: modalEliminarServidor}"></div>
 
-    <!-- Scripts específicos -->
-    <script src="/js/forms/recursos.js"></script>
-    <script src="/js/formsData/form-servidor.js"></script>
-
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const listContainer = document.getElementById('servidor-list-container');
-            const searchInput = document.getElementById('searchInputServidores');
-            const tipoSelect = document.getElementById('tipoServidorSelect');
             const flashContainer = document.getElementById('flash-messages');
-            const btnOpenCrear = document.getElementById('btnOpenCrearServidor');
+
+            let choicesInstances = {};
             let debounceTimer;
 
-            // Persistencia de tamaño de página
+            // Lógica del Wizard
+            function setupWizard(modalId, wizardId, prevBtnId, nextBtnId, submitBtnId) {
+                const modal = document.getElementById(modalId);
+                if (!modal) return;
+                const wizardEl = document.getElementById(wizardId);
+                if (!wizardEl) return;
+                const wizard = new WizardPro(wizardEl, {
+                    onChange: (idx) => {
+                        updateButtons({ index: idx, total: wizard.getTotalSteps() });
+                    }
+                });
+                const prevBtn = document.getElementById(prevBtnId);
+                const nextBtn = document.getElementById(nextBtnId);
+                const submitBtn = document.getElementById(submitBtnId);
+
+                function updateButtons(step) {
+                    prevBtn.style.display = step.index > 0 ? 'inline-block' : 'none';
+                    nextBtn.style.display = step.index < step.total - 1 ? 'inline-block' : 'none';
+                    submitBtn.style.display = step.index === step.total - 1 ? 'inline-block' : 'none';
+                }
+
+                prevBtn.addEventListener('click', () => wizard.prev());
+                nextBtn.addEventListener('click', () => {
+                    const form = modal.querySelector('form');
+                    if (form.checkValidity()) {
+                        wizard.next();
+                    } else {
+                        form.classList.add('was-validated');
+                    }
+                });
+
+                // La API de WizardPro expone onChange vía opciones del constructor; no existe wizard.on
+
+                modal.addEventListener('show.bs.modal', () => {
+                    wizard.reset();
+                    updateButtons({ index: wizard.getIndex(), total: wizard.getTotalSteps() });
+                    const form = modal.querySelector('form');
+                    if (form) {
+                        form.classList.remove('was-validated');
+                        initializeChoices(modal);
+                    }
+                });
+            }
+
+            function initializeChoices(container = document) {
+                for (const key in choicesInstances) {
+                    if (choicesInstances[key] && typeof choicesInstances[key].destroy === 'function') {
+                        choicesInstances[key].destroy();
+                    }
+                }
+                choicesInstances = {};
+
+                container.querySelectorAll('[data-choices]').forEach(el => {
+                    if (!el.id) el.id = 'choices-' + Math.random().toString(36).substr(2, 9); // Asegurar que tenga ID
+                    choicesInstances[el.id] = new Choices(el, {
+                        allowHTML: true,
+                        searchEnabled: el.hasAttribute('data-choices-search'),
+                        removeItemButton: el.hasAttribute('data-choices-multi-pro'),
+                        placeholder: false,
+                        shouldSort: false,
+                        shouldSortItems: false
+                    });
+                });
+            }
+            
             const PAGE_SIZE_STORAGE_PREFIX = 'pageSize:';
             function getPageKey() { return window.location.pathname; }
             function getPreferredPageSize() {
@@ -80,68 +145,10 @@
                 if (!isNaN(n) && n > 0) localStorage.setItem(PAGE_SIZE_STORAGE_PREFIX + getPageKey(), String(n));
             }
 
-            const initialTooltips = document.querySelectorAll('[data-tooltip="true"]');
-            [...initialTooltips].forEach(el => new bootstrap.Tooltip(el));
-
-            // Apertura programática del modal Crear (con verificación defensiva)
-            if (btnOpenCrear) {
-                btnOpenCrear.addEventListener('click', function () {
-                    const modalCrearEl = document.getElementById('modalCrearServidor');
-                    if (!modalCrearEl) {
-                        console.error('Modal Crear (#modalCrearServidor) no está presente en el DOM.');
-                        return;
-                    }
-                    const instance = bootstrap.Modal.getOrCreateInstance(modalCrearEl);
-                    instance.show();
-                });
-            }
-
-            // Inicializar Crear en 'shown' para evitar problemas de foco/aria
-            (function initCrearOnShown() {
-                const modalCrearEl = document.getElementById('modalCrearServidor');
-                if (!modalCrearEl) return;
-                modalCrearEl.addEventListener('shown.bs.modal', function () {
-                    try {
-                        if (window.ServidorForm) {
-                            window.ServidorForm.initCrear(modalCrearEl);
-                        }
-                    } catch (e) {
-                        console.warn('Inicialización de crear servidor falló:', e);
-                    }
-                });
-            })();
-
             function sanitizeUrlForHistory(href) {
                 const url = new URL(href, window.location.origin);
                 url.searchParams.delete('fragment');
                 return url.href;
-            }
-
-            function fetchServidoresByHref(href) {
-                if (!listContainer) return;
-                listContainer.classList.add('loading');
-                fetch(href + (href.includes('?') ? '&' : '?') + 'fragment=true', {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                })
-                    .then(async (response) => {
-                        if (!response.ok) {
-                            const serverText = await response.text();
-                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
-                        }
-                        return response.text();
-                    })
-                    .then((html) => {
-                        listContainer.innerHTML = html;
-                        if (window.reinitializeChoices) { window.reinitializeChoices(); }
-                        const tooltipTriggerList = listContainer.querySelectorAll('[data-tooltip="true"]');
-                        [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
-                        history.pushState(null, '', sanitizeUrlForHistory(href));
-                    })
-                    .catch((error) => {
-                        console.error('Error al cargar servidores:', error);
-                        listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar los servidores. Por favor, recarga la página.</div>';
-                    })
-                    .finally(() => listContainer.classList.remove('loading'));
             }
 
             function buildHrefFromLocation(overrides = {}) {
@@ -149,19 +156,41 @@
                 if (!u.pathname.endsWith('/servidor/servidores')) {
                     u.pathname = '/servidor/servidores';
                 }
+                const searchInput = document.getElementById('searchInputServidores');
+                const tipoSelect = document.getElementById('tipoServidorSelect');
+                const rolServidorSelect = document.getElementById('rolServidorSelect'); // Nuevo filtro
+
                 if (overrides.query !== undefined) {
                     const q = (overrides.query || '').trim();
                     if (q) u.searchParams.set('query', q);
                     else u.searchParams.delete('query');
+                } else if (searchInput) {
+                    const q = (searchInput.value || '').trim();
+                    if (q) u.searchParams.set('query', q);
+                    else u.searchParams.delete('query');
                 }
+
                 if (overrides.tipo !== undefined) {
                     const t = (overrides.tipo || '').trim();
-                    if (t) u.searchParams.set('tipo', t);
+                    if (t && t !== 'tipos') u.searchParams.set('tipo', t);
                     else u.searchParams.delete('tipo');
-                } else if (!u.searchParams.has('tipo') && tipoSelect) {
+                } else if (tipoSelect) {
                     const t = (tipoSelect.value || '').trim();
-                    if (t) u.searchParams.set('tipo', t);
+                    if (t && t !== 'tipos') u.searchParams.set('tipo', t);
+                    else u.searchParams.delete('tipo');
                 }
+
+                // Manejar el nuevo filtro de rol
+                if (overrides.rolId !== undefined) {
+                    const r = (overrides.rolId || '').trim();
+                    if (r && r !== 'roles') u.searchParams.set('rolId', r);
+                    else u.searchParams.delete('rolId');
+                } else if (rolServidorSelect) {
+                    const r = (rolServidorSelect.value || '').trim();
+                    if (r && r !== 'roles') u.searchParams.set('rolId', r);
+                    else u.searchParams.delete('rolId');
+                }
+
                 if (overrides.page !== undefined) {
                     u.searchParams.set('page', String(overrides.page));
                 } else if (!u.searchParams.has('page')) {
@@ -183,35 +212,66 @@
                 return u.href;
             }
 
-            // Búsqueda
-            if (searchInput) {
-                searchInput.addEventListener('input', () => {
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(() => {
-                        const href = buildHrefFromLocation({ query: (searchInput.value || '').trim(), tipo: tipoSelect ? tipoSelect.value : undefined, page: 0 });
-                        fetchServidoresByHref(href);
-                    }, 350);
-                });
+            function fetchServidoresByHref(href) {
+                if (!listContainer) return;
+                listContainer.classList.add('loading');
+                fetch(href + (href.includes('?') ? '&' : '?') + 'fragment=true', {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const serverText = await response.text();
+                            throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                        }
+                        return response.text();
+                    })
+                    .then((html) => {
+                        listContainer.innerHTML = html;
+                        initializeServidorPageLogic(listContainer);
+                        try { if (typeof window.reinitializeChoices === 'function') window.reinitializeChoices(listContainer); } catch (_) { /* noop */ }
+                        history.pushState(null, '', sanitizeUrlForHistory(href));
+                    })
+                    .catch((error) => {
+                        console.error('Error al cargar servidores:', error);
+                        listContainer.innerHTML = '<div class="alert alert-danger">Error al cargar los servidores. Por favor, recarga la página.</div>';
+                    })
+                    .finally(() => listContainer.classList.remove('loading'));
             }
 
-            if (tipoSelect) {
-                tipoSelect.addEventListener('change', () => {
-                    const href = buildHrefFromLocation({ tipo: (tipoSelect.value || '').trim(), page: 0 });
-                    fetchServidoresByHref(href);
-                });
-            }
+            // Función principal de inicialización de la lógica de la página
+            function initializeServidorPageLogic(container = document) {
+                // Lógica que se ejecuta CADA VEZ que el contenido se carga/recarga (ej. paginación)
 
-            // Delegación para paginación, tamaño y acciones
-            if (listContainer) {
-                listContainer.addEventListener('click', (e) => {
+                // Inicializar tooltips
+                const tooltipTriggerList = container.querySelectorAll('[data-bs-toggle="tooltip"]');
+                [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el, { trigger: 'hover' }));
+
+                // Configuración del Wizard (solo para los modales principales, no fragmentos)
+                // Wizards are now initialized on modal 'shown.bs.modal' event or when content is loaded.
+                // Call setupWizard for creation modal once on initial load
+                if (container === document) {
+                    setupWizard('modalCrearServidor', 'wizardPro', 'btnWizardPrev', 'btnWizardNext', 'btnWizardSubmit');
+                }
+
+                // Delegación para paginación, tamaño y acciones (estos deben estar en un padre estático)
+                if (listContainer) {
+                    // Eliminar listeners antiguos para evitar duplicados si esta función se llama varias veces
+                    listContainer.removeEventListener('click', handleListContainerClick);
+                    listContainer.removeEventListener('change', handleListContainerChange);
+
+                    listContainer.addEventListener('click', handleListContainerClick);
+                    listContainer.addEventListener('change', handleListContainerChange);
+                }
+
+                function handleListContainerClick(e) {
                     const pageLink = e.target.closest('a.page-link');
                     if (pageLink && !pageLink.closest('.disabled')) {
                         e.preventDefault();
-                        // Construir con filtros actuales para persistir 'tipo' y 'query'
+                        // Construir con filtros actuales para persistir 'tipo', 'query' y 'rolId'
                         const url = new URL(pageLink.href, window.location.origin);
                         const page = parseInt(url.searchParams.get('page') || '0', 10);
                         const size = parseInt(url.searchParams.get('size') || '10', 10);
-                        const href = buildHrefFromLocation({ page, size, tipo: tipoSelect ? tipoSelect.value : undefined, query: searchInput ? searchInput.value : undefined });
+                        const href = buildHrefFromLocation({ page, size }); // Query, tipo, rolId ya son manejados por buildHrefFromLocation
                         fetchServidoresByHref(href);
                         return;
                     }
@@ -248,64 +308,105 @@
                         }
                         return;
                     }
-                });
+                }
 
-                listContainer.addEventListener('change', (e) => {
+                function handleListContainerChange(e) {
                     if (e.target && e.target.id === 'pageSizeSelect') {
                         const newSize = parseInt(e.target.value, 10);
                         if (!isNaN(newSize)) setPreferredPageSize(newSize);
-                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, tipo: tipoSelect ? tipoSelect.value : undefined, page: 0 });
+                        const href = buildHrefFromLocation({ size: isNaN(newSize) ? undefined : newSize, page: 0 });
                         fetchServidoresByHref(href);
                     }
+                }
+
+                // API pública para abrir modales desde la lista (definir una vez globalmente)
+                if (container === document) {
+                    window.ServidoresModals = {
+                        openEdit(id) {
+                            const modalEditarEl = document.getElementById('modalEditarServidor');
+                            if (modalEditarEl) {
+                                modalEditarEl.setAttribute('data-open-servidor-id', id);
+                                bootstrap.Modal.getOrCreateInstance(modalEditarEl).show();
+                            }
+                        },
+                        openDelete(id, nombre) {
+                            const modalEliminarEl = document.getElementById('modalEliminarServidor');
+                            if (modalEliminarEl) {
+                                modalEliminarEl.setAttribute('data-open-servidor-id', id);
+                                modalEliminarEl.setAttribute('data-open-servidor-nombre', nombre || '');
+                                bootstrap.Modal.getOrCreateInstance(modalEliminarEl).show();
+                            }
+                        }
+                    };
+                }
+            }
+            
+            initializeChoices(document.getElementById('filterFormServidores'));
+            const searchInput = document.getElementById('searchInputServidores');
+            const tipoSelect = document.getElementById('tipoServidorSelect');
+            const rolServidorSelect = document.getElementById('rolServidorSelect');
+            const btnOpenCrear = document.getElementById('btnOpenCrearServidor');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => fetchServidoresByHref(buildHrefFromLocation({ page: 0 })), 350);
+                });
+            }
+            if (tipoSelect) tipoSelect.addEventListener('change', () => fetchServidoresByHref(buildHrefFromLocation({ page: 0 })));
+            if (rolServidorSelect) rolServidorSelect.addEventListener('change', () => fetchServidoresByHref(buildHrefFromLocation({ page: 0 })));
+            if (btnOpenCrear) {
+                btnOpenCrear.addEventListener('click', () => {
+                    const modalCrearEl = document.getElementById('modalCrearServidor');
+                    if (modalCrearEl) bootstrap.Modal.getOrCreateInstance(modalCrearEl).show();
                 });
             }
 
-            (function applyStoredSizeOnLoad() {
-                const stored = getPreferredPageSize();
-                const currentSizeStr = document.querySelector('.pagination-controls')?.dataset?.currentSize;
-                const current = currentSizeStr ? parseInt(currentSizeStr, 10) : null;
-                if (stored && (!current || stored !== current)) {
-                    const href = buildHrefFromLocation({ size: stored, tipo: tipoSelect ? tipoSelect.value : undefined, page: 0 });
-                    fetchServidoresByHref(href);
-                }
-            })();
+            // Lógica para Modales (se ejecuta una vez)
+            (function setupModalListeners() {
+                // En este contexto no existe la variable 'container'; solo validar 'flashContainer'
+                if (flashContainer) {
+                    // Si hubo operación exitosa (crear/actualizar/eliminar), recargar fragmento con filtros/tamaño
+                    if (flashContainer.dataset.success) {
+                        fetchServidoresByHref(buildHrefFromLocation({}));
+                    }
+                    if (flashContainer.dataset.modalCrearError) {
+                        const modalCrearEl = document.getElementById('modalCrearServidor');
+                        if (modalCrearEl) bootstrap.Modal.getOrCreateInstance(modalCrearEl).show();
+                    }
+                    const errorId = flashContainer.dataset.errorServidorId;
+                    const openEdit = flashContainer.dataset.openEdit;
+                    const editId = flashContainer.dataset.editId || errorId;
+                    if ((openEdit || errorId) && editId) {
+                        const modalEditarEl = document.getElementById('modalEditarServidor');
+                        if (modalEditarEl) {
+                            modalEditarEl.setAttribute('data-open-servidor-id', editId);
+                            bootstrap.Modal.getOrCreateInstance(modalEditarEl).show();
+                        }
+                    }
 
-            // FLASH para apertura de modales
-            if (flashContainer) {
-                if (flashContainer.dataset.modalCrearError) {
-                    const modalCrearEl = document.getElementById('modalCrearServidor');
-                    if (modalCrearEl) bootstrap.Modal.getOrCreateInstance(modalCrearEl).show();
-                }
-                const errorId = flashContainer.dataset.errorServidorId;
-                const openEdit = flashContainer.dataset.openEdit;
-                const editId = flashContainer.dataset.editId || errorId;
-                if ((openEdit || errorId) && editId) {
-                    const modalEditarEl = document.getElementById('modalEditarServidor');
-                    if (modalEditarEl) {
-                        modalEditarEl.setAttribute('data-open-servidor-id', editId);
-                        bootstrap.Modal.getOrCreateInstance(modalEditarEl).show();
+                    const errorDeleteId = flashContainer.dataset.errorServidorDeleteId;
+                    const errorDeleteNombre = flashContainer.dataset.errorServidorDeleteNombre;
+                    const openDelete = flashContainer.dataset.openDelete;
+                    const deleteId = flashContainer.dataset.deleteId || errorDeleteId;
+                    const deleteNombre = flashContainer.dataset.deleteNombre || errorDeleteNombre;
+                    if ((openDelete || errorDeleteId) && deleteId) {
+                        const modalEliminarEl = document.getElementById('modalEliminarServidor');
+                        if (modalEliminarEl) {
+                            modalEliminarEl.setAttribute('data-open-servidor-id', deleteId);
+                            modalEliminarEl.setAttribute('data-open-servidor-nombre', deleteNombre);
+                            bootstrap.Modal.getOrCreateInstance(modalEliminarEl).show();
+                        }
                     }
                 }
 
-                const errorDeleteId = flashContainer.dataset.errorServidorDeleteId;
-                const errorDeleteNombre = flashContainer.dataset.errorServidorDeleteNombre;
-                const openDelete = flashContainer.dataset.openDelete;
-                const deleteId = flashContainer.dataset.deleteId || errorDeleteId;
-                const deleteNombre = flashContainer.dataset.deleteNombre || errorDeleteNombre;
-                if ((openDelete || errorDeleteId) && deleteId) {
-                    const modalEliminarEl = document.getElementById('modalEliminarServidor');
-                    if (modalEliminarEl) {
-                        modalEliminarEl.setAttribute('data-open-servidor-id', deleteId);
-                        modalEliminarEl.setAttribute('data-open-servidor-nombre', deleteNombre);
-                        bootstrap.Modal.getOrCreateInstance(modalEliminarEl).show();
-                    }
+                // Eliminar: configurar acción y nombre al mostrar el modal
+                const modalEliminarEl = document.getElementById('modalEliminarServidor');
+                if (modalEliminarEl) {
+                    modalEliminarEl.removeEventListener('show.bs.modal', handleEliminarModalShow); // Prevenir listeners duplicados
+                    modalEliminarEl.addEventListener('show.bs.modal', handleEliminarModalShow);
                 }
-            }
-
-            // Eliminar: configurar acción y nombre al mostrar el modal
-            const modalEliminarEl = document.getElementById('modalEliminarServidor');
-            if (modalEliminarEl) {
-                modalEliminarEl.addEventListener('show.bs.modal', function () {
+                function handleEliminarModalShow() {
                     const id = modalEliminarEl.getAttribute('data-open-servidor-id');
                     const nombre = modalEliminarEl.getAttribute('data-open-servidor-nombre');
                     const form = document.getElementById('formEliminarServidor');
@@ -316,97 +417,92 @@
                     if (nameEl && nombre) {
                         nameEl.textContent = nombre;
                     }
-                });
-                // Envío nativo del formulario de eliminación para respetar RedirectAttributes y toasts
-            }
+                }
 
-            // Editar: carga dinámica
-            const modalEditarEl = document.getElementById('modalEditarServidor');
-            if (modalEditarEl) {
-                const editarContenido = document.getElementById('editar-servidor-contenido');
-                modalEditarEl.addEventListener('show.bs.modal', function (event) {
-                    const button = event.relatedTarget;
-                    const servidorId = button?.getAttribute('data-servidor-id') || modalEditarEl.getAttribute('data-open-servidor-id');
+                // Editar: carga dinámica del contenido del formulario
+                const modalEditarEl = document.getElementById('modalEditarServidor');
+                if (modalEditarEl) {
+                    modalEditarEl.removeEventListener('shown.bs.modal', handleEditarModalShow); // Prevent duplicate listeners
+                    modalEditarEl.addEventListener('shown.bs.modal', handleEditarModalShow);
+                }
+                function handleEditarModalShow(event) {
+                    const editarContenido = document.getElementById('editar-servidor-contenido');
+                    const button = event.relatedTarget; // Button that triggered the modal
+                    const servidorId = button?.getAttribute('data-id') || modalEditarEl.getAttribute('data-open-servidor-id');
                     if (!servidorId) return;
-                    editarContenido.innerHTML = `<div class=\"d-flex justify-content-center p-5\"><div class=\"spinner-border text-primary\" role=\"status\"><span class=\"visually-hidden\">Cargando...\</span></div></div>`;
-                    fetch(`/servidor/servidores/editar/${servidorId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                        .then(async (response) => {
-                            if (!response.ok) {
-                                const serverText = await response.text();
-                                throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
-                            }
-                            return response.text();
-                        })
-                        .then(html => {
-                            editarContenido.innerHTML = html;
-                            try {
-                                if (window.reinitializeChoices) window.reinitializeChoices(editarContenido);
-                            } catch (e) {
-                                console.warn('Inicialización de edición falló:', e);
-                            }
-                        })
-                        .catch(error => {
-                            console.error('Error al cargar el formulario de edición:', error);
-                            editarContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el formulario. Intente nuevamente.</div>';
-                        });
-                });
 
-                // Ejecutar initEditar cuando el modal ya está visible
-                modalEditarEl.addEventListener('shown.bs.modal', function () {
-                    try {
-                        if (window.ServidorForm) {
-                            window.ServidorForm.initEditar(editarContenido);
-                        }
-                    } catch (e) {
-                        console.warn('Inicialización de edición falló:', e);
-                    }
-                });
-            }
-
-            // Detalle: carga dinámica
-            const modalDetalleEl = document.getElementById('modalDetalleServidor');
-            if (modalDetalleEl) {
-                const detalleContenido = document.getElementById('detalle-servidor-contenido');
-                modalDetalleEl.addEventListener('show.bs.modal', function (event) {
-                    const button = event.relatedTarget;
-                    const servidorId = button?.getAttribute('data-servidor-id') || modalDetalleEl.getAttribute('data-open-servidor-id');
-                    if (!servidorId) return;
-                    detalleContenido.innerHTML = `<div class=\"d-flex justify-content-center p-5\"><div class=\"spinner-border text-primary\" role=\"status\"><span class=\"visually-hidden\">Cargando...\</span></div></div>`;
-                    fetch(`/servidor/servidores/detalle/${servidorId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                        .then(async (response) => {
-                            if (!response.ok) {
-                                const serverText = await response.text();
-                                throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
-                            }
-                            return response.text();
-                        })
-                        .then(html => detalleContenido.innerHTML = html)
-                        .catch(error => {
-                            console.error('Error al cargar detalle:', error);
-                            detalleContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el detalle. Intente nuevamente.</div>';
-                        });
-                });
-            }
-
-            // API pública para abrir modales desde la lista
-            window.ServidoresModals = {
-                openEdit(id) {
-                    const modalEditarEl = document.getElementById('modalEditarServidor');
-                    if (modalEditarEl) {
-                        modalEditarEl.setAttribute('data-open-servidor-id', id);
-                        bootstrap.Modal.getOrCreateInstance(modalEditarEl).show();
-                    }
-                },
-                openDelete(id, nombre) {
-                    const modalEliminarEl = document.getElementById('modalEliminarServidor');
-                    if (modalEliminarEl) {
-                        modalEliminarEl.setAttribute('data-open-servidor-id', id);
-                        modalEliminarEl.setAttribute('data-open-servidor-nombre', nombre || '');
-                        bootstrap.Modal.getOrCreateInstance(modalEliminarEl).show();
+                    if (editarContenido) {
+                        editarContenido.innerHTML = `<div class=\"d-flex justify-content-center p-5\"><div class=\"spinner-border text-primary\" role=\"status\"><span class=\"visually-hidden\">Cargando...\</span></div></div>`;
+                        fetch(`/servidor/servidores/editar/${servidorId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                            .then(async (response) => {
+                                if (!response.ok) {
+                                    const serverText = await response.text();
+                                    throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                                }
+                                return response.text();
+                            })
+                            .then(html => {
+                                editarContenido.innerHTML = html;
+                                // Re-inicializar selects (Choices) después de inyectar el contenido
+                                try { if (typeof window.reinitializeChoices === 'function') window.reinitializeChoices(modalEditarEl); } catch (_) { /* noop */ }
+                                setupWizard('modalEditarServidor', 'wizardProEdit', 'btnWizardPrevEdit', 'btnWizardNextEdit', 'btnWizardSubmitEdit'); // Initialize wizard after content is loaded
+                            })
+                            .catch(error => {
+                                console.error('Error al cargar el formulario de edición:', error);
+                                editarContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el formulario. Intente nuevamente.</div>';
+                            });
                     }
                 }
-            };
+
+                // Detalle: carga dinámica
+                const modalDetalleEl = document.getElementById('modalDetalleServidor');
+                if (modalDetalleEl) {
+                    modalDetalleEl.removeEventListener('show.bs.modal', handleDetalleModalShow); // Prevenir listeners duplicados
+                    modalDetalleEl.addEventListener('show.bs.modal', handleDetalleModalShow);
+                }
+                function handleDetalleModalShow(event) {
+                    const detalleContenido = document.getElementById('detalle-servidor-contenido');
+                    const button = event.relatedTarget;
+                    const servidorId = button?.getAttribute('data-id') || modalDetalleEl.getAttribute('data-open-servidor-id');
+                    if (!servidorId) return;
+                    if (detalleContenido) {
+                        detalleContenido.innerHTML = `<div class=\"d-flex justify-content-center p-5\"><div class=\"spinner-border text-primary\" role=\"status\"><span class=\"visually-hidden\">Cargando...\</span></div></div>`;
+                        fetch(`/servidor/servidores/detalle/${servidorId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                            .then(async (response) => {
+                                if (!response.ok) {
+                                    const serverText = await response.text();
+                                    throw new Error(serverText || ('Error ' + response.status + ': ' + response.statusText));
+                                }
+                                return response.text();
+                            })
+                            .then(html => detalleContenido.innerHTML = html)
+                            .catch(error => {
+                                console.error('Error al cargar detalle:', error);
+                                detalleContenido.innerHTML = '<div class="alert alert-danger">No se pudo cargar el detalle. Intente nuevamente.</div>';
+                            });
+                    }
+                }
+            })();
+
+            initializeServidorPageLogic();
+            // No sobrescribir el helper global si ya existe (vendors/choice.js)
+            if (typeof window.reinitializeChoices !== 'function') {
+                window.reinitializeChoices = function (container) {
+                    initializeChoices(container || document);
+                };
+            }
+
+            // Eliminado: no usamos inputs ocultos para preservar filtros/paginación
+
+            (function applyStoredSizeOnLoad() {
+                const stored = getPreferredPageSize();
+                const currentSizeStr = document.querySelector('.pagination-controls')?.dataset?.currentSize;
+                const current = currentSizeStr ? parseInt(currentSizeStr, 10) : null;
+                if (stored && (!current || stored !== current)) {
+                    const href = buildHrefFromLocation({ size: stored, page: 0 });
+                    fetchServidoresByHref(href);
+                }
+            })();
+
         });
     </script>
-
-</div>

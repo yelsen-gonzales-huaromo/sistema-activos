@@ -1,12 +1,12 @@
 package pe.edu.unasam.activos.modules.servidores.web;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,10 +19,8 @@ import pe.edu.unasam.activos.config.PaginationProperties;
 import pe.edu.unasam.activos.common.exception.BusinessException;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.servidores.dto.ServidorDTO;
-import pe.edu.unasam.activos.modules.servidores.dto.ServidorRecursoDTO;
 import pe.edu.unasam.activos.modules.servidores.service.RolServidorService;
 import pe.edu.unasam.activos.modules.servidores.service.ServidorService;
-import pe.edu.unasam.activos.modules.servidores.service.ServidorRecursoService;
 import pe.edu.unasam.activos.modules.servidores.service.RecursoService;
 import pe.edu.unasam.activos.common.enums.TipoServidor;
 
@@ -36,9 +34,40 @@ public class ServidorController {
 
     private final ServidorService servidorService;
     private final RolServidorService rolServidorService;
-    private final ServidorRecursoService servidorRecursoService;
     private final RecursoService recursoService;
     private final PaginationProperties paginationProperties;
+
+    private String buildRedirectPathFromReferer(HttpServletRequest request) {
+        final String base = "redirect:/servidor/servidores";
+        String referer = request != null ? request.getHeader("Referer") : null;
+        if (referer == null || referer.isBlank()) {
+            return base;
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(referer);
+            String queryStr = uri.getQuery();
+            if (queryStr == null || queryStr.isBlank()) {
+                return base;
+            }
+            java.util.Map<String, String> params = java.util.Arrays.stream(queryStr.split("&"))
+                    .map(s -> s.split("=", 2))
+                    .filter(arr -> arr.length == 2)
+                    .collect(java.util.stream.Collectors.toMap(arr -> arr[0], arr -> arr[1], (a, b) -> a,
+                            java.util.LinkedHashMap::new));
+            StringBuilder sb = new StringBuilder(base);
+            String sep = "?";
+            for (String key : new String[] { "page", "size", "query", "rolId", "tipo" }) {
+                String val = params.get(key);
+                if (val != null && !val.isBlank()) {
+                    sb.append(sep).append(key).append("=").append(val);
+                    sep = "&";
+                }
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return base;
+        }
+    }
 
     private String buildErrorMessage(BindingResult result) {
         return "Corrige los siguientes errores:\n" + result.getFieldErrors().stream()
@@ -53,34 +82,44 @@ public class ServidorController {
             @RequestParam(required = false) Integer editarId,
             @RequestParam(required = false) Integer eliminarId,
             @RequestParam(required = false) String query,
+            @RequestParam(required = false) String rolId,
             @RequestParam(required = false) String tipo,
             @RequestParam(required = false, defaultValue = "false") boolean fragment) {
         try {
             int normalizedSize = paginationProperties.normalizeSize(pageable.getPageSize());
             Pageable normalizedPageable = PageRequest.of(pageable.getPageNumber(), normalizedSize);
-            // Parsear 'tipo' con soporte para valor 'todos' y valores inválidos
             TipoServidor filtroTipo = null;
-            if (tipo != null && !tipo.isBlank() && !"todos".equalsIgnoreCase(tipo)) {
+            if (tipo != null && !tipo.isBlank() && !"tipos".equalsIgnoreCase(tipo)) {
                 try {
                     filtroTipo = TipoServidor.valueOf(tipo.trim().toUpperCase());
                 } catch (IllegalArgumentException ex) {
-                    filtroTipo = null; // Ignorar valores no válidos
+                    filtroTipo = null;
                 }
             }
-            Page<ServidorDTO.Response> page = servidorService.listar(query, filtroTipo, normalizedPageable);
+
+            Integer filtroRolId = null;
+            if (rolId != null && !rolId.isBlank() && !"roles".equalsIgnoreCase(rolId)) {
+                try {
+                    filtroRolId = Integer.valueOf(rolId.trim());
+                } catch (NumberFormatException ex) {
+                    filtroRolId = null;
+                }
+            }
+            
+            Page<ServidorDTO.Response> page = servidorService.listar(query, filtroTipo, filtroRolId,
+                    normalizedPageable);
 
             model.addAttribute("servidorPage", page);
             model.addAttribute("pageSizes", paginationProperties.getAllowedSizes());
             model.addAttribute("defaultPageSize", paginationProperties.getDefaultSize());
+            model.addAttribute("roles", rolServidorService.getAllAsList());
+            model.addAttribute("rol", rolId);
             model.addAttribute("query", query);
             model.addAttribute("tipo", tipo);
 
-            // Datos para selects de modales
             model.addAttribute("roles", rolServidorService.getAllAsList());
-            model.addAttribute("tiposServidor", pe.edu.unasam.activos.common.enums.TipoServidor.values());
-            // Listas para el stepper de recursos en el modal Crear
+            model.addAttribute("tiposServidor", TipoServidor.values());
             model.addAttribute("recursos", recursoService.getAllAsList());
-            model.addAttribute("unidades", java.util.Collections.emptyList());
 
             if (!model.containsAttribute("servidor")) {
                 model.addAttribute("servidor", new ServidorDTO.Request());
@@ -98,6 +137,7 @@ public class ServidorController {
                         .usuarioAdmin(s.getUsuarioAdmin())
                         .tipoServidor(s.getTipoServidor())
                         .idRolServidor(s.getIdRolServidor())
+                        .recursoIds(s.getRecursoIds())
                         .build());
                 model.addAttribute("openEdit", true);
             }
@@ -126,9 +166,7 @@ public class ServidorController {
             ServidorDTO.Response s = servidorService.getById(id)
                     .orElseThrow(() -> new NotFoundException("Servidor no encontrado con ID: " + id));
             model.addAttribute("servidorDetalle", s);
-            // Recursos asignados (opcional: puede ser lista vacía)
-            List<ServidorRecursoDTO.Response> recursos = servidorRecursoService.getRecursosByServidor(id);
-            model.addAttribute("recursosServidor", recursos);
+            model.addAttribute("recursosServidor", servidorService.getRecursosByServidorId(id));
             return "servidor/servidores/modal/DetalleModal :: detalle";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
@@ -152,12 +190,12 @@ public class ServidorController {
                     .usuarioAdmin(s.getUsuarioAdmin())
                     .tipoServidor(s.getTipoServidor())
                     .idRolServidor(s.getIdRolServidor())
+                    .recursoIds(s.getRecursoIds())
                     .build());
             model.addAttribute("roles", rolServidorService.getAllAsList());
             model.addAttribute("tiposServidor", pe.edu.unasam.activos.common.enums.TipoServidor.values());
             // Listas necesarias para el step de recursos en el modal Editar
             model.addAttribute("recursos", recursoService.getAllAsList());
-            model.addAttribute("unidades", java.util.Collections.emptyList());
             return "servidor/servidores/modal/EditarModal :: editarForm";
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
@@ -168,24 +206,36 @@ public class ServidorController {
 
     @GetMapping("/eliminar/{id}")
     @PreAuthorize("hasAnyAuthority('SERVIDORES_ELIMINAR')")
-    public String eliminar(@PathVariable("id") Integer id, Model model, Pageable pageable) {
+    public String eliminar(@PathVariable("id") Integer id, Model model, Pageable pageable,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String rolId,
+            @RequestParam(required = false) String tipo) {
         model.addAttribute("eliminarId", id);
-        return listar(model, pageable, null, id, null, null, false);
+        return listar(model, pageable, null, id, query, rolId, tipo, false);
     }
 
     @PostMapping
     @PreAuthorize("hasAnyAuthority('SERVIDORES_CREAR')")
     public String crear(@Valid @ModelAttribute("servidor") ServidorDTO.Request request,
             BindingResult result,
-            RedirectAttributes redirectAttributes) {
+            @RequestParam(name = "recursoIds", required = false) List<Integer> recursoIds,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String rolId,
+            @RequestParam(required = false) String tipo,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest httpRequest) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.servidor", result);
             redirectAttributes.addFlashAttribute("servidor", request);
+            request.setRecursoIds(recursoIds);
             redirectAttributes.addFlashAttribute("error", buildErrorMessage(result));
             redirectAttributes.addFlashAttribute("modalCrearError", true);
-            return "redirect:/servidor/servidores";
+            return buildRedirectPathFromReferer(httpRequest);
         }
         try {
+            request.setRecursoIds(recursoIds);
             servidorService.crear(request);
             redirectAttributes.addFlashAttribute("success", "Servidor creado correctamente.");
         } catch (BusinessException ex) {
@@ -195,7 +245,7 @@ public class ServidorController {
             redirectAttributes.addFlashAttribute("modalCrearError", true);
             redirectAttributes.addFlashAttribute("error", "Error al crear servidor: " + ex.getMessage());
         }
-        return "redirect:/servidor/servidores";
+        return buildRedirectPathFromReferer(httpRequest);
     }
 
     @PostMapping("/update/{id}")
@@ -203,15 +253,24 @@ public class ServidorController {
     public String actualizar(@PathVariable("id") Integer id,
             @Valid @ModelAttribute("servidor") ServidorDTO.Request request,
             BindingResult result,
-            RedirectAttributes redirectAttributes) {
+            @RequestParam(name = "recursoIds", required = false) List<Integer> recursoIds,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String rolId,
+            @RequestParam(required = false) String tipo,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest httpRequest) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.servidor", result);
             redirectAttributes.addFlashAttribute("servidor", request);
+            request.setRecursoIds(recursoIds);
             redirectAttributes.addFlashAttribute("errorServidorId", id);
             redirectAttributes.addFlashAttribute("error", buildErrorMessage(result));
-            return "redirect:/servidor/servidores";
+            return buildRedirectPathFromReferer(httpRequest);
         }
         try {
+            request.setRecursoIds(recursoIds);
             servidorService.actualizar(id, request);
             redirectAttributes.addFlashAttribute("success", "Servidor actualizado correctamente.");
         } catch (NotFoundException | BusinessException e) {
@@ -222,12 +281,19 @@ public class ServidorController {
                     "Error inesperado al actualizar el servidor: " + e.getMessage());
             redirectAttributes.addFlashAttribute("errorServidorId", id);
         }
-        return "redirect:/servidor/servidores";
+        return buildRedirectPathFromReferer(httpRequest);
     }
 
     @PostMapping("/delete/{id}")
     @PreAuthorize("hasAnyAuthority('SERVIDORES_ELIMINAR')")
-    public String borrar(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
+    public String borrar(@PathVariable("id") Integer id,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String rolId,
+            @RequestParam(required = false) String tipo,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest httpRequest) {
         try {
             ServidorDTO.Response s = servidorService.getById(id)
                     .orElseThrow(() -> new NotFoundException("Servidor no encontrado con ID: " + id));
@@ -239,87 +305,6 @@ public class ServidorController {
             redirectAttributes.addFlashAttribute("errorServidorDeleteNombre", "ID " + id);
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
-        return "redirect:/servidor/servidores";
-    }
-
-    // ========== ENDPOINTS PARA GESTIÓN DE RECURSOS ==========
-
-    @GetMapping("/recursos/nuevo")
-    @PreAuthorize("hasAnyAuthority('SERVIDORES_CREAR')")
-    public String nuevoConRecursos(Model model) {
-        model.addAttribute("servidor", new ServidorDTO.Request());
-        model.addAttribute("roles", rolServidorService.getAllAsList());
-        model.addAttribute("tiposServidor", TipoServidor.values());
-        model.addAttribute("recursos", recursoService.getAllAsList());
-        model.addAttribute("unidades", java.util.Collections.emptyList());
-        return "servidor/servidores/servidor-recursos-nuevo";
-    }
-
-    @GetMapping("/{id}/recursos")
-    @PreAuthorize("hasAnyAuthority('SERVIDORES_ACCEDER')")
-    @ResponseBody
-    public List<ServidorRecursoDTO.Response> getRecursosServidor(@PathVariable("id") Integer id) {
-        return servidorRecursoService.getRecursosByServidor(id);
-    }
-
-    @PostMapping("/{id}/recursos")
-    @PreAuthorize("hasAnyAuthority('SERVIDORES_EDITAR')")
-    @ResponseBody
-    public ResponseEntity<?> asignarRecursos(@PathVariable("id") Integer id,
-            @RequestBody List<ServidorRecursoDTO.Request> recursos) {
-        try {
-            servidorRecursoService.asignarRecursosAServidor(id, recursos);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error al asignar recursos: " + e.getMessage());
-        }
-    }
-
-    @PostMapping("/crear-con-recursos")
-    @PreAuthorize("hasAnyAuthority('SERVIDORES_CREAR')")
-    public String crearConRecursos(@Valid @ModelAttribute("servidor") ServidorDTO.Request servidorRequest,
-            BindingResult result,
-            @RequestParam("recursos") String recursosJson,
-            RedirectAttributes redirectAttributes) {
-
-        if (result.hasErrors()) {
-            // Reabrir el modal Crear en la misma página de listado
-            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.servidor", result);
-            redirectAttributes.addFlashAttribute("servidor", servidorRequest);
-            redirectAttributes.addFlashAttribute("modalCrearError", true);
-            redirectAttributes.addFlashAttribute("error", buildErrorMessage(result));
-            return "redirect:/servidor/servidores";
-        }
-
-        try {
-            // Crear el servidor
-            ServidorDTO.Response servidorCreado = servidorService.crear(servidorRequest);
-
-            // Procesar recursos si se proporcionaron
-            if (recursosJson != null && !recursosJson.trim().isEmpty() && !recursosJson.equals("[]")) {
-                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-                List<ServidorRecursoDTO.Request> recursos = mapper.readValue(recursosJson,
-                        mapper.getTypeFactory().constructCollectionType(List.class, ServidorRecursoDTO.Request.class));
-
-                if (!recursos.isEmpty()) {
-                    servidorRecursoService.asignarRecursosAServidor(servidorCreado.getIdServidor(), recursos);
-                }
-            }
-
-            redirectAttributes.addFlashAttribute("success",
-                    "Servidor creado correctamente con sus recursos asignados.");
-            return "redirect:/servidor/servidores";
-
-        } catch (BusinessException ex) {
-            redirectAttributes.addFlashAttribute("modalCrearError", true);
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-            redirectAttributes.addFlashAttribute("servidor", servidorRequest);
-            return "redirect:/servidor/servidores";
-        } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("modalCrearError", true);
-            redirectAttributes.addFlashAttribute("error", "Error al crear servidor: " + ex.getMessage());
-            redirectAttributes.addFlashAttribute("servidor", servidorRequest);
-            return "redirect:/servidor/servidores";
-        }
+        return buildRedirectPathFromReferer(httpRequest);
     }
 }

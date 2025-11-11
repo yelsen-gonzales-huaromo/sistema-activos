@@ -19,6 +19,7 @@ public interface ServidorRepository extends JpaRepository<Servidor, Integer> {
 
     @Query("SELECT s FROM Servidor s \n" +
             "WHERE (:tipo IS NULL OR s.tipoServidor = :tipo) AND \n" +
+            "      (:idRol IS NULL OR s.rolServidor.idRolServidor = :idRol) AND \n" +
             "      (:query IS NULL OR (\n" +
             "           LOWER(s.nombreServidor) LIKE LOWER(CONCAT('%', :query, '%')) OR \n" +
             "           LOWER(s.hosting) LIKE LOWER(CONCAT('%', :query, '%')) OR \n" +
@@ -26,7 +27,7 @@ public interface ServidorRepository extends JpaRepository<Servidor, Integer> {
             "           LOWER(s.usuarioAdmin) LIKE LOWER(CONCAT('%', :query, '%')) OR \n" +
             "           CAST(s.puertoPrincipal as string) LIKE CONCAT('%', :query, '%')\n" +
             "      ))")
-    Page<Servidor> searchByQueryAndTipo(@Param("query") String query, @Param("tipo") TipoServidor tipo,
+    Page<Servidor> searchByQueryAndTipo(@Param("query") String query, @Param("tipo") TipoServidor tipo, @Param("idRol") Integer idRol,
             Pageable pageable);
 
 }

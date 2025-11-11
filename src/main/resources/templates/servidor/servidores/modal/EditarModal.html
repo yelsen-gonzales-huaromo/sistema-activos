@@ -28,7 +28,7 @@
     <!-- Fragmento del formulario de edición que devuelve el controlador en /editar/{id} -->
     <div th:fragment="editarForm">
         <form th:action="@{/servidor/servidores/update/{id}(id=${idServidor})}" th:object="${servidor}" method="post"
-            id="formEditarServidor" class="needs-validation" novalidate>
+            autocomplete="off" id="formEditarServidor" class="needs-validation" novalidate>
             <div class="modal-body">
                 <!-- WizardPro (Edición) -->
                 <div id="wizardProEdit" class="wizard-pro">
@@ -82,7 +82,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Rol del Servidor</label>
                                     <select class="form-select" th:field="*{idRolServidor}" data-choices required>
-                                        <option value="" disabled>Seleccione el rol</option>
+                                        <option value="">Seleccione el rol</option>
                                         <option th:each="r : ${roles}" th:value="${r.idRolServidor}"
                                             th:text="${r.rolServidor}"></option>
                                     </select>
@@ -91,7 +91,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Tipo de Servidor</label>
                                     <select class="form-select" th:field="*{tipoServidor}" data-choices required>
-                                        <option value="" disabled>Seleccione el tipo</option>
+                                        <option value="">Seleccione el tipo</option>
                                         <option th:each="t : ${tiposServidor}" th:value="${t}" th:text="${t}"></option>
                                     </select>
                                     <div class="invalid-feedback">Selecciona el tipo de servidor.</div>
@@ -103,56 +103,27 @@
                     <!-- Paso 2: Recursos -->
                     <section id="step-servidor-recursos-edit" role="tabpanel" style="display:none;">
                         <div class="step-content">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="mb-0">Asignación de Recursos</h6>
-                                <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddRecursoEdit">
-                                    <i class="ti ti-plus"></i> Agregar recurso
-                                </button>
-                            </div>
-
-                            <!-- Lista de tarjetas de recursos -->
-                            <div id="recursosListEdit" class="d-flex flex-column gap-3"></div>
-                            <!-- Plantilla de tarjeta de recurso -->
-                            <template id="recursoCardTplEdit">
-                                <div class="recurso-card border rounded-3 p-3 shadow-sm">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="ti ti-stack fs-5 text-primary"></i>
-                                            <strong class="card-title small">Recurso</strong>
-                                        </div>
-                                        <button type="button" class="btn btn-ghost-danger btn-sm btn-remove-recurso"
-                                            title="Eliminar recurso">
-                                            <i class="ti ti-x"></i>
-                                        </button>
+                            <div
+                                class="card-header d-flex justify-content-between align-items-center border-0 px-0 mb-3">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <i class="ti ti-components text-primary"></i>
+                                        <h6 class="mb-0">Recursos Asociados</h6>
                                     </div>
-                                    <div class="row g-3">
-                                        <div class="col-md-4">
-                                            <label class="form-label">Recurso</label>
-                                            <select class="form-select" name="recurso" data-choices required>
-                                                <option value="" disabled selected>Seleccione recurso</option>
-                                                <option th:each="rc : ${recursos}" th:value="${rc.idRecurso}"
-                                                    th:text="${rc.nombreRecurso}"></option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label">Valor</label>
-                                            <input type="text" class="form-control" name="cantidad" placeholder="Ej: 16"
-                                                required />
-                                        </div>
-                                        <div class="col-md-5">
-                                            <label class="form-label">Unidad</label>
-                                            <select class="form-select" name="unidad" data-choices required>
-                                                <option value="" disabled selected>Seleccione unidad</option>
-                                                <option th:each="u : ${unidades}" th:value="${u.idUnidad}"
-                                                    th:text="${u.simboloUnidad != null ? u.nombreUnidad + ' (' + u.simboloUnidad + ')' : u.nombreUnidad}"
-                                                    th:attr="data-simbolo=${u.simboloUnidad}"></option>
-                                            </select>
-                                        </div>
+                                    <div class="text-secondary small">Actualiza los recursos asignados al servidor.
                                     </div>
                                 </div>
-                            </template>
-
-                            <p class="text-secondary small mt-2">Actualiza los recursos asignados al servidor.</p>
+                            </div>
+                            <div class="col-12 mt-1">
+                                <select class="form-select" name="recursoIds" id="recursoIdsEdit" data-choices
+                                    data-choices-search multiple placeholder="Selecciona recursos">
+                                    <option value="">Seleccione recursos</option>
+                                    <option th:each="recurso : ${recursos}" th:value="${recurso.idRecurso}"
+                                        th:text="${recurso.nombreRecurso}"
+                                        th:selected="${#lists.contains(servidor.recursoIds, recurso.idRecurso)}">
+                                    </option>
+                                </select>
+                            </div>
                         </div>
                     </section>
 
@@ -166,6 +137,8 @@
                     <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-primary" id="btnWizardNextEdit"
                         aria-label="Siguiente">Siguiente</button>
+                    <button type="submit" class="btn btn-primary" id="btnWizardSubmitEdit"
+                        style="display: none;">Actualizar</button>
                 </div>
             </div>
         </form>
