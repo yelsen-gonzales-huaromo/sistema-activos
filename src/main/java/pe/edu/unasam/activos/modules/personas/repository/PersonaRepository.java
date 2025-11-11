@@ -27,7 +27,8 @@ public interface PersonaRepository extends JpaRepository<Persona, String>, JpaSp
                         "AND (:query IS NULL OR :query = '' OR " +
                         "LOWER(p.nombres) LIKE LOWER(CONCAT('%', :query, '%')) " +
                         "OR LOWER(p.apellidos) LIKE LOWER(CONCAT('%', :query, '%')) " +
-                        "OR p.dni LIKE CONCAT('%', :query, '%'))")
+                        "OR p.dni LIKE CONCAT('%', :query, '%')) " +
+                        "ORDER BY p.dni DESC")
         Page<Persona> findPersonasSinUsuarioPaginado(@Param("query") String query, Pageable pageable);
 
         /**
@@ -38,7 +39,8 @@ public interface PersonaRepository extends JpaRepository<Persona, String>, JpaSp
                         "AND (:query IS NULL OR :query = '' OR " +
                         "LOWER(p.nombres) LIKE LOWER(CONCAT('%', :query, '%')) " +
                         "OR LOWER(p.apellidos) LIKE LOWER(CONCAT('%', :query, '%')) " +
-                        "OR p.dni LIKE CONCAT('%', :query, '%'))")
+                        "OR p.dni LIKE CONCAT('%', :query, '%')) " +
+                        "ORDER BY p.dni DESC")
         Page<Persona> findPersonasSinResponsablePaginado(@Param("query") String query, Pageable pageable);
 
         /**
@@ -49,10 +51,12 @@ public interface PersonaRepository extends JpaRepository<Persona, String>, JpaSp
                         "AND (:query IS NULL OR :query = '' OR " +
                         "LOWER(p.nombres) LIKE LOWER(CONCAT('%', :query, '%')) " +
                         "OR LOWER(p.apellidos) LIKE LOWER(CONCAT('%', :query, '%')) " +
-                        "OR p.dni LIKE CONCAT('%', :query, '%'))")
+                        "OR p.dni LIKE CONCAT('%', :query, '%')) " +
+                        "ORDER BY p.dni DESC")
         Page<Persona> findPersonasSinTecnicoPaginado(@Param("query") String query, Pageable pageable);
 
-        @Query("SELECT p FROM Persona p WHERE (:query IS NULL OR :query = '' OR LOWER(p.dni) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(CONCAT(p.nombres, ' ', p.apellidos)) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.email) LIKE LOWER(CONCAT('%', :query, '%'))) ")
+        @Query("SELECT p FROM Persona p WHERE (:query IS NULL OR :query = '' OR LOWER(p.dni) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(CONCAT(p.nombres, ' ', p.apellidos)) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(p.email) LIKE LOWER(CONCAT('%', :query, '%'))) "
+                + "ORDER BY p.dni DESC")
         Page<Persona> findAllWithFilters(@Param("query") String query, Pageable pageable);
 
         /**
@@ -62,7 +66,8 @@ public interface PersonaRepository extends JpaRepository<Persona, String>, JpaSp
                 "(:query IS NULL OR :query = '' OR LOWER(p.dni) LIKE LOWER(CONCAT('%', :query, '%')) " +
                 "OR LOWER(CONCAT(p.nombres, ' ', p.apellidos)) LIKE LOWER(CONCAT('%', :query, '%')) " +
                 "OR LOWER(p.email) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                "AND (:estado IS NULL OR p.estadoPersona = :estado)")
+                "AND (:estado IS NULL OR p.estadoPersona = :estado) " +
+                "ORDER BY p.dni DESC")
         Page<Persona> findAllWithFilters(@Param("query") String query, @Param("estado") pe.edu.unasam.activos.common.enums.EstadoPersona estado, Pageable pageable);
 
         @Query("SELECT p FROM Persona p WHERE LOWER(CONCAT(p.nombres, ' ', p.apellidos)) LIKE LOWER(CONCAT('%', :nombreCompleto, '%'))")

@@ -35,7 +35,7 @@ public interface ResponsableRepository extends JpaRepository<Responsable, Intege
                   LOWER(c.nombreCargo) LIKE LOWER(CONCAT('%', :q, '%')) OR
                   LOWER(o.nombreOficina) LIKE LOWER(CONCAT('%', :q, '%'))
                 )
-          ORDER BY r.createdAt DESC
+          ORDER BY r.updatedAt DESC, r.createdAt DESC
       """)
   Page<Responsable> findAllWithFilters(@Param("q") String query,
       @Param("estado") EstadoResponsable estado,

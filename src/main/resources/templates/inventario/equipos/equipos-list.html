@@ -4,14 +4,12 @@
 <body th:fragment="equipoList" id="equipo-list-fragment">
     <!-- Tabla de Equipos -->
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover table-sm align-middle ">
             <thead class="table-light">
                 <tr>
                     <th>N°</th>
-                    <th>Código</th>
-                    <th>Serie</th>
+                    <th>Equipo</th>
                     <th>Categoría</th>
-                    <th>Marca - Modelo</th>
                     <th>Origen</th>
                     <th>Proveedor</th>
                     <th>Oficina</th>
@@ -25,20 +23,33 @@
                         <span th:text="${(equipoPage.number * equipoPage.size) + iter.index + 1}">1</span>
                     </td>
                     <td>
-                        <a href="#" class="text-decoration-none" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
-                            <span th:text="${equipo.codigoEquipo} ?: '—'">EQ-001</span>
-                        </a>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="flex-shrink-0">
+                                <!-- Miniatura del equipo o ícono por defecto -->
+                                <img th:if="${equipo.rutaImagen}" th:src="${equipo.rutaImagen}" alt="Imagen del equipo"
+                                     class="rounded shadow-sm" style="width:48px;height:48px;object-fit:cover;"/>
+                                <div th:unless="${equipo.rutaImagen}"
+                                     class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                     style="width:48px;height:48px;">
+                                    <i class="ti ti-device-desktop text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column lh-1">
+                                <a href="#" class="text-decoration-none" data-bs-toggle="modal"
+                                   data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
+                                    <span class="fw-semibold" th:text="${equipo.codigoEquipo} ?: '—'">EQ-001</span>
+                                    <span class="fw-semibold text-primary" th:text="' - ' +${equipo.numSerie} ?: '—'">—</span>
+                                </a>
+                                <small class="text-secondary">
+                                    <span th:text="${equipo.nombreMarca} ?: '—'">—</span>
+                                    <span th:text="${equipo.nombreModelo != null ? ' · ' + equipo.nombreModelo : ''}"></span>
+                                </small>
+                            </div>
+                            
+                        </div>
                     </td>
-                    <td th:text="${equipo.numSerie} ?: '—'">—</td>
                     <td>
                         <span class="fw-semibold small" th:text="${equipo.nombreCategoriaEquipo} ?: '—'">—</span>
-                    </td>
-                    <td>
-                        <div class="d-flex flex-column lh-1">
-                            <span class="fw-semibold small" th:text="${equipo.nombreMarca} ?: '—'">—</span>
-                            <small class="text-secondary" th:text="${equipo.nombreModelo} ?: ''"></small>
-                        </div>
                     </td>
                     <td>
                         <span class="badge bg-info-subtle text-info-emphasis" th:if="${equipo.nombreOrigen}">

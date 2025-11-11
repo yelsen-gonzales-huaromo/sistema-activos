@@ -25,7 +25,8 @@ public interface AplicativoRepository extends JpaRepository<Aplicativo, Integer>
             "LOWER(a.nombreAplicativo) LIKE CONCAT('%', LOWER(:query), '%') OR " +
             "LOWER(a.descripcionAplicativo) LIKE CONCAT('%', LOWER(:query), '%') OR " +
             "LOWER(a.urlAplicativo) LIKE CONCAT('%', LOWER(:query), '%') OR " +
-            "LOWER(a.versionActual) LIKE CONCAT('%', LOWER(:query), '%') ))")
+            "LOWER(a.versionActual) LIKE CONCAT('%', LOWER(:query), '%') )) " +
+            "ORDER BY a.updatedAt DESC, a.createdAt DESC")
     Page<Aplicativo> searchWithFilters(
             @org.springframework.data.repository.query.Param("idTipo") Integer idTipo,
             @org.springframework.data.repository.query.Param("estado") EstadoAplicativo estado,

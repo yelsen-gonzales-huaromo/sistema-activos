@@ -54,7 +54,8 @@ public interface EquipoRepository extends JpaRepository<Equipo, Integer> {
                      "LOWER(mo.nombreModelo) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
                      "LOWER(o.nombreOrigen) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
                      "LOWER(p.nombreProveedor) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-                     "LOWER(p.razonSocial) LIKE LOWER(CONCAT('%', :query, '%')) )")
+                     "LOWER(p.razonSocial) LIKE LOWER(CONCAT('%', :query, '%')) ) " +
+                     "ORDER BY a.updatedAt DESC, a.createdAt DESC")
        Page<Equipo> searchWithFilters(@Param("query") String query,
                      @Param("idOficina") Integer idOficina,
                      @Param("idOrigen") Integer idOrigen,

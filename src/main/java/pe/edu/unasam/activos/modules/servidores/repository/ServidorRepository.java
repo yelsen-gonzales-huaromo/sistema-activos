@@ -26,7 +26,8 @@ public interface ServidorRepository extends JpaRepository<Servidor, Integer> {
             "           LOWER(s.direccionIp) LIKE LOWER(CONCAT('%', :query, '%')) OR \n" +
             "           LOWER(s.usuarioAdmin) LIKE LOWER(CONCAT('%', :query, '%')) OR \n" +
             "           CAST(s.puertoPrincipal as string) LIKE CONCAT('%', :query, '%')\n" +
-            "      ))")
+            "      )) " +
+            "ORDER BY s.updatedAt DESC, s.createdAt DESC")
     Page<Servidor> searchByQueryAndTipo(@Param("query") String query, @Param("tipo") TipoServidor tipo, @Param("idRol") Integer idRol,
             Pageable pageable);
 

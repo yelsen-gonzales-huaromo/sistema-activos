@@ -24,6 +24,7 @@ public interface TecnicoRepository extends JpaRepository<Tecnico, Integer> {
             SELECT t FROM Tecnico t LEFT JOIN t.persona p LEFT JOIN t.especialidadTecnico e
             WHERE (:estado IS NULL OR t.estadoTecnico = :estado)
             AND (:query IS NULL OR :query = '' OR LOWER(p.dni) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(CONCAT(p.nombres, ' ', p.apellidos)) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(e.nombreEspecialidad) LIKE LOWER(CONCAT('%', :query, '%')))
+            ORDER BY t.updatedAt DESC, t.createdAt DESC
             """)
     Page<Tecnico> findAllWithFilters(@Param("query") String query, @Param("estado") EstadoTecnico estado,
             Pageable pageable);

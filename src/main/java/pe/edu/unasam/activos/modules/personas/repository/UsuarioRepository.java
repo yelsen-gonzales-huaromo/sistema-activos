@@ -37,7 +37,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
                         "  LOWER(CONCAT(p.nombres, ' ', p.apellidos)) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
                         "  LOWER(u.usuario) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
                         "  LOWER(p.email) LIKE LOWER(CONCAT('%', :query, '%'))) " +
-                        "AND (:estado IS NULL OR u.estadoUsuarios = :estado)")
+                        "AND (:estado IS NULL OR u.estadoUsuarios = :estado) " +
+                        "ORDER BY u.updatedAt DESC, u.createdAt DESC")
         Page<Usuario> findAllWithFilters(
                         @Param("query") String query,
                         @Param("estado") EstadoUsuario estado,
