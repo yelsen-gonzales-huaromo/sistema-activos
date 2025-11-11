@@ -14,7 +14,7 @@
                         <div>
                             <h5 class="mb-0 text-white" id="modalCrearAplicativoLabel">Crear Nuevo Aplicativo</h5>
                             <p class="fs-10 mb-0 text-white-50">Registra el aplicativo y sus asociaciones.</p>
-                        </div>
+                        </div> 
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Cerrar"></button>
@@ -47,51 +47,106 @@
                             <!-- Paso 1: Datos del Aplicativo -->
                             <section id="step-aplicativo-datos" role="tabpanel">
                                 <div class="step-content">
-                                    <div class="row g-3 align-items-start">
-                                        <div class="col-md-6">
-                                            <label class="form-label">Nombre</label>
-                                            <input type="text" class="form-control" name="nombreAplicativo" required
-                                                placeholder="Ej: SIAF" />
-                                            <div class="invalid-feedback">El nombre del aplicativo es requerido.</div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label">Versión</label>
-                                            <input type="text" class="form-control" name="versionActual"
-                                                placeholder="Ej: 1.0.0" />
-                                        </div>
-
+                                    <div class="row g-4">
+                                        <!-- Bloque: Activo (Datos Generales) -->
                                         <div class="col-12">
-                                            <label class="form-label">Descripción</label>
-                                            <textarea class="form-control" rows="3" name="descripcionAplicativo"
-                                                placeholder="Breve descripción"></textarea>
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="ti ti-id-badge text-primary"></i>
+                                                <h6 class="mb-0">Datos Generales</h6>
+                                            </div>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Origen <span class="text-danger">*</span></label>
+                                                    <select class="form-select" name="idOrigen" data-choices required>
+                                                        <option value="">Seleccione origen</option>
+                                                        <option th:each="o : ${origenes}" th:value="${o.idOrigen}"
+                                                            th:text="${o.nombreOrigen}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">El origen es obligatorio.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Proveedor <span class="text-danger">*</span></label>
+                                                    <select class="form-select" name="idProveedor" data-choices
+                                                        required>
+                                                        <option value="">Seleccione proveedor</option>
+                                                        <option th:each="p : ${proveedores}" th:value="${p.idProveedor}"
+                                                            th:text="${p.nombreProveedor}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">El proveedor es obligatorio.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Fecha de Adquisición <span class="text-danger">*</span></label>
+                                                    <input type="date" class="form-control" name="fechaAdquisicion"
+                                                        required />
+                                                    <div class="invalid-feedback">La fecha de adquisición es obligatoria.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Fecha de Expiración</label>
+                                                    <input type="date" class="form-control" name="fechaExpiracion"
+                                                        data-validate-after="fechaAdquisicion" />
+                                                    <div class="invalid-feedback">La fecha de expiración debe ser
+                                                        posterior a la de adquisición.</div>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div class="col-md-6">
-                                            <label class="form-label">URL</label>
-                                            <input type="url" class="form-control" name="urlAplicativo"
-                                                placeholder="https://..." />
-                                        </div>
+                                        <!-- Bloque: Aplicativo -->
+                                        <div class="col-12">
+                                            <div class="d-flex align-items-center gap-2 mb-2">
+                                                <i class="ti ti-apps text-primary"></i>
+                                                <h6 class="mb-0">Datos del Aplicativo</h6>
+                                            </div>
+                                            
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Tipo <span class="text-danger">*</span></label>
+                                                    <select class="form-select" name="idTipoAplicativo" data-choices
+                                                        required>
+                                                        <option value="" disabled selected>Seleccione el tipo</option>
+                                                        <option th:each="t : ${tiposAplicativo}"
+                                                            th:value="${t.idTipoAplicativo}"
+                                                            th:text="${t.tipoAplicativo}"></option>
+                                                    </select>
+                                                    <div class="invalid-feedback">Debe seleccionar un tipo de aplicativo.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Nombre del Aplicativo <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="nombreAplicativo"
+                                                        required placeholder="Nombre del aplicativo" />
+                                                    <div class="invalid-feedback">El nombre del aplicativo es requerido.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">URL</label>
+                                                    <input type="url" class="form-control" name="urlAplicativo"
+                                                        placeholder="https://..." />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Versión</label>
+                                                    <input type="text" class="form-control" name="versionActual"
+                                                        placeholder="Ej: 1.0.0" />
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label">Precio del Aplicativo <span class="text-danger">*</span></label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-text">S/</span>
+                                                        <input type="number" class="form-control" name="precioActivo"
+                                                            min="0" step="any" placeholder="0.00" required />
+                                                    </div>
+                                                    <div class="invalid-feedback">Ingrese un precio válido.</div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <label class="form-label">Descripción</label>
+                                                    <textarea class="form-control" rows="2" name="descripcionAplicativo"
+                                                        placeholder="Breve descripción del aplicativo"></textarea>
+                                                </div>
 
-                                        <div class="col-md-6">
-                                            <label class="form-label">Tipo</label>
-                                            <select class="form-select" name="idTipoAplicativo" data-choices required>
-                                                <option value="" disabled selected>Seleccione el tipo</option>
-                                                <option th:each="t : ${tiposAplicativo}"
-                                                    th:value="${t.idTipoAplicativo}" th:text="${t.tipoAplicativo}">
-                                                </option>
-                                            </select>
-                                            <div class="invalid-feedback">Debe seleccionar un tipo de aplicativo.</div>
-                                        </div>
-                                        
-                                        <!-- Subida de imagen del aplicativo (Dropzone moderno) -->
-                                        <div class="col-md-6">
-                                            <label class="form-label">Imagen del Aplicativo</label>
-                                            <input type="text" class="form-control" name="rutaImagen"
-                                                data-upload-url="/software/aplicativos/upload/imagen"
-                                                data-accepted-files="image/*"
-                                                placeholder="Selecciona o arrastra una imagen" />
-                                            <small class="text-secondary">Formatos soportados: PNG, JPG, WEBP. Máx
-                                                10MB.</small>
+                                                <!-- Fragmento de subidas -->
+                                                <div class="col-12">
+                                                    <div
+                                                        th:replace="~{software/aplicativos/fragments/uploads :: uploadsSection('', '')}">
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -99,12 +154,22 @@
 
                             <!-- Paso 2: Integraciones de APIs -->
                             <section id="step-aplicativo-apis" role="tabpanel" style="display:none;">
-                                <div class="step-content">
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <h6 class="mb-0">Integraciones de API</h6>
-                                        <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddApi">
-                                            <i class="ti ti-plus"></i> Agregar API
-                                        </button>
+                                <div class="step-content d-flex flex-column gap-4 pt-3">
+                                    <div
+                                        class="card-header d-flex justify-content-between align-items-center border-0 px-0 mb-3">
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <i class="ti ti-api text-primary"></i>
+                                                <h6 class="mb-0">Integraciones de API</h6>
+                                            </div>
+                                            <div class="text-secondary small">Agrega las APIs que este aplicativo
+                                                consume o expone.</div>
+                                        </div>
+                                        <div class="mt-1 align-self-start">
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddApi">
+                                                <i class="ti ti-plus"></i> Agregar API
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <!-- Lista de tarjetas de APIs -->
@@ -125,13 +190,14 @@
                                             </div>
                                             <div class="row g-3">
                                                 <div class="col-md-6">
-                                                    <label class="form-label">API</label>
+                                                    <label class="form-label">API <span class="text-danger">*</span></label>
                                                     <select class="form-select" name="idApi" data-choices required
                                                         placeholder="Seleccione API">
                                                         <option value="" disabled selected>Seleccione API</option>
                                                         <option th:each="api : ${apis}" th:value="${api.idApi}"
                                                             th:text="${api.nombreApi}"></option>
                                                     </select>
+                                                    <div class="invalid-feedback">Debe seleccionar una API.</div>
                                                 </div>
                                                 <div class="col-md-4">
                                                     <label class="form-label">Uso</label>
@@ -152,31 +218,30 @@
                                         </div>
                                     </template>
 
-                                    <p class="text-secondary small mt-2">
-                                        Puedes agregar integraciones de APIs al aplicativo (Opcional).
-                                    </p>
                                 </div>
                             </section>
 
                             <!-- Paso 3: Servidores asociados -->
                             <section id="step-aplicativo-servidores" role="tabpanel" style="display:none;">
-                                <div class="step-content">
-                                    <div class="row g-3">
-                                        <div class="col-12">
-                                            <label class="form-label">Servidores de Instalación (Opcional)</label>
-                                            <select class="form-select" name="servidorIds" id="servidorIds" data-choices
-                                                data-choices-multi-pro data-choices-search multiple
-                                                placeholder="Buscar servidor">
-                                                <option th:each="servidor : ${servidores}"
-                                                    th:value="${servidor.idServidor}"
-                                                    th:text="${servidor.nombreServidor}"></option>
-                                            </select>
-                                            <p class="text-secondary small mt-2">
-                                                <i class="ti ti-server me-1"></i>
-                                                Selecciona los servidores donde se instalará este aplicativo. Puedes
-                                                seleccionar uno, varios o ninguno según corresponda.
-                                            </p>
+                                <div class="step-content d-flex flex-column gap-4 pt-3">
+                                    <div
+                                        class="card-header d-flex justify-content-between align-items-center border-0 px-0 mb-3">
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <i class="ti ti-server text-primary"></i>
+                                                <h6 class="mb-0">Servidores Asociados</h6>
+                                            </div>
+                                            <div class="text-secondary small">Selecciona los servidores donde se
+                                                instalará este aplicativo (Opcional).</div>
                                         </div>
+                                    </div>
+                                    <div class="col-12 mt-1">
+                                        <select class="form-select" name="servidorIds" id="servidorIds" data-choices
+                                            data-choices-multi-pro data-choices-search multiple
+                                            placeholder="Buscar servidor">
+                                            <option th:each="servidor : ${servidores}" th:value="${servidor.idServidor}"
+                                                th:text="${servidor.nombreServidor}"></option>
+                                        </select>
                                     </div>
                                 </div>
                             </section>

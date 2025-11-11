@@ -17,15 +17,15 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Cerrar"></button>
                 </div>
-                <form id="formEliminarAplicativo" th:action="@{/software/aplicativos/delete/__ID__}" method="post">
+                <form id="formEliminarAplicativo" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <div class="modal-body p-4">
-                        <p class="mb-0">¿Está seguro que desea eliminar el aplicativo
-                            <strong id="nombreAplicativoEliminar">Seleccionado</strong>?
+                        <p>¿Estás seguro de que deseas eliminar permanentemente el aplicativo
+                            <strong id="nombreAplicativoEliminar" class="text-danger-emphasis"></strong>?
                         </p>
-                        <div th:fragment="eliminar" th:if="${aplicativo}" class="d-none">
-                            <p class="mb-0">¿Está seguro que desea eliminar el aplicativo
-                                <strong th:text="${aplicativo.nombreAplicativo}">Seleccionado</strong>?
-                            </p>
+                        <div class="alert alert-warning-soft mt-3 small">
+                            <i class="ti ti-alert-triangle me-2"></i>
+                            <strong>Atención:</strong> Esta acción también eliminará el <strong>activo asociado</strong> (si existe) y todas sus <strong>integraciones con APIs y servidores</strong>. Esta operación no se puede deshacer.
                         </div>
                     </div>
                     <div class="modal-footer">

@@ -5,11 +5,13 @@
 function initPreviewer(rootElement) {
     'use strict';
 
-    const container = rootElement.querySelector('#equipoInlinePreviewContainer, #licenciaInlinePreviewContainer');
+    const container = rootElement.querySelector('#equipoInlinePreviewContainer, #licenciaInlinePreviewContainer, #aplicativoInlinePreviewContainer');
     if (!container) return;
 
     // Usar IDs únicos para los botones de control
-    const idPrefix = container.id.includes('equipo') ? 'equipoInlinePreview' : 'inlinePreview';
+    const idPrefix = container.id.includes('equipo')
+        ? 'equipoInlinePreview'
+        : (container.id.includes('aplicativo') ? 'aplicativoInlinePreview' : 'inlinePreview');
 
     const zoomOutBtn = rootElement.querySelector(`#${idPrefix}ZoomOut`);
     const zoomInBtn = rootElement.querySelector(`#${idPrefix}ZoomIn`);

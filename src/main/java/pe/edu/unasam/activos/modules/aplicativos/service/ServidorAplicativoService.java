@@ -13,7 +13,9 @@ import pe.edu.unasam.activos.modules.aplicativos.repository.ServidorAplicativoRe
 import pe.edu.unasam.activos.modules.servidores.domain.Servidor;
 import pe.edu.unasam.activos.modules.servidores.repository.ServidorRepository;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -52,17 +54,31 @@ public class ServidorAplicativoService {
         public void sincronizarPorIds(Aplicativo app, List<Integer> servidorIds) {
                 List<ServidorAplicativo> existentes = servidorAplicativoRepository
                                 .findByAplicativo_IdAplicativo(app.getIdAplicativo());
-               
-                Set<Integer> nuevos = (servidorIds == null ? new java.util.HashSet<>()
-                                : servidorIds.stream()
-                                                .filter(java.util.Objects::nonNull)
-                                                .collect(java.util.stream.Collectors.toCollection(java.util.HashSet::new)));
+
+                Set<Integer> idsExistentes = existentes.stream()
+                                .map(rel -> rel.getServidor().getIdServidor())
+                                .collect(Collectors.toSet());
+
+                Set<Integer> idsNuevos = (servidorIds == null ? new java.util.HashSet<>()
+                                : servidorIds.stream().filter(Objects::nonNull)
+                                                .collect(Collectors.toCollection(HashSet::new)));
 
                 // Eliminar relaciones no incluidas
-                existentes.stream().filter(rel -> !nuevos.contains(rel.getServidor().getIdServidor()))
+                existentes.stream()
+                                .filter(rel -> !idsNuevos.contains(rel.getServidor().getIdServidor()))
                                 .forEach(servidorAplicativoRepository::delete);
 
-         
+                // Agregar nuevas relaciones
+                idsNuevos.stream()
+                                .filter(idNuevo -> !idsExistentes.contains(idNuevo))
+                                .forEach(idNuevo -> {
+                                        Servidor servidor = servidorRepository.findById(idNuevo)
+                                                        .orElseThrow(() -> new NotFoundException(
+                                                                        "Servidor no encontrado con ID: " + idNuevo));
+                                        ServidorAplicativo nuevaRelacion = new ServidorAplicativo(servidor, app,
+                                                        EstadoInstalacion.INSTALADO);
+                                        servidorAplicativoRepository.save(nuevaRelacion);
+                                });
         }
 
 }

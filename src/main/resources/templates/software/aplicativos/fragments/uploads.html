@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <!-- Fragmento reutilizable: sección de subidas con DropzoneHelper para Aplicativos -->
+    <div th:fragment="uploadsSection(imagenValue, documentoValue)">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Documento de Adquisición</label>
+                <input type="text" class="form-control" name="rutaDocumento" data-upload-url="/software/aplicativos/upload/documento" data-accepted-files=".pdf,.doc,.docx" th:value="${documentoValue}" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Imagen del Aplicativo</label>
+                <input type="text" class="form-control" name="rutaImagen" data-upload-url="/software/aplicativos/upload/imagen" data-accepted-files="image/*" placeholder="Selecciona o arrastra una imagen" th:value="${imagenValue}" />
+            </div>
+        </div>
+    </div>
+</body>
+</html>

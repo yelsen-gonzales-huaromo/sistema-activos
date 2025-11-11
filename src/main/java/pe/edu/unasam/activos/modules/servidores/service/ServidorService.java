@@ -108,7 +108,7 @@ public class ServidorService {
         servidorRepository.deleteById(id);
     }
 
-    private ServidorDTO.Response toDto(Servidor s) {
+    public ServidorDTO.Response toDto(Servidor s) {
         return ServidorDTO.Response.builder()
                 .idServidor(s.getIdServidor())
                 .nombreServidor(s.getNombreServidor())

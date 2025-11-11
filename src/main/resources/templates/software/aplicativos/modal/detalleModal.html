@@ -22,169 +22,226 @@
                     <div id="detalle-aplicativo-contenido"><!-- contenido se inyecta aquí --></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Fragmento que devuelve el controlador para mostrar detalles -->
-    <div class="container-fluid" th:fragment="detalle" th:if="${aplicativo}">
-        <div class="row g-4 align-items-start">
-            <div class="col-12">
-                <h6 class="text-primary border-bottom pb-2 fw-semibold">
-                    <i class="ti ti-apps me-2"></i>Información del Aplicativo
-                </h6>
-            </div>
-            <!-- Datos generales (lado izquierdo) -->
-            <div class="col-md-7 col-lg-8">
-                <div class="mb-2"><span class="text-muted">Nombre:</span> <span class="fw-medium"
-                        th:text="${aplicativo.nombreAplicativo}"></span></div>
-                <div class="mb-2"><span class="text-muted">Descripción:</span> <span
-                        th:text="${aplicativo.descripcionAplicativo}"></span></div>
-                <div class="mb-2"><span class="text-muted">URL:</span>
-                    <a class="text-break" th:if="${aplicativo.urlAplicativo}" th:href="${aplicativo.urlAplicativo}"
-                        th:text="${aplicativo.urlAplicativo}" target="_blank"></a>
-                    <span th:if="${aplicativo.urlAplicativo == null}">—</span>
-                </div>
-                <div class="mb-2"><span class="text-muted">Versión:</span> <span
-                        th:text="${aplicativo.versionActual}"></span></div>
-                <div class="mb-2">
-                    <span class="text-muted">Estado:</span>
-                    <span class="badge bg-secondary-subtle text-secondary-emphasis"
-                        th:text="${aplicativo.estadoAplicativo}"></span>
-                </div>
-                <div class="mb-2">
-                    <span class="text-muted">Tipo:</span>
-                    <span class="badge bg-primary-subtle text-primary-emphasis"
-                        th:text="${aplicativo.nombreTipoAplicativo}"></span>
-                </div>
-            </div>
-
-            <!-- Imagen destacada (lado derecho) -->
-            <div class="col-md-5 col-lg-4">
-                <div class="mt-1" th:if="${aplicativo.rutaImagen}">
-                    <div class="d-flex flex-column align-items-center">
-                        <img th:src="${aplicativo.rutaImagen}" alt="Imagen del aplicativo" class="img-thumbnail"
-                            style="max-height: 220px; object-fit: contain;">
-                        <small class="text-muted mt-2">Vista rápida</small>
-                    </div>
-                </div>
-                <div th:if="${aplicativo.rutaImagen} == null" class="text-secondary small">
-                    No hay imagen registrada para este aplicativo.
-                </div>
-            </div>
+    <div class="container-fluid" th:fragment="detalle">
+        <!-- Verificación de existencia del aplicativo -->
+        <div th:if="${aplicativo == null}" class="alert alert-warning">
+            <i class="ti ti-alert-triangle me-2"></i> No se pudo cargar la información del aplicativo.
         </div>
 
-        <!-- Asociaciones: APIs y Servidores -->
-        <div class="row g-4 mt-1">
-            <div class="col-12 d-flex align-items-center justify-content-between">
-                <h6 class="text-primary border-bottom pb-2 fw-semibold mb-0">
-                    <i class="ti ti-api me-2"></i>APIs asociadas
-                </h6>
-                <span class="badge bg-secondary-subtle text-secondary-emphasis"
-                    th:text="${apiCards != null ? #lists.size(apiCards) : 0} + ' items'"></span>
-            </div>
-            <div class="col-12" th:if="${apiCards} == null or ${apiCards.size()} == 0">
-                <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
-                    <i class="ti ti-info-circle"></i>
-                    <div>Este aplicativo no tiene APIs asociadas.</div>
+        <div th:if="${aplicativo != null}" class="row gy-3">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="ti ti-apps text-primary fs-4"></i>
+                    <div>
+                        <h6 class="mb-0 fw-semibold">Resumen del Aplicativo</h6>
+                        <small class="text-muted">Información general y contexto del activo.</small>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge"
+                        th:classappend="${aplicativo.estadoAplicativo?.name() == 'ACTIVO' ? 'bg-success-subtle text-success-emphasis' : (aplicativo.estadoAplicativo?.name() == 'INACTIVO' ? 'bg-danger-subtle text-danger-emphasis' : 'bg-secondary-subtle text-secondary-emphasis')}"
+                        th:text="${aplicativo.estadoAplicativo != null ? aplicativo.estadoAplicativo : '—'}">Estado</span>
                 </div>
             </div>
-            <div class="col-12" th:if="${apiCards} != null and ${apiCards.size()} > 0">
-                <div class="row g-3">
-                    <div class="col-12 col-md-6" th:each="api : ${apiCards}">
-                        <div class="card h-100">
-                            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="ti ti-api text-primary"></i>
-                                    <span class="fw-semibold" th:text="${api['nombreApi']}">API</span>
-                                </div>
-                                <div class="d-flex gap-2 align-items-center">
-                                    <span class="badge bg-info-subtle text-info-emphasis" th:if="${api['uso']}"
-                                        th:text="${api['uso']}">Uso</span>
+
+            <div class="col-12">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-aplicativo-detail" type="button" role="tab">
+                            <i class="ti ti-apps me-1"></i> Aplicativo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-activo-detail" type="button" role="tab">
+                            <i class="ti ti-id-badge me-1"></i> Activo
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation"
+                        th:if="${(aplicativo.rutaDocumento != null and !#strings.isEmpty(aplicativo.rutaDocumento)) or (aplicativo.rutaImagen != null and !#strings.isEmpty(aplicativo.rutaImagen))}">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-archivos-detail" type="button" role="tab">
+                            <i class="ti ti-file-text me-1"></i> Archivos
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-apis-detail" type="button" role="tab">
+                            <i class="ti ti-api me-1"></i> APIs
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-servidores-detail" type="button" role="tab">
+                            <i class="ti ti-server me-1"></i> Servidores
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-3">
+                    <!-- Tab: Datos del Aplicativo -->
+                    <div class="tab-pane fade show active" id="tab-aplicativo-detail" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th class="text-muted" style="width: 30%;">Nombre</th>
+                                        <td class="fw-semibold" th:text="${aplicativo.nombreAplicativo} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">URL</th>
+                                        <td>
+                                            <a th:if="${aplicativo.urlAplicativo}" th:href="${aplicativo.urlAplicativo}" th:text="${aplicativo.urlAplicativo}" target="_blank"></a>
+                                            <span th:unless="${aplicativo.urlAplicativo}">—</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Versión</th>
+                                        <td th:text="${aplicativo.versionActual} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Tipo</th>
+                                        <td th:text="${aplicativo.nombreTipoAplicativo} ?: '—'"></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Descripción</th>
+                                        <td th:text="${aplicativo.descripcionAplicativo} ?: '—'"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Datos del activo -->
+                    <div class="tab-pane fade" id="tab-activo-detail" role="tabpanel">
+                        <div class="row g-3 align-items-start">
+                            <div class="col-12" th:classappend="${(aplicativo.rutaImagen != null and !#strings.isEmpty(aplicativo.rutaImagen)) ? 'col-md-8' : ''}">
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <th class="text-muted" style="width: 35%;">Origen</th>
+                                                <td th:text="${aplicativo.nombreOrigen} ?: '—'"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Proveedor</th>
+                                                <td th:text="${aplicativo.nombreProveedor} ?: '—'"></td>
+                                            </tr>
+                                            <tr th:if="${aplicativo.precioActivo != null}">
+                                                <th class="text-muted">Costo del activo</th>
+                                                <td>S/ <span th:text="${#numbers.formatDecimal(aplicativo.precioActivo, 1, 'COMMA', 2, 'POINT')}"></span></td>
+                                            </tr>
+                                            <tr th:if="${aplicativo.fechaAdquisicion != null}">
+                                                <th class="text-muted">Compra</th>
+                                                <td th:text="${#temporals.format(aplicativo.fechaAdquisicion, 'dd/MM/yyyy')}"></td>
+                                            </tr>
+                                            <tr th:if="${aplicativo.fechaExpiracion != null}">
+                                                <th class="text-muted">Expira</th>
+                                                <td th:text="${#temporals.format(aplicativo.fechaExpiracion, 'dd/MM/yyyy')}"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Documento</th>
+                                                <td>
+                                                    <a class="btn btn-sm btn-outline-primary" th:if="${aplicativo.rutaDocumento != null and !#strings.isEmpty(aplicativo.rutaDocumento)}" th:href="${aplicativo.rutaDocumento}" target="_blank">
+                                                        <i class="ti ti-external-link"></i> Abrir documento
+                                                    </a>
+                                                    <span class="text-muted" th:unless="${aplicativo.rutaDocumento != null and !#strings.isEmpty(aplicativo.rutaDocumento)}">—</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                            <div class="card-body">
-                                <div class="d-flex gap-2 align-items-baseline mb-1">
-                                    <span class="text-secondary">Descripción:</span>
-                                    <span th:text="${api['descripcionApi']} ?: '—'"></span>
-                                </div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1">
-                                    <span class="text-secondary">URL:</span>
-                                    <a th:if="${api['urlApi']}" th:href="${api['urlApi']}" th:text="${api['urlApi']}"
-                                        target="_blank"></a>
-                                    <span th:unless="${api['urlApi']}">—</span>
-                                </div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1">
-                                    <span class="text-secondary">Versión API:</span>
-                                    <span th:text="${api['versionApi']} ?: '—'"></span>
-                                </div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1">
-                                    <span class="text-secondary">Autenticación:</span>
-                                    <span class="badge bg-primary-subtle text-primary-emphasis"
-                                        th:if="${api['metodoAutenticacion']}"
-                                        th:text="${api['metodoAutenticacion']}">Método</span>
-                                    <span th:unless="${api['metodoAutenticacion']}">—</span>
-                                </div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1">
-                                    <span class="text-secondary">Versión Integración:</span>
-                                    <span th:text="${api['versionIntegracion']} ?: '—'"></span>
+                            <div class="col-12 col-md-4" th:if="${aplicativo.rutaImagen != null and !#strings.isEmpty(aplicativo.rutaImagen)}">
+                                <div class="d-flex flex-column align-items-center">
+                                    <img th:src="${aplicativo.rutaImagen}" alt="Imagen del aplicativo" class="img-thumbnail" style="max-height: 250px; object-fit: cover;">
+                                    <small class="text-muted mt-2">Vista rápida</small>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <div class="col-12 d-flex align-items-center justify-content-between mt-3">
-                <h6 class="text-primary border-bottom pb-2 fw-semibold mb-0">
-                    <i class="ti ti-server me-2"></i>Servidores asociados
-                </h6>
-                <span class="badge bg-secondary-subtle text-secondary-emphasis"
-                    th:text="${servidoresCards != null ? #lists.size(servidoresCards) : 0} + ' items'"></span>
-            </div>
-            <div class="col-12" th:if="${servidoresCards} == null or ${servidoresCards.size()} == 0">
-                <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
-                    <i class="ti ti-info-circle"></i>
-                    <div>Este aplicativo no tiene servidores asociados.</div>
-                </div>
-            </div>
-            <div class="col-12" th:if="${servidoresCards} != null and ${servidoresCards.size()} > 0">
-                <div class="row g-3">
-                    <div class="col-12 col-md-6" th:each="srv : ${servidoresCards}">
-                        <div class="card h-100">
-                            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                    <!-- Tab: Archivos -->
+                    <div class="tab-pane fade" id="tab-archivos-detail" role="tabpanel" th:if="${(aplicativo.rutaDocumento != null and !#strings.isEmpty(aplicativo.rutaDocumento)) or (aplicativo.rutaImagen != null and !#strings.isEmpty(aplicativo.rutaImagen))}">
+                        <div class="card bg-body-tertiary border-0">
+                            <div class="card-body p-0">
+                                <!-- Toolbar -->
+                                <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary" id="aplicativoInlinePreviewToolbar">
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button" id="aplicativoInlinePreviewZoomOut" title="Alejar">
+                                        <i class="ti ti-zoom-out"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button" id="aplicativoInlinePreviewZoomIn" title="Acercar">
+                                        <i class="ti ti-zoom-in"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button" id="aplicativoInlinePreviewFit" title="Ajustar al ancho">
+                                        <i class="ti ti-arrows-maximize"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-ghost-secondary" type="button" id="aplicativoInlinePreviewRotate" title="Rotar">
+                                        <i class="ti ti-rotate-clockwise"></i>
+                                    </button>
+                                    <span class="flex-grow-1"></span>
+                                    <a class="btn btn-sm btn-outline-primary" id="aplicativoInlinePreviewOpenNew" target="_blank">
+                                        <i class="ti ti-external-link"></i>
+                                    </a>
+                                    <a class="btn btn-sm btn-primary" id="aplicativoInlinePreviewDownload" target="_blank">
+                                        <i class="ti ti-download"></i>
+                                    </a>
+                                </div>
+                                <!-- Contenedor de contenido con URLs en data-attributes -->
+                                <div id="aplicativoInlinePreviewContainer" class="position-relative" style="min-height: 50vh;" th:attr="data-img-url=${aplicativo.rutaImagen}, data-doc-url=${aplicativo.rutaDocumento}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: APIs -->
+                    <div class="tab-pane fade" id="tab-apis-detail" role="tabpanel">
+                        <div class="d-flex flex-column gap-3" th:if="${aplicativo.apiIntegraciones != null and !aplicativo.apiIntegraciones.isEmpty()}">
+                            <div class="border rounded-3 p-3" th:each="api : ${aplicativo.apiIntegraciones}">
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="ti ti-server text-primary"></i>
-                                    <span class="fw-semibold" th:text="${srv['nombreServidor']}">Servidor</span>
+                                    <i class="ti ti-api fs-5 text-primary"></i>
+                                    <strong class="card-title small" th:text="${api.nombreApi} ?: 'API sin nombre'"></strong>
                                 </div>
-                                <span class="badge bg-success-subtle text-success-emphasis"
-                                    th:if="${srv['estadoInstalacion']}"
-                                    th:text="${srv['estadoInstalacion']}">Estado</span>
-                            </div>
-                            <div class="card-body">
-                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
-                                        class="text-secondary">Hosting:</span> <span
-                                        th:text="${srv['hosting']} ?: '—'"></span></div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
-                                        class="text-secondary">IP:</span> <span
-                                        th:text="${srv['direccionIp']} ?: '—'"></span></div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
-                                        class="text-secondary">Puerto:</span> <span
-                                        th:text="${srv['puertoPrincipal']} ?: '—'"></span></div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1"><span class="text-secondary">Usuario
-                                        admin:</span> <span th:text="${srv['usuarioAdmin']} ?: '—'"></span></div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
-                                        class="text-secondary">Tipo:</span> <span
-                                        class="badge bg-primary-subtle text-primary-emphasis"
-                                        th:if="${srv['tipoServidor']}" th:text="${srv['tipoServidor']}">Tipo</span>
-                                    <span th:unless="${srv['tipoServidor']}">—</span>
+                                <div class="mt-2 d-flex flex-wrap align-items-center gap-2 small">
+                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis" th:if="${api.uso}">
+                                        <i class="ti ti-tool me-1"></i>
+                                        <span th:text="${#strings.capitalize(api.uso.name().toLowerCase())}">Uso</span>
+                                    </span>
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis" th:if="${api.versionIntegracion}">
+                                        <i class="ti ti-git-commit me-1"></i>
+                                        <span th:text="'v' + ${api.versionIntegracion}">Versión</span>
+                                    </span>
                                 </div>
-                                <div class="d-flex gap-2 align-items-baseline mb-1"><span
-                                        class="text-secondary">Rol:</span> <span
-                                        th:text="${srv['rolServidorNombre']} ?: '—'"></span></div>
                             </div>
+                        </div>
+                        <div class="text-muted text-center p-4" th:if="${aplicativo.apiIntegraciones == null or aplicativo.apiIntegraciones.isEmpty()}">
+                            <i class="ti ti-info-circle fs-3 d-block mb-2"></i> No hay APIs asociadas.
+                        </div>
+                    </div>
+
+                    <!-- Tab: Servidores -->
+                    <div class="tab-pane fade" id="tab-servidores-detail" role="tabpanel">
+                        <div class="d-flex flex-column gap-3" th:if="${aplicativo.servidores != null and !aplicativo.servidores.isEmpty()}">
+                            <div class="border rounded-3 p-3" th:each="srv : ${aplicativo.servidores}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ti ti-server fs-5 text-primary"></i>
+                                    <strong class="card-title small" th:text="${srv.nombreServidor} ?: 'Servidor sin nombre'"></strong>
+                                </div>
+                                <div class="mt-2 d-flex flex-wrap align-items-center gap-2 small">
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis" th:if="${srv.rolServidorNombre}">
+                                        <i class="ti ti-settings-cog me-1"></i>
+                                        <span th:text="${srv.rolServidorNombre}">Rol</span>
+                                    </span>
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis" th:if="${srv.hosting}">
+                                        <i class="ti ti-cloud me-1"></i>
+                                        <span th:text="${srv.hosting}">Hosting</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-muted text-center p-4" th:if="${aplicativo.servidores == null or aplicativo.servidores.isEmpty()}">
+                            <i class="ti ti-info-circle fs-3 d-block mb-2"></i> No hay servidores asociados.
                         </div>
                     </div>
                 </div>

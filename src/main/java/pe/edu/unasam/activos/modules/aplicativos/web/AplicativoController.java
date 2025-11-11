@@ -3,37 +3,45 @@ package pe.edu.unasam.activos.modules.aplicativos.web;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.FieldError;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.multipart.MultipartFile;
 import pe.edu.unasam.activos.config.PaginationProperties;
-import pe.edu.unasam.activos.modules.aplicativos.dto.AplicativoDTO;
+import pe.edu.unasam.activos.common.enums.UsoApi;
+import pe.edu.unasam.activos.common.enums.EstadoAplicativo;
+import pe.edu.unasam.activos.common.exception.BusinessException;
+import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.aplicativos.repository.TipoAplicativoRepository;
 import pe.edu.unasam.activos.modules.aplicativos.service.AplicativoService;
-import pe.edu.unasam.activos.modules.apis.repository.ApiRepository;
-import pe.edu.unasam.activos.common.enums.EstadoAplicativo;
-import pe.edu.unasam.activos.modules.servidores.repository.ServidorRepository;
-import pe.edu.unasam.activos.common.enums.UsoApi;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pe.edu.unasam.activos.modules.aplicativos.dto.AplicativoDTO;
 import pe.edu.unasam.activos.modules.aplicativos.dto.ApiAplicativoDTO;
 import pe.edu.unasam.activos.modules.aplicativos.service.ApiAplicativoService;
-import pe.edu.unasam.activos.modules.aplicativos.service.ServidorAplicativoService;
-import pe.edu.unasam.activos.modules.servidores.service.ServidorService;
-import pe.edu.unasam.activos.modules.apis.service.ApiService;
-import pe.edu.unasam.activos.modules.apis.dto.ApiDto;
+import pe.edu.unasam.activos.modules.apis.repository.ApiRepository;
+import pe.edu.unasam.activos.modules.servidores.repository.ServidorRepository;
 import pe.edu.unasam.activos.modules.activos.repository.ActivoRepository;
-import pe.edu.unasam.activos.modules.servidores.dto.ServidorDTO;
+import pe.edu.unasam.activos.modules.activos.dto.ActivoDTO;
+import pe.edu.unasam.activos.modules.ubicaciones.repository.OrigenRepository;
+import pe.edu.unasam.activos.modules.proveedores.repository.ProveedorRepository;
+import pe.edu.unasam.activos.modules.activos.service.ActivoService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
 import java.util.*;
 import java.nio.file.*;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping({ "/software/aplicativos" })
@@ -46,76 +54,92 @@ public class AplicativoController {
     private final ApiRepository apiRepository;
     private final ServidorRepository servidorRepository;
     private final ApiAplicativoService apiAplicativoService;
-    private final ServidorAplicativoService servidorAplicativoService;
-    private final ServidorService servidorService;
-    private final ApiService apiService;
     private final ActivoRepository activoRepository;
+    private final ActivoService activoService;
+    private final OrigenRepository origenRepository;
+    private final ProveedorRepository proveedorRepository;
+
+    private String buildErrorMessage(BindingResult result) {
+        return "Corrige los siguientes errores:\n" + result.getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .distinct()
+                .collect(Collectors.joining("\n"));
+    }
+
+    private ObjectMapper buildMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        return mapper;
+    }
+
+    private EstadoAplicativo parseEstadoAplicativo(String estadoParam) {
+        if (estadoParam != null && !estadoParam.isBlank() && !"todos".equalsIgnoreCase(estadoParam)) {
+            try {
+                return EstadoAplicativo.valueOf(estadoParam.trim().toUpperCase());
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return null;
+    }
+
+    private Integer parseIntegerParam(String param, String placeholderValue) {
+        if (param != null && !param.isBlank() && !placeholderValue.equalsIgnoreCase(param.trim())) {
+            try {
+                return Integer.valueOf(param.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return null;
+    }
+
+    private void loadFormModelData(Model model) {
+        model.addAttribute("tiposAplicativo", tipoAplicativoRepository.findAll());
+        model.addAttribute("apis", apiRepository.findAll());
+        model.addAttribute("servidores", servidorRepository.findAll());
+        model.addAttribute("estados", EstadoAplicativo.values());
+        model.addAttribute("usosApi", UsoApi.values());
+        model.addAttribute("origenes", origenRepository.findAll());
+        model.addAttribute("proveedores", proveedorRepository.findAll());
+    }
 
     @GetMapping
     @PreAuthorize("hasAuthority('APLICATIVOS_ACCEDER')")
-    public String index(@RequestParam(value = "query", required = false) String query,
-            @RequestParam(value = "tipo", required = false) Integer idTipo,
+    public String index(@RequestParam(value = "query", required = false) String query, //
+            @RequestParam(value = "tipo", required = false) String tipoParam,
             @RequestParam(value = "estado", required = false) String estado,
-            @RequestParam(value = "fragment", required = false) Boolean fragment,
+            @RequestParam(value = "fragment", required = false, defaultValue = "false") boolean fragment,
             @PageableDefault(size = 10) Pageable pageable,
             Model model) {
+        int normalizedSize = paginationProperties.normalizeSize(pageable.getPageSize());
+        Pageable normalizedPageable = PageRequest.of(pageable.getPageNumber(), normalizedSize);
         EstadoAplicativo estadoEnum = parseEstadoAplicativo(estado);
-        Page<AplicativoDTO.Response> page = aplicativoService.listar(query, idTipo, estadoEnum, pageable);
+        Integer idTipo = parseIntegerParam(tipoParam, "todos"); // "todos" es el valor del placeholder en el HTML
+
+        Page<AplicativoDTO.Response> page = aplicativoService.listar(query, idTipo, estadoEnum, normalizedPageable);
 
         model.addAttribute("aplicativosPage", page);
         model.addAttribute("query", query);
         model.addAttribute("tipo", idTipo);
         model.addAttribute("estado", estadoEnum);
-        model.addAttribute("tiposAplicativo", tipoAplicativoRepository.findAll());
-        // Atributos requeridos por los modales incluidos en la vista
-        model.addAttribute("apis", apiRepository.findAll());
-        model.addAttribute("servidores", servidorRepository.findAll());
-        model.addAttribute("activos", activoRepository.findAll());
-        model.addAttribute("estados", EstadoAplicativo.values());
-        model.addAttribute("usosApi", UsoApi.values());
-
         model.addAttribute("pageSizes", paginationProperties.getAllowedSizes());
         model.addAttribute("defaultPageSize", paginationProperties.getDefaultSize());
-        // Si la solicitud indica que solo se necesita el fragmento, devolver la lista
-        if (Boolean.TRUE.equals(fragment)) {
+
+        // Cargar datos para los formularios solo si no es una petición de fragmento
+        if (!fragment) {
+            loadFormModelData(model);
+            // Objetos base para el formulario de crear
+            if (!model.containsAttribute("activo")) {
+                model.addAttribute("activo", new ActivoDTO.Request());
+            }
+            if (!model.containsAttribute("aplicativo")) {
+                model.addAttribute("aplicativo", new AplicativoDTO.Request());
+            }
+            return "software/aplicativos/index";
+        } else {
+            // Si es un fragmento, solo se devuelve la lista
             return "software/aplicativos/aplicativos-list :: aplicativosList";
-        }
-        return "software/aplicativos/index";
-    }
-
-    @GetMapping("/fragment/list")
-    @PreAuthorize("hasAuthority('APLICATIVOS_ACCEDER')")
-    public String listFragment(@RequestParam(value = "query", required = false) String query,
-            @RequestParam(value = "tipo", required = false) Integer idTipo,
-            @RequestParam(value = "estado", required = false) String estado,
-            @PageableDefault(size = 10) Pageable pageable,
-            Model model) {
-        EstadoAplicativo estadoEnum = parseEstadoAplicativo(estado);
-        Page<AplicativoDTO.Response> page = aplicativoService.listar(query, idTipo, estadoEnum, pageable);
-        model.addAttribute("aplicativosPage", page);
-        // Atributos utilizados por el fragmento de paginación
-        model.addAttribute("query", query);
-        model.addAttribute("tipo", idTipo);
-        model.addAttribute("estado", estadoEnum);
-        model.addAttribute("pageSizes", paginationProperties.getAllowedSizes());
-        model.addAttribute("defaultPageSize", paginationProperties.getDefaultSize());
-        return "software/aplicativos/aplicativos-list :: aplicativosList";
-    }
-
-    /**
-     * Convierte el parámetro de estado del request. Devuelve null si es "todos" o
-     * vacío.
-     */
-    private EstadoAplicativo parseEstadoAplicativo(String estadoParam) {
-        if (estadoParam == null)
-            return null;
-        String v = estadoParam.trim();
-        if (v.isEmpty() || v.equalsIgnoreCase("todos"))
-            return null;
-        try {
-            return EstadoAplicativo.valueOf(v.toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            return null;
         }
     }
 
@@ -124,90 +148,40 @@ public class AplicativoController {
     public String detalle(@PathVariable Integer id, Model model) {
         AplicativoDTO.Response app = aplicativoService.obtener(id);
         model.addAttribute("aplicativo", app);
-
-        // Integraciones de APIs con detalles de la API (descripcion, url, version,
-        // auth)
-        List<ApiAplicativoDTO.Response> integraciones = apiAplicativoService.listarPorAplicativo(id);
-        List<Map<String, Object>> apiCards = new ArrayList<>();
-        for (ApiAplicativoDTO.Response it : integraciones) {
-            Map<String, Object> m = new HashMap<>();
-            ApiDto.Response api = null;
-            try {
-                if (it.getIdApi() != null) {
-                    api = apiService.getById(it.getIdApi());
-                }
-            } catch (Exception ignore) {
-            }
-            m.put("nombreApi", api != null ? api.getNombreApi() : it.getNombreApi());
-            m.put("descripcionApi", api != null ? api.getDescripcionApi() : null);
-            m.put("urlApi", api != null ? api.getUrlApi() : null);
-            m.put("versionApi", api != null ? api.getVersionApi() : null);
-            m.put("metodoAutenticacion", api != null ? api.getMetodoAutenticacion() : null);
-            m.put("uso", it.getUso());
-            m.put("versionIntegracion", it.getVersionIntegracion());
-            apiCards.add(m);
-        }
-        model.addAttribute("apiCards", apiCards);
-
-        // Servidores asociados con detalles y estado de instalación
-        var rels = servidorAplicativoService.listarPorAplicativo(id);
-        Map<Integer, pe.edu.unasam.activos.common.enums.EstadoInstalacion> estadoPorServidor = new HashMap<>();
-        for (var r : rels) {
-            try {
-                Integer sid = r.getServidor() != null ? r.getServidor().getIdServidor() : null;
-                if (sid != null)
-                    estadoPorServidor.put(sid, r.getEstadoInstalacion());
-            } catch (Exception ignore) {
-            }
-        }
-
-        List<Map<String, Object>> servidoresCards = new ArrayList<>();
-        if (app.getServidorIds() != null) {
-            for (Integer idSrv : app.getServidorIds()) {
-                Optional<ServidorDTO.Response> opt = servidorService.getById(idSrv);
-                if (opt.isPresent()) {
-                    ServidorDTO.Response s = opt.get();
-                    Map<String, Object> m = new HashMap<>();
-                    m.put("idServidor", s.getIdServidor());
-                    m.put("nombreServidor", s.getNombreServidor());
-                    m.put("hosting", s.getHosting());
-                    m.put("direccionIp", s.getDireccionIp());
-                    m.put("puertoPrincipal", s.getPuertoPrincipal());
-                    m.put("usuarioAdmin", s.getUsuarioAdmin());
-                    m.put("tipoServidor", s.getTipoServidor());
-                    m.put("rolServidorNombre", s.getRolServidorNombre());
-                    m.put("estadoInstalacion", estadoPorServidor.get(idSrv));
-                    servidoresCards.add(m);
-                }
-            }
-        }
-        model.addAttribute("servidoresCards", servidoresCards);
+    
         return "software/aplicativos/modal/detalleModal :: detalle";
     }
 
     @GetMapping("/editar/{id}")
     @PreAuthorize("hasAuthority('APLICATIVOS_EDITAR')")
-    public String editar(@PathVariable Integer id, Model model) {
-        AplicativoDTO.Response res = aplicativoService.obtener(id);
-        AplicativoDTO.Request req = AplicativoDTO.Request.builder()
-                .nombreAplicativo(res.getNombreAplicativo())
-                .descripcionAplicativo(res.getDescripcionAplicativo())
-                .urlAplicativo(res.getUrlAplicativo())
-                .versionActual(res.getVersionActual())
-                .estadoAplicativo(res.getEstadoAplicativo())
-                .idTipoAplicativo(res.getIdTipoAplicativo())
-                .idActivo(res.getIdActivo())
-                .apiIds(res.getApiIds())
-                .servidorIds(res.getServidorIds())
-                .build();
+    public String editar(@PathVariable Integer id, Model model, RedirectAttributes ra) {
+        AplicativoDTO.Response app = aplicativoService.obtener(id);
+    
+        // El DTO del activo se usa para pre-poblar el formulario, pero los valores
+        // principales vienen del DTO de aplicativo enriquecido.
+        ActivoDTO.Request activoReq = new ActivoDTO.Request(); 
+        if (app.getIdActivo() != null) {
+            try {
+                ActivoDTO.Response activoDetails = activoService.getActivoById(app.getIdActivo());
+                activoReq.setIdOrigen(activoDetails.getIdOrigen());
+                activoReq.setIdProveedor(activoDetails.getIdProveedor());
+            } catch (Exception ex) {
+                model.addAttribute("warning",
+                        "No se pudieron cargar los datos del activo asociado: " + ex.getMessage());
+            }
+        }
+
         model.addAttribute("aplicativoId", id);
-        model.addAttribute("aplicativo", req);
+        model.addAttribute("aplicativo", app);
+        model.addAttribute("activo", activoReq);
         model.addAttribute("tiposAplicativo", tipoAplicativoRepository.findAll());
         model.addAttribute("apis", apiRepository.findAll());
         model.addAttribute("servidores", servidorRepository.findAll());
         model.addAttribute("activos", activoRepository.findAll());
         model.addAttribute("estados", EstadoAplicativo.values());
         model.addAttribute("usosApi", UsoApi.values());
+        model.addAttribute("origenes", origenRepository.findAll());
+        model.addAttribute("proveedores", proveedorRepository.findAll());
         // Integraciones de API actuales para prellenar tarjetas
         model.addAttribute("apiIntegraciones", apiAplicativoService.listarPorAplicativo(id));
         return "software/aplicativos/modal/editarModal :: editarForm";
@@ -216,6 +190,7 @@ public class AplicativoController {
     @GetMapping("/crear")
     @PreAuthorize("hasAuthority('APLICATIVOS_CREAR')")
     public String crear(Model model) {
+        model.addAttribute("activo", new ActivoDTO.Request());
         model.addAttribute("aplicativo", new AplicativoDTO.Request());
         model.addAttribute("tiposAplicativo", tipoAplicativoRepository.findAll());
         model.addAttribute("apis", apiRepository.findAll());
@@ -223,49 +198,65 @@ public class AplicativoController {
         model.addAttribute("activos", activoRepository.findAll());
         model.addAttribute("estados", EstadoAplicativo.values());
         model.addAttribute("usosApi", UsoApi.values());
+        model.addAttribute("origenes", origenRepository.findAll());
+        model.addAttribute("proveedores", proveedorRepository.findAll());
         return "software/aplicativos/modal/crearModal :: modalCrearAplicativo";
-    }
-
-    @GetMapping("/eliminar/{id}")
-    @PreAuthorize("hasAuthority('APLICATIVOS_ELIMINAR')")
-    public String eliminar(@PathVariable Integer id, Model model) {
-        model.addAttribute("aplicativo", aplicativoService.obtener(id));
-        return "software/aplicativos/modal/eliminarModal :: eliminar";
     }
 
     @PostMapping
     @PreAuthorize("hasAuthority('APLICATIVOS_CREAR')")
-    public String crearPost(@Validated @ModelAttribute("aplicativo") AplicativoDTO.Request request,
-            BindingResult binding,
+    public String crearPost(@Validated @ModelAttribute("activo") ActivoDTO.Request activoRequest,
+            BindingResult activoBinding,
+            @Validated @ModelAttribute("aplicativo") AplicativoDTO.Request aplicativoRequest,
+            BindingResult aplicativoBinding,
             @RequestParam(value = "apisIntegracion", required = false) String apisIntegracion,
+            @RequestParam(value = "servidorIds", required = false) List<Integer> servidorIds,
             RedirectAttributes ra) {
-        if (binding.hasErrors()) {
-            ra.addFlashAttribute("error", "Corrige los errores del formulario");
+        if (aplicativoBinding.hasErrors() || activoBinding.hasErrors()) {
+            if (activoBinding.hasErrors()) {
+                ra.addFlashAttribute("org.springframework.validation.BindingResult.activo", activoBinding);
+                ra.addFlashAttribute("activo", activoRequest);
+            }
+            if (aplicativoBinding.hasErrors()) {
+                ra.addFlashAttribute("org.springframework.validation.BindingResult.aplicativo", aplicativoBinding);
+                ra.addFlashAttribute("aplicativo", aplicativoRequest);
+            }
+            String mensaje = (activoBinding.hasErrors() ? buildErrorMessage(activoBinding) : "") +
+                    (aplicativoBinding.hasErrors() ? (activoBinding.hasErrors() ? "\n" : "") + buildErrorMessage(aplicativoBinding) : "");
+            ra.addFlashAttribute("error", mensaje.isBlank() ? "Validación fallida al registrar el aplicativo." : mensaje);
             ra.addFlashAttribute("modalCrearError", true);
             return "redirect:/software/aplicativos";
         }
         try {
-            // Finalizar imagen si viene desde carpeta temporal
-            Integer id = aplicativoService.crear(request);
-            // Adjuntar integraciones de API si se enviaron desde el frontend
+            activoRequest.setRutaDocumento(finalizeTmpIfNeeded(activoRequest.getRutaDocumento(), "documentos"));
+            activoRequest.setRutaImagen(finalizeTmpIfNeeded(activoRequest.getRutaImagen(), "imagenes"));
+
+            // 1. Crear el activo primero
+            ActivoDTO.Response activoCreado = activoService.create(activoRequest);
+
+            // 2. Asignar el ID del activo al DTO del aplicativo
+            aplicativoRequest.setIdActivo(activoCreado.getIdActivo());
+            aplicativoRequest.setServidorIds(servidorIds);
+
+            Integer id = aplicativoService.crear(aplicativoRequest);
+
             if (apisIntegracion != null && !apisIntegracion.isBlank()) {
                 try {
-                    ObjectMapper mapper = new ObjectMapper();
+                    ObjectMapper mapper = buildMapper();
                     java.util.List<ApiAplicativoDTO.Request> items = mapper.readValue(
                             apisIntegracion,
                             new TypeReference<java.util.List<ApiAplicativoDTO.Request>>() {
                             });
                     if (items != null && !items.isEmpty()) {
-                        // Permitir misma API para distintos usos; deduplicar por par (api, uso)
                         java.util.Set<String> vistosClave = new java.util.HashSet<>();
                         for (ApiAplicativoDTO.Request it : items) {
                             Integer idApiItem = it.getIdApi();
                             if (idApiItem == null)
-                                continue; // ignora nulos
+                                continue;
                             UsoApi uso = java.util.Optional.ofNullable(it.getUso()).orElse(UsoApi.INTEGRACION);
                             String clave = String.valueOf(idApiItem) + "|" + String.valueOf(uso);
                             if (!vistosClave.add(clave))
-                                continue; // ignora duplicados exactos
+                                continue;
                             it.setIdAplicativo(id);
                             it.setUso(uso);
                             apiAplicativoService.attach(it);
@@ -286,23 +277,40 @@ public class AplicativoController {
     @PostMapping("/update/{id}")
     @PreAuthorize("hasAuthority('APLICATIVOS_EDITAR')")
     public String actualizarPost(@PathVariable Integer id,
-            @Validated @ModelAttribute("aplicativo") AplicativoDTO.Request request,
-            BindingResult binding,
+            @Validated @ModelAttribute("activo") ActivoDTO.Request activoRequest,
+            BindingResult activoBinding,
+            @Validated @ModelAttribute("aplicativo") AplicativoDTO.Request aplicativoRequest,
+            BindingResult aplicativoBinding,
             @RequestParam(value = "apisIntegracion", required = false) String apisIntegracion,
+            @RequestParam(value = "servidorIds", required = false) List<Integer> servidorIds,
             RedirectAttributes ra) {
-        if (binding.hasErrors()) {
-            ra.addFlashAttribute("error", "Corrige los errores del formulario");
+        if (aplicativoBinding.hasErrors() || activoBinding.hasErrors()) {
+            if (activoBinding.hasErrors()) {
+                ra.addFlashAttribute("org.springframework.validation.BindingResult.activo", activoBinding);
+                ra.addFlashAttribute("activo", activoRequest);
+            }
+            if (aplicativoBinding.hasErrors()) {
+                ra.addFlashAttribute("org.springframework.validation.BindingResult.aplicativo", aplicativoBinding);
+                ra.addFlashAttribute("aplicativo", aplicativoRequest);
+            }
+            String mensaje = (activoBinding.hasErrors() ? buildErrorMessage(activoBinding) : "") +
+                    (aplicativoBinding.hasErrors() ? (activoBinding.hasErrors() ? "\n" : "") + buildErrorMessage(aplicativoBinding) : "");
+            ra.addFlashAttribute("error", mensaje.isBlank() ? "Validación fallida al actualizar." : mensaje);
             ra.addFlashAttribute("openEditAplicativoId", id);
             ra.addFlashAttribute("errorAplicativoId", id);
             return "redirect:/software/aplicativos";
         }
         try {
-            // Finalizar imagen si viene desde carpeta temporal
-            aplicativoService.actualizar(id, request);
-            // Sincronizar integraciones de APIs detalladas si el frontend envió tarjetas
+            AplicativoDTO.Response app = aplicativoService.obtener(id);
+            if (app.getIdActivo() != null) {
+                activoRequest.setRutaDocumento(finalizeTmpIfNeeded(activoRequest.getRutaDocumento(), "documentos"));
+                activoRequest.setRutaImagen(finalizeTmpIfNeeded(activoRequest.getRutaImagen(), "imagenes"));
+                activoService.update(app.getIdActivo(), activoRequest);
+            }
+            aplicativoService.actualizar(id, aplicativoRequest);
             if (apisIntegracion != null && !apisIntegracion.isBlank()) {
                 try {
-                    ObjectMapper mapper = new ObjectMapper();
+                    ObjectMapper mapper = buildMapper();
                     java.util.List<ApiAplicativoDTO.Request> items = mapper.readValue(
                             apisIntegracion,
                             new TypeReference<java.util.List<ApiAplicativoDTO.Request>>() {
@@ -332,26 +340,31 @@ public class AplicativoController {
     // ==================== Subida de archivos (Imagen del Aplicativo)
     // ====================
     @PostMapping("/upload/imagen")
-    @PreAuthorize("hasAnyAuthority('APLICATIVOS_CREAR','APLICATIVOS_EDITAR')")
+    @PreAuthorize("hasAnyAuthority('APLICATIVOS_CREAR', 'APLICATIVOS_EDITAR')")
     @ResponseBody
     public ResponseEntity<Map<String, String>> uploadImagen(@RequestParam("file") MultipartFile file) {
+        return handleUpload(file, "tmp");
+    }
+
+    @PostMapping("/upload/documento")
+    @PreAuthorize("hasAnyAuthority('APLICATIVOS_CREAR', 'APLICATIVOS_EDITAR')")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> uploadDocumento(@RequestParam("file") MultipartFile file) {
         return handleUpload(file, "tmp");
     }
 
     private ResponseEntity<Map<String, String>> handleUpload(MultipartFile file, String subfolder) {
         try {
             if (file == null || file.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Archivo vacío"));
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Archivo vacio"));
             }
             String original = file.getOriginalFilename();
-            String sanitized = (original == null ? "file" : original.replaceAll("[^A-Za-z0-9._-]", "_"));
-            String uid = java.util.UUID.randomUUID().toString();
+            String fileName = (original == null || original.isBlank()) ? "file" : original;
             Path base = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", subfolder);
             Files.createDirectories(base);
-            String flatName = uid + "__" + sanitized;
-            Path target = base.resolve(flatName);
+            Path target = base.resolve(fileName);
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
-            String servedPath = "/uploads/aplicativos/" + subfolder + "/" + flatName;
+            String servedPath = "/uploads/aplicativos/" + subfolder + "/" + fileName;
             return ResponseEntity.ok(Map.of("storedPath", servedPath));
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -359,17 +372,74 @@ public class AplicativoController {
         }
     }
 
+    private String finalizeTmpIfNeeded(String servedPath, String targetSubfolder) {
+        try {
+            if (servedPath == null || servedPath.isBlank())
+                return servedPath;
+            String prefix = "/uploads/aplicativos/tmp/";
+            if (!servedPath.startsWith(prefix))
+                return servedPath;
+
+            String remainder = servedPath.substring(prefix.length());
+            Path tmpPath = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", "tmp", remainder);
+            String fileName = remainder;
+            if (remainder.contains("__")) {
+                String[] parts = remainder.split("__", 2);
+                fileName = parts.length == 2 ? parts[1] : remainder;
+            }
+
+            if (!Files.exists(tmpPath))
+                return servedPath;
+
+            Path finalBase = Paths.get("src", "main", "resources", "static", "uploads", "aplicativos", targetSubfolder);
+            Files.createDirectories(finalBase);
+
+            Path finalTarget = finalBase.resolve(fileName);
+            if (Files.exists(finalTarget)) {
+                String name = fileName;
+                String ext = "";
+                int dot = fileName.lastIndexOf('.');
+                if (dot > 0) {
+                    name = fileName.substring(0, dot);
+                    ext = fileName.substring(dot);
+                }
+                finalTarget = finalBase.resolve(name + "-" + System.currentTimeMillis() + ext);
+            }
+
+            Files.move(tmpPath, finalTarget, StandardCopyOption.REPLACE_EXISTING);
+            return "/uploads/aplicativos/" + targetSubfolder + "/" + finalTarget.getFileName().toString();
+        } catch (Exception ex) {
+            return servedPath;
+        }
+    }
+
     @PostMapping("/delete/{id}")
     @PreAuthorize("hasAuthority('APLICATIVOS_ELIMINAR')")
     public String eliminarPost(@PathVariable Integer id, RedirectAttributes ra) {
+        String nombreAplicativo = "ID " + id;
         try {
+            nombreAplicativo = aplicativoService.obtener(id).getNombreAplicativo();
             aplicativoService.eliminar(id);
-            ra.addFlashAttribute("success", "Aplicativo eliminado");
-        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("success", "Aplicativo '" + nombreAplicativo + "' eliminado correctamente.");
+        } catch (BusinessException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
             ra.addFlashAttribute("openDeleteAplicativoId", id);
             ra.addFlashAttribute("errorAplicativoDeleteId", id);
-            ra.addFlashAttribute("errorAplicativoDeleteNombre", "ID " + id);
+        }
+        return "redirect:/software/aplicativos";
+    }
+
+    @PostMapping("/cambiar-estado/{id}")
+    @PreAuthorize("hasAuthority('APLICATIVOS_EDITAR')")
+    public String cambiarEstado(@PathVariable Integer id, @RequestParam("observacion") String observacion,
+            RedirectAttributes ra) {
+        try {
+            aplicativoService.cambiarEstado(id, observacion);
+            ra.addFlashAttribute("success", "El estado del aplicativo ha sido actualizado correctamente.");
+        } catch (NotFoundException | BusinessException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "No se pudo cambiar el estado del aplicativo: " + ex.getMessage());
         }
         return "redirect:/software/aplicativos";
     }

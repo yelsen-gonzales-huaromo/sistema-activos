@@ -26,7 +26,10 @@ public interface AplicativoRepository extends JpaRepository<Aplicativo, Integer>
             "LOWER(a.descripcionAplicativo) LIKE CONCAT('%', LOWER(:query), '%') OR " +
             "LOWER(a.urlAplicativo) LIKE CONCAT('%', LOWER(:query), '%') OR " +
             "LOWER(a.versionActual) LIKE CONCAT('%', LOWER(:query), '%') ))")
-    Page<Aplicativo> searchByQueryAndTipo(Integer idTipo, EstadoAplicativo estado, String query, Pageable pageable);
+    Page<Aplicativo> searchWithFilters(
+            @org.springframework.data.repository.query.Param("idTipo") Integer idTipo,
+            @org.springframework.data.repository.query.Param("estado") EstadoAplicativo estado,
+            @org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
 
     @EntityGraph(attributePaths = { "tipoAplicativo" })
     @Query("SELECT a FROM Aplicativo a")

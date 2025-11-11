@@ -1,19 +1,52 @@
-// AplicativoForm: inicialización de formulario Crear Aplicativo con Wizard (3 pasos)
+// AplicativoForm: gestiona la lógica de los modales de creación y edición de Aplicativos.
 (function () {
+  'use strict';
   function qs(root, sel) { return (root || document).querySelector(sel); }
   function qsa(root, sel) { return Array.from((root || document).querySelectorAll(sel)); }
 
   function validateRequiredFields(container) {
-    const required = qsa(container, '[data-required="true"], [required]');
-    let ok = true;
+    const required = qsa(container, 'input[required], select[required], textarea[required]');
+    let allValid = true;
+
     required.forEach((el) => {
-      const value = (el.value || '').trim();
-      const valid = !!value;
-      ok = ok && valid;
-      el.classList.toggle('is-invalid', !valid);
+      const isSelect = el.tagName === 'SELECT';
+      const isMultiple = isSelect && el.multiple;
+
+      let isValid;
+      if (isMultiple) {
+        // Select múltiple: requiere al menos una selección con valor no vacío
+        isValid = Array.from(el.options).some((opt) => opt.selected && (opt.value || '').trim() !== '');
+      } else {
+        const value = (el.value || '').trim();
+        isValid = value !== '';
+      }
+
+      allValid = allValid && isValid;
+
+      // Aplica clases en el control base
+      el.classList.toggle('is-invalid', !isValid);
+      el.classList.toggle('is-valid', isValid);
+      el.setAttribute('aria-invalid', String(!isValid));
+
+      // Si está mejorado por Choices, propagar clases al contenedor visible
+      const choicesContainer = el.closest('.choices');
+      if (choicesContainer) {
+        choicesContainer.classList.toggle('is-invalid', !isValid);
+        choicesContainer.classList.toggle('is-valid', isValid);
+        choicesContainer.setAttribute('aria-invalid', String(!isValid));
+      }
     });
-    return ok;
+
+    return allValid;
   }
+
+  function createCardFromTemplate(tpl) {
+    if (!tpl || !tpl.content) return null;
+    const clone = tpl.content.cloneNode(true);
+    const el = clone.querySelector('.api-card');
+    return el || clone.firstElementChild || clone;
+  }
+
 
   function initWizard(container, stepSelectors, opts = {}) {
     const steps = stepSelectors.map((s) => qs(container, s)).filter(Boolean);
@@ -52,16 +85,71 @@
     };
   }
 
+  const ApisIntegracionForm = {
+    init({ container, addBtnSelector = '#btnAddApi', listSelector = '#apisList', templateSelector = '#apiCardTpl' }) {
+      const root = container || document;
+      const addBtn = qs(root, addBtnSelector);
+      const listEl = qs(root, listSelector);
+      const tpl = qs(root, templateSelector);
+      if (!listEl || !tpl) return;
+
+      if (listEl.dataset.apisInitDone === '1') return;
+      listEl.dataset.apisInitDone = '1';
+
+      const initChoicesInCard = (card) => {
+        try {
+          if (typeof window.reinitializeChoices === 'function') {
+            window.reinitializeChoices(card);
+          }
+        } catch (_) { /* noop */ }
+      };
+
+      qsa(listEl, '.api-card').forEach((card) => {
+        initChoicesInCard(card);
+        const removeBtn = card.querySelector('.btn-remove-api');
+        if (removeBtn && removeBtn.dataset.bound !== '1') {
+          removeBtn.dataset.bound = '1';
+          removeBtn.addEventListener('click', () => card.remove());
+        }
+      });
+
+      const addCard = () => {
+        const card = createCardFromTemplate(tpl);
+        if (!card) return;
+        listEl.appendChild(card);
+        initChoicesInCard(card);
+        const removeBtn = card.querySelector('.btn-remove-api');
+        if (removeBtn) {
+          removeBtn.addEventListener('click', () => card.remove());
+        }
+      };
+
+      if (addBtn) addBtn.addEventListener('click', (e) => { e.preventDefault(); addCard(); });
+
+      this._listEl = listEl;
+    },
+
+    getData(container) {
+      const root = container || document;
+      const listEl = this._listEl || qs(root, '#apisList, #apisListEdit');
+      const cards = qsa(listEl, '.api-card');
+      return cards.map((card) => {
+        const idApi = (qs(card, 'select[name="idApi"]')?.value || '').trim();
+        const uso = (qs(card, 'select[name="uso"]')?.value || '').trim();
+        const versionIntegracion = (qs(card, 'input[name="versionIntegracion"]')?.value || '').trim();
+        return { idApi: idApi ? parseInt(idApi, 10) : null, uso: uso || null, versionIntegracion: versionIntegracion || null };
+      }).filter(it => it.idApi);
+    }
+  };
+
   const AplicativoForm = {
     initCrear(modalEl) {
-      const container = modalEl || document;
-      // Idempotente: evita doble binding al reabrir
+      const container = modalEl;
       if (container.dataset.initCrearAplicativoDone === '1') return;
       container.dataset.initCrearAplicativoDone = '1';
 
       const btnPrev = qs(container, '#btnWizardPrevAplicativo');
       const btnNext = qs(container, '#btnWizardNextAplicativo');
-      const btnFinish = qs(container, '#btnWizardFinishAplicativo');
       const form = qs(container, '#formCrearAplicativo');
       const wizard = initWizard(container, ['#step-aplicativo-datos', '#step-aplicativo-apis', '#step-aplicativo-servidores'], {
         onChange(current, total) {
@@ -71,37 +159,42 @@
             btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar' : 'Siguiente';
             btnNext.setAttribute('aria-label', isLast ? 'Guardar' : 'Siguiente');
           }
+          // Reaplicar Choices cuando un paso se vuelve visible (mejora render en modales)
+          try {
+            if (typeof window.reinitializeChoices === 'function') {
+              const stepEl = ['#step-aplicativo-datos', '#step-aplicativo-apis', '#step-aplicativo-servidores'][current];
+              const visibleStep = qs(container, stepEl);
+              if (visibleStep) window.reinitializeChoices(visibleStep);
+            }
+          } catch (_) { /* noop */ }
         }
       });
 
-      // Reinitialize Choices para selects
+      // Reinitialize Choices para selects (inicial)
       if (typeof window.reinitializeChoices === 'function') {
         window.reinitializeChoices(container);
       }
 
+      // Conectar validación visual en tiempo real
+      try { if (typeof window.setupRealTimeValidation === 'function') window.setupRealTimeValidation('formCrearAplicativo'); } catch (_) { /* noop */ }
+
       // Inicializar DropzoneHelper para subida de imagen en Paso 1
       try {
-        if (window.DropzoneHelper && typeof window.DropzoneHelper.initUploadInputs === 'function') {
-          window.DropzoneHelper.initUploadInputs(container, { imagen: { acceptedFiles: 'image/*' } });
-        }
+        window.DropzoneHelper?.initUploadInputs(container);
       } catch (_) { /* noop */ }
 
       if (btnPrev) btnPrev.addEventListener('click', (e) => { e.preventDefault(); wizard.prev(); });
 
-      // Inicializar tarjetas de APIs y selects de Servidores si los módulos están presentes
-      try {
-        window.ApisIntegracionForm && window.ApisIntegracionForm.init({ container, addBtnSelector: '#btnAddApi', listSelector: '#apisList', templateSelector: '#apiCardTpl' });
-        window.ServidorSelectForm && window.ServidorSelectForm.init({ container, selectSelector: '#servidorIds' });
-      } catch (_) { }
+      // Inicializar tarjetas de APIs
+      ApisIntegracionForm.init({ container, addBtnSelector: '#btnAddApi', listSelector: '#apisList', templateSelector: '#apiCardTpl' });
 
       function submitForm() {
         if (!form) return;
-        const submitBtn = form.querySelector('[type="submit"], .btn-finish, #btnWizardNextAplicativo');
-        if (submitBtn) submitBtn.disabled = true;
+        if (btnNext) btnNext.disabled = true;
 
         // Serializar integraciones de APIs de las tarjetas dinámicas en input oculto
         try {
-          const apisData = (window.ApisIntegracionForm && window.ApisIntegracionForm.getData(container)) || [];
+          const apisData = ApisIntegracionForm.getData(container) || [];
           let hiddenInput = form.querySelector('input[name="apisIntegracion"]');
           if (!hiddenInput) {
             hiddenInput = document.createElement('input');
@@ -116,35 +209,39 @@
         try {
           form.submit();
         } catch (err) {
-          if (submitBtn) submitBtn.disabled = false;
+          if (btnNext) btnNext.disabled = false;
         }
       }
 
       if (btnNext) btnNext.addEventListener('click', (e) => {
         e.preventDefault();
+        const currentStepIndex = wizard.currentIndex();
+        const currentStepSelector = ['#step-aplicativo-datos', '#step-aplicativo-apis', '#step-aplicativo-servidores'][currentStepIndex];
+        const currentStepEl = qs(container, currentStepSelector);
+
+        if (currentStepEl && !validateRequiredFields(currentStepEl)) {
+          form.classList.add('was-validated');
+          currentStepEl.querySelector(':invalid')?.focus();
+          return;
+        }
+
         const isLast = wizard.currentIndex() >= (wizard.count() - 1);
         if (!isLast) {
-          const currentStepSel = ['#step-aplicativo-datos', '#step-aplicativo-apis', '#step-aplicativo-servidores'][wizard.currentIndex()];
-          const ok = validateRequiredFields(qs(container, currentStepSel));
-          if (!ok) return;
           wizard.next();
           return;
         }
         // Guardar al finalizar
         submitForm();
       });
-
-      if (btnFinish) btnFinish.addEventListener('click', (e) => {
-        e.preventDefault();
-        submitForm();
-      });
     }
     ,
     initEditar(modalEl) {
-      const container = modalEl || document;
+      const container = modalEl;
+      if (container.dataset.initEditarAplicativoDone === '1') return;
+      container.dataset.initEditarAplicativoDone = '1';
+
       const btnPrev = qs(container, '#btnWizardPrevAplicativoEdit');
       const btnNext = qs(container, '#btnWizardNextAplicativoEdit');
-      const btnFinish = qs(container, '#btnWizardFinishAplicativoEdit');
       const form = qs(container, '#formEditarAplicativo');
       const wizard = initWizard(container, ['#step-aplicativo-datos-edit', '#step-aplicativo-apis-edit', '#step-aplicativo-servidores-edit'], {
         onChange(current, total) {
@@ -154,6 +251,14 @@
             btnNext.innerHTML = isLast ? '<i class="ti ti-device-floppy me-1"></i> Guardar Cambios' : 'Siguiente';
             btnNext.setAttribute('aria-label', isLast ? 'Guardar Cambios' : 'Siguiente');
           }
+          // Reaplicar Choices al paso visible
+          try {
+            if (typeof window.reinitializeChoices === 'function') {
+              const stepEl = ['#step-aplicativo-datos-edit', '#step-aplicativo-apis-edit', '#step-aplicativo-servidores-edit'][current];
+              const visibleStep = qs(container, stepEl);
+              if (visibleStep) window.reinitializeChoices(visibleStep);
+            }
+          } catch (_) { /* noop */ }
         }
       });
 
@@ -161,29 +266,26 @@
         window.reinitializeChoices(container);
       }
 
-      // Inicializar DropzoneHelper para edición
+      // Validación visual en edición
+      try { if (typeof window.setupRealTimeValidation === 'function') window.setupRealTimeValidation('formEditarAplicativo'); } catch (_) { /* noop */ }
+
+      // Inicializar DropzoneHelper para subida de imagen en Paso 1
       try {
-        if (window.DropzoneHelper && typeof window.DropzoneHelper.initUploadInputs === 'function') {
-          window.DropzoneHelper.initUploadInputs(container, { imagen: { acceptedFiles: 'image/*' } });
-        }
+        window.DropzoneHelper?.initUploadInputs(container);
       } catch (_) { /* noop */ }
 
       if (btnPrev) btnPrev.addEventListener('click', (e) => { e.preventDefault(); wizard.prev(); });
 
-      // Inicializar tarjetas de APIs y selects de Servidores para edición
-      try {
-        window.ApisIntegracionForm && window.ApisIntegracionForm.init({ container, addBtnSelector: '#btnAddApiEdit', listSelector: '#apisListEdit', templateSelector: '#apiCardTplEdit' });
-        window.ServidorSelectForm && window.ServidorSelectForm.init({ container, selectSelector: '#servidorIdsEdit' });
-      } catch (_) { }
+      // Inicializar tarjetas de APIs para edición
+      ApisIntegracionForm.init({ container, addBtnSelector: '#btnAddApiEdit', listSelector: '#apisListEdit', templateSelector: '#apiCardTplEdit' });
 
       function submitForm() {
         if (!form) return;
-        const submitBtn = form.querySelector('[type="submit"], .btn-finish, #btnWizardNextAplicativoEdit');
-        if (submitBtn) submitBtn.disabled = true;
+        if (btnNext) btnNext.disabled = true;
 
         // Serializar integraciones de APIs desde tarjetas del paso 2 en input oculto
         try {
-          const apisData = (window.ApisIntegracionForm && window.ApisIntegracionForm.getData(container)) || [];
+          const apisData = ApisIntegracionForm.getData(container) || [];
           let hiddenInput = form.querySelector('input[name="apisIntegracion"]');
           if (!hiddenInput) {
             hiddenInput = document.createElement('input');
@@ -196,24 +298,29 @@
         try {
           form.submit();
         } catch (err) {
-          if (submitBtn) submitBtn.disabled = false;
+          if (btnNext) btnNext.disabled = false;
         }
       }
 
       if (btnNext) btnNext.addEventListener('click', (e) => {
         e.preventDefault();
+        const currentStepIndex = wizard.currentIndex();
+        const currentStepSelector = ['#step-aplicativo-datos-edit', '#step-aplicativo-apis-edit', '#step-aplicativo-servidores-edit'][currentStepIndex];
+        const currentStepEl = qs(container, currentStepSelector);
+
+        if (currentStepEl && !validateRequiredFields(currentStepEl)) {
+          form.classList.add('was-validated');
+          currentStepEl.querySelector(':invalid')?.focus();
+          return;
+        }
+
         const isLast = wizard.currentIndex() >= (wizard.count() - 1);
         if (!isLast) {
-          const currentStepSel = ['#step-aplicativo-datos-edit', '#step-aplicativo-apis-edit', '#step-aplicativo-servidores-edit'][wizard.currentIndex()];
-          const ok = validateRequiredFields(qs(container, currentStepSel));
-          if (!ok) return;
           wizard.next();
           return;
         }
         submitForm();
       });
-
-      if (btnFinish) btnFinish.addEventListener('click', (e) => { e.preventDefault(); submitForm(); });
     }
   };
 
