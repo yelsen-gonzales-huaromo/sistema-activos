@@ -18,10 +18,27 @@
                         aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-0">
-                        ¿Seguro que deseas eliminar la licencia
-                        <strong id="claveLicenciaEliminar">[licencia]</strong>? Esta acción no se puede deshacer.
-                    </p>
+                    <p>¿Estás seguro de que deseas eliminar la siguiente licencia? Esta acción no se puede deshacer.</p>
+
+                    <div class="card bg-danger-subtle border-danger mt-3">
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-3">Clave:</dt>
+                                <dd class="col-sm-9">
+                                    <strong id="claveLicenciaEliminar" class="text-danger-emphasis"></strong>
+                                </dd>
+                                <dt class="col-sm-3">Aplicativo:</dt>
+                                <dd class="col-sm-9">
+                                    <span id="aplicativoLicenciaEliminar"></span>
+                                </dd>
+
+                                <dt class="col-sm-3">Tipo:</dt>
+                                <dd class="col-sm-9">
+                                    <span id="tipoLicenciaEliminar"></span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <form id="formEliminarLicencia" action="#" method="post">

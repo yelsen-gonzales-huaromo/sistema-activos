@@ -354,7 +354,7 @@ public class LicenciaDataLoader extends AbstractDataLoader {
                 .claveLicencia(clave)
                 .cantidadLicencia(cantidad)
                 .cantidadDisponible(cantidad) // Aún no asignadas
-                .estadoLicencia(EstadoLicencia.EN_PROCESO)
+                .estadoLicencia(EstadoLicencia.POR_VENCER)
                 .aplicativo(aplicativo)
                 .tipoLicencia(tipoLicencia)
                 .activo(null) // Sin activo

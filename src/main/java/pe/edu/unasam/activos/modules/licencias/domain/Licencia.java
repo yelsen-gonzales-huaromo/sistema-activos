@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@SQLDelete(sql = "UPDATE licencias SET deleted_at = NOW(), estado_licencia = 'CANCELADO' WHERE idlicencia = ?")
+@SQLDelete(sql = "UPDATE licencias SET deleted_at = NOW(), estado_licencia = 'INACTIVO' WHERE idlicencia = ?")
 @SQLRestriction("deleted_at IS NULL")
 @Check(constraints = "(cantidad_disponible IS NULL OR cantidad_disponible >= 0) AND (cantidad_licencia IS NULL OR cantidad_disponible IS NULL OR cantidad_disponible <= cantidad_licencia)")
 public class Licencia {

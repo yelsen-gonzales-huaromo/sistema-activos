@@ -17,11 +17,11 @@ public class LicenciaDTO {
 
         @Size(max = 100, message = "La clave no puede exceder 100 caracteres")
         private String claveLicencia;
-
-        @NotNull(message = "La cantidad total de licencias es obligatoria")
-        @Min(value = 1, message = "La cantidad debe ser al menos 1")
+        
+        @Min(value = 0, message = "La cantidad debe ser 0 o mayor")
         private Integer cantidadLicencia;
 
+        @NotNull(message = "Selecciona el tipo de licencia")
         private Integer idTipoLicencia;
         private Integer idAplicativo;
         private Integer idActivo;
@@ -42,6 +42,7 @@ public class LicenciaDTO {
         private String nombreAplicativo;
         private String rutaImagenAplicativo;
         private String nombreTipoAplicativo;
+        private Integer idOficina;
         private String nombreOrigen;
         private String nombreProveedor;
         private LocalDate fechaAdquisicionActivo;

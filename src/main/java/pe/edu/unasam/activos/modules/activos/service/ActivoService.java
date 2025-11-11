@@ -1,10 +1,10 @@
 package pe.edu.unasam.activos.modules.activos.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import pe.edu.unasam.activos.common.exception.NotFoundException;
 import pe.edu.unasam.activos.modules.activos.domain.Activo;
 import pe.edu.unasam.activos.modules.activos.dto.ActivoDTO;
@@ -20,6 +20,7 @@ public class ActivoService {
     private final ActivoRepository activoRepository;
     private final OrigenRepository origenRepository;
     private final ProveedorRepository proveedorRepository;
+    private final AsignacionActivoService asignacionActivoService;
 
     @Transactional(readOnly = true)
     public Page<ActivoDTO.Response> getAllActivos(Pageable pageable) {
@@ -52,7 +53,8 @@ public class ActivoService {
         }
         if (request.getIdProveedor() != null) {
             var proveedor = proveedorRepository.findById(request.getIdProveedor())
-                    .orElseThrow(() -> new NotFoundException("Proveedor no encontrado con ID: " + request.getIdProveedor()));
+                    .orElseThrow(
+                            () -> new NotFoundException("Proveedor no encontrado con ID: " + request.getIdProveedor()));
             entity.setProveedor(proveedor);
         } else {
             entity.setProveedor(null);
@@ -69,9 +71,6 @@ public class ActivoService {
         entity.setFechaAdquisicion(request.getFechaAdquisicion());
         entity.setFechaExpiracion(request.getFechaExpiracion());
         entity.setPrecioActivo(request.getPrecioActivo());
-        
-        // Si la ruta viene vacía, se interpreta como eliminación del archivo.
-        // trimToNull se encarga de convertir strings vacíos a null.
         entity.setRutaDocumento(trimToNull(request.getRutaDocumento()));
         entity.setRutaImagen(trimToNull(request.getRutaImagen()));
 
@@ -85,7 +84,8 @@ public class ActivoService {
         }
         if (request.getIdProveedor() != null) {
             var proveedor = proveedorRepository.findById(request.getIdProveedor())
-                    .orElseThrow(() -> new NotFoundException("Proveedor no encontrado con ID: " + request.getIdProveedor()));
+                    .orElseThrow(
+                            () -> new NotFoundException("Proveedor no encontrado con ID: " + request.getIdProveedor()));
             entity.setProveedor(proveedor);
         } else {
             entity.setProveedor(null);
@@ -94,13 +94,18 @@ public class ActivoService {
         Activo updated = activoRepository.save(entity);
         return toDto(updated);
     }
-    
+
     public void updateRutas(Integer id, String rutaDocumento, String rutaImagen) {
         Activo entity = activoRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Activo no encontrado con ID: " + id));
         entity.setRutaDocumento(trimToNull(rutaDocumento));
         entity.setRutaImagen(trimToNull(rutaImagen));
         activoRepository.save(entity);
+    }
+
+    @Transactional
+    public void gestionarAsignacion(Integer idActivo, Integer idOficina) {
+        asignacionActivoService.gestionarAsignacion(idActivo, idOficina);
     }
 
     public void delete(Integer id) {

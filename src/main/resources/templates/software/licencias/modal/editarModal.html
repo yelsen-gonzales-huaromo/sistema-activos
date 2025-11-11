@@ -69,7 +69,7 @@
                                     <select class="form-select" name="idTipoLicencia" data-choices required>
                                         <option value="">Seleccione tipo</option>
                                         <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
-                                            th:text="${t.tipoLicencia}"
+                                            th:text="${t.tipoLicencia}" th:attr="data-tipo-licencia=${t.tipoLicencia}"
                                             th:selected="${t.tipoLicencia} == ${editForm.tipoLicencia}"></option>
                                     </select>
                                     <div class="invalid-feedback">Debe seleccionar el tipo.</div>
@@ -80,7 +80,7 @@
                                             class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <span class="input-group-text">S/</span>
-                                        <input type="number" class="form-control" name="precioActivo" min="0"
+                                        <input type="number" class="form-control" id="precioActivo" name="precioActivo" min="0"
                                             step="0.01" placeholder="0.00" required
                                             th:value="${editForm.precioActivo}" />
                                     </div>
@@ -107,8 +107,8 @@
 
                                 <div class="col-md-6">
                                     <label class="form-label">Origen <span class="text-danger">*</span></label>
-                                    <select class="form-select" name="idOrigen" data-choices data-choices-sorting="true"
-                                        required>
+                                    <select class="form-select" id="idOrigen" name="idOrigen"
+                                        data-choices data-choices-sorting="true" required>
                                         <option value="" selected>Seleccione origen</option>
                                         <option th:each="o : ${origenes}" th:value="${o.idOrigen}"
                                             th:text="${o.nombreOrigen}"
@@ -119,8 +119,8 @@
 
                                 <div class="col-md-6">
                                     <label class="form-label">Proveedor <span class="text-danger">*</span></label>
-                                    <select class="form-select" name="idProveedor" data-choices
-                                        data-choices-sorting="true" required>
+                                    <select class="form-select" id="idProveedor" name="idProveedor"
+                                        data-choices data-choices-sorting="true" required>
                                         <option value="" selected>Seleccione proveedor</option>
                                         <option th:each="p : ${proveedores}" th:value="${p.idProveedor}"
                                             th:text="${p.nombreProveedor}"
@@ -132,7 +132,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Fecha de Adquisición <span
                                             class="text-danger">*</span></label>
-                                    <input type="date" class="form-control" name="fechaAdquisicion" required
+                                    <input type="date" class="form-control" id="fechaAdquisicion" name="fechaAdquisicion" required
                                         th:value="${editForm.fechaAdquisicionActivo}" />
                                     <div class="invalid-feedback">Seleccione una fecha de adquisición válida.</div>
                                 </div>
@@ -145,6 +145,17 @@
                                     <div class="invalid-feedback">La fecha de expiración debe ser posterior a la de
                                         adquisición.</div>
                                 </div>
+                                <!-- Oficina (opcional) -->
+                                <div class="col-md-12">
+                                    <label class="form-label">Oficina (opcional)</label>
+                                    <select class="form-select" name="idOficina" data-choices data-choices-search>
+                                        <option value="">Sin asignación</option>
+                                        <option th:each="o : ${oficinas}" th:value="${o.idOficina}"
+                                            th:text="${o.nombreOficina}"
+                                            th:selected="${#vars.containsVariable('oficinaActualId') and oficinaActualId != null and o.idOficina == oficinaActualId}">
+                                        </option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -153,7 +164,7 @@
                     <section id="step-licencia-datos" role="tabpanel" style="display:none;">
                         <div class="step-content">
                             <div
-                                th:replace="~{software/licencias/fragments/uploads :: uploadsSection(${editForm.rutaDocumentoActivo}, ${editForm.observacionesActivo})}">
+                                th:replace="~{software/licencias/fragments/uploads :: uploadsSection(${editForm.rutaDocumentoActivo}, ${editForm.rutaImagenAplicativo})}">
                             </div>
                         </div>
                     </section>

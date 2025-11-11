@@ -36,7 +36,7 @@
                 </div>
                 <div class="col-md-3">
                     <select class="form-select" id="tipoLicenciaId" name="tipoLicenciaId" data-choices>
-                        <option value="">Tipo de licencias</option>
+                        <option value="licencias">Tipo de licencias</option>
                         <option th:each="t : ${tipoLicencias}" th:value="${t.idTipoLicencia}"
                             th:text="${t.tipoLicencia}" th:selected="${tipoLicenciaId == t.idTipoLicencia}">
                         </option>
@@ -44,7 +44,7 @@
                 </div>
                 <div class="col-md-3">
                     <select class="form-select" id="estado" name="estado" data-choices>
-                        <option value="">Todos los estados</option>
+                        <option value="estados">Todos los estados</option>
                         <option th:each="e : ${estadoLicencias}" th:value="${e.name()}" th:text="${e.name()}"
                             th:selected="${estado == e}">
                         </option>
@@ -62,15 +62,15 @@
     <div th:replace="~{software/licencias/modal/crearModal :: modalCrear}"></div>
     <div th:replace="~{software/licencias/modal/editarModal :: modalEditarLicencia}"></div>
     <div th:replace="~{software/licencias/modal/detalleModal :: modalDetalle}"></div>
+    <div th:replace="~{software/licencias/modal/CambiarEstadoModal :: modalCambiarEstadoLicencia}"></div>
     <div th:replace="~{software/licencias/modal/eliminarModal :: modalEliminar}"></div>
-    <div th:replace="~{software/licencias/modal/asignarModal :: modalAsignarLicencia}"></div>
 
     <!-- Script del wizard de licencias -->
-    <script src="/js/formsData/form-licencia.js"></script>
     <script src="/js/common/dropzone-helper.js"></script>
-    <script src="/js/modules/licencias-dropzone.js"></script>
+    <script src="/js/formsData/form-licencia.js"></script>
     <script src="/js/modules/licencias-ui.js"></script>
-    
+    <script src="/js/common/file-previewer.js"></script>
+
 </body>
 
 </html>
