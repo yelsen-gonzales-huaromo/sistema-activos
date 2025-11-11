@@ -87,9 +87,6 @@
                     <li class="nav-item" sec:authorize="hasAuthority('EQUIPOS_ACCEDER')">
                         <a class='nav-link' th:href="@{/equipos/equipos}">Equipos</a>
                     </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_DE_EQUIPOS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/equipos/asignacion-equipos}">Asignación de Equipos</a>
-                    </li>
                     <li class="nav-item" sec:authorize="hasAuthority('CATEGORIA_DE_EQUIPOS_ACCEDER')">
                         <a class='nav-link' th:href="@{/equipos/categoria-equipos}">Categoría de Equipos</a>
                     </li>
@@ -138,9 +135,6 @@
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('LICENCIAS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/licencias}">Licencias</a>
-                    </li>
-                    <li class="nav-item" sec:authorize="hasAuthority('ASIGNACION_DE_LICENCIAS_ACCEDER')">
-                        <a class='nav-link' th:href="@{/software/asignacion-licencias}">Asignación de Licencias</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('APIS_ACCEDER')">
                         <a class='nav-link' th:href="@{/software/apis}">APIs / Integraciones</a>

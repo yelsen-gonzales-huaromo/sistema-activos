@@ -12,8 +12,9 @@
 
     <!-- Theme CSS -->
     <link rel="stylesheet" th:href="@{/libs/simplebar/dist/simplebar.min.css}" />
-    <link rel="stylesheet" th:href="@{/libs/@tabler/icons-webfont/tabler-icons.min.css}" />
     <link rel="stylesheet" th:href="@{/css/theme.min.css}">
+    <link rel="stylesheet" th:href="@{/libs/@tabler/icons-webfont/tabler-icons.min.css}" />
+
 
     <!-- Modos de color -->
     <script th:src="@{/js/vendors/color-modes.js}"></script>
@@ -64,21 +65,28 @@
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                                     <!-- Campo de email -->
                                     <div class="mb-3">
-                                        <label for="signinEmailInput" class="form-label fw-semibold">Usuario <span class="text-danger">*</span></label>
+                                        <label for="signinEmailInput" class="form-label fw-semibold">Usuario <span
+                                                class="text-danger">*</span></label>
                                         <div class="input-group">
-                                            <span class="input-group-text bg-transparent"><i class="ti ti-user"></i></span>
-                                            <input type="text" class="form-control" id="signinEmailInput" name="username" required autofocus />
+                                            <span class="input-group-text bg-transparent"><i
+                                                    class="ti ti-user"></i></span>
+                                            <input type="text" class="form-control" id="signinEmailInput"
+                                                name="username" required autofocus />
                                         </div>
                                     </div>
 
                                     <!-- Campo de contraseña -->
                                     <div class="mb-4">
-                                        <label for="formSignUpPassword" class="form-label fw-semibold">Contraseña <span class="text-danger">*</span></label>
+                                        <label for="formSignUpPassword" class="form-label fw-semibold">Contraseña <span
+                                                class="text-danger">*</span></label>
                                         <div class="password-field position-relative">
                                             <div class="input-group">
-                                                <span class="input-group-text bg-transparent"><i class="ti ti-lock"></i></span>
-                                                <input type="password" class="form-control" id="formSignUpPassword" name="password" required />
-                                                <button class="btn btn-outline-secondary passwordToggler" type="button" aria-label="Mostrar/Ocultar contraseña">
+                                                <span class="input-group-text bg-transparent"><i
+                                                        class="ti ti-lock"></i></span>
+                                                <input type="password" class="form-control" id="formSignUpPassword"
+                                                    name="password" required />
+                                                <button class="btn btn-outline-secondary passwordToggler" type="button"
+                                                    aria-label="Mostrar/Ocultar contraseña">
                                                     <i class="ti ti-eye-off"></i>
                                                 </button>
                                             </div>
