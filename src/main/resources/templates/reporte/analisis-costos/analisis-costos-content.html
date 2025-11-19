@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-coin"></i> Análisis de Costos</h4>
+                            <small class="text-muted">Tendencia, desglose y proyección de gastos tecnológicos</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Desde</label>
+                            <input type="month" class="form-control form-control-sm" id="cost-desde" value="2025-01">
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Hasta</label>
+                            <input type="month" class="form-control form-control-sm" id="cost-hasta" value="2025-11">
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-cost-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-cost-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Gasto Total (2025)</div>
+                            <div class="fs-2 fw-bold text-primary mb-1">S/. 87,450</div>
+                            <small class="text-success"><i class="ti ti-trending-down"></i> -8% vs 2024</small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-receipt fs-1 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Compras Equipos</div>
+                            <div class="fs-2 fw-bold text-info mb-1">S/. 48,200</div>
+                            <small class="text-muted">55% del total</small>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-shopping-cart fs-1 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Mantenimientos</div>
+                            <div class="fs-2 fw-bold text-warning mb-1">S/. 24,800</div>
+                            <small class="text-danger"><i class="ti ti-trending-up"></i> +15% vs 2024</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-tool fs-1 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Licencias</div>
+                            <div class="fs-2 fw-bold text-success mb-1">S/. 14,450</div>
+                            <small class="text-muted">17% del total</small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-key fs-1 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Tendencia Mensual de Gastos (2025)</h5>
+                    <div id="chart-cost-tendencia" style="min-height:320px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Desglose por Categoría</h5>
+                    <div id="chart-cost-desglose" style="min-height:320px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="cost-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Detalle Mensual de Gastos</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-costos">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mes</th>
+                                    <th>Compras Equipos</th>
+                                    <th>Mantenimiento</th>
+                                    <th>Repuestos</th>
+                                    <th>Licencias</th>
+                                    <th>Total Mes</th>
+                                    <th>Var. %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Enero 2025</strong></td>
+                                    <td>S/. 3,200</td>
+                                    <td>S/. 1,800</td>
+                                    <td>S/. 450</td>
+                                    <td>S/. 1,200</td>
+                                    <td class="fw-bold">S/. 6,650</td>
+                                    <td><span class="badge bg-success">-5%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Febrero 2025</strong></td>
+                                    <td>S/. 2,800</td>
+                                    <td>S/. 1,200</td>
+                                    <td>S/. 320</td>
+                                    <td>S/. 800</td>
+                                    <td class="fw-bold">S/. 5,120</td>
+                                    <td><span class="badge bg-success">-23%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Marzo 2025</strong></td>
+                                    <td>S/. 5,400</td>
+                                    <td>S/. 2,100</td>
+                                    <td>S/. 680</td>
+                                    <td>S/. 1,500</td>
+                                    <td class="fw-bold">S/. 9,680</td>
+                                    <td><span class="badge bg-danger">+89%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Abril 2025</strong></td>
+                                    <td>S/. 4,200</td>
+                                    <td>S/. 1,900</td>
+                                    <td>S/. 520</td>
+                                    <td>S/. 1,100</td>
+                                    <td class="fw-bold">S/. 7,720</td>
+                                    <td><span class="badge bg-success">-20%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mayo 2025</strong></td>
+                                    <td>S/. 6,800</td>
+                                    <td>S/. 2,500</td>
+                                    <td>S/. 850</td>
+                                    <td>S/. 1,800</td>
+                                    <td class="fw-bold">S/. 11,950</td>
+                                    <td><span class="badge bg-danger">+55%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Junio 2025</strong></td>
+                                    <td>S/. 3,900</td>
+                                    <td>S/. 1,600</td>
+                                    <td>S/. 420</td>
+                                    <td>S/. 950</td>
+                                    <td class="fw-bold">S/. 6,870</td>
+                                    <td><span class="badge bg-success">-42%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Julio 2025</strong></td>
+                                    <td>S/. 2,500</td>
+                                    <td>S/. 1,400</td>
+                                    <td>S/. 380</td>
+                                    <td>S/. 1,200</td>
+                                    <td class="fw-bold">S/. 5,480</td>
+                                    <td><span class="badge bg-success">-20%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Agosto 2025</strong></td>
+                                    <td>S/. 4,800</td>
+                                    <td>S/. 2,200</td>
+                                    <td>S/. 680</td>
+                                    <td>S/. 1,400</td>
+                                    <td class="fw-bold">S/. 9,080</td>
+                                    <td><span class="badge bg-danger">+66%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Septiembre 2025</strong></td>
+                                    <td>S/. 5,200</td>
+                                    <td>S/. 2,400</td>
+                                    <td>S/. 720</td>
+                                    <td>S/. 1,600</td>
+                                    <td class="fw-bold">S/. 9,920</td>
+                                    <td><span class="badge bg-warning">+9%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Octubre 2025</strong></td>
+                                    <td>S/. 3,600</td>
+                                    <td>S/. 1,800</td>
+                                    <td>S/. 550</td>
+                                    <td>S/. 1,100</td>
+                                    <td class="fw-bold">S/. 7,050</td>
+                                    <td><span class="badge bg-success">-29%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Noviembre 2025</strong></td>
+                                    <td>S/. 5,800</td>
+                                    <td>S/. 2,900</td>
+                                    <td>S/. 880</td>
+                                    <td>S/. 1,800</td>
+                                    <td class="fw-bold">S/. 11,380</td>
+                                    <td><span class="badge bg-danger">+61%</span></td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-light fw-bold">
+                                <tr>
+                                    <td>TOTAL 2025</td>
+                                    <td>S/. 48,200</td>
+                                    <td>S/. 21,800</td>
+                                    <td>S/. 6,450</td>
+                                    <td>S/. 14,450</td>
+                                    <td class="fs-5 text-primary">S/. 90,900</td>
+                                    <td>-</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <hr class="my-4" />
+                    
+                    <h5 class="mb-3">Costos Acumulados por Oficina</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Oficina</th>
+                                    <th>Compras</th>
+                                    <th>Mantenimiento</th>
+                                    <th>Licencias</th>
+                                    <th>Total</th>
+                                    <th>% del Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong><i class="ti ti-building text-primary"></i> TI</strong></td>
+                                    <td>S/. 18,500</td>
+                                    <td>S/. 8,200</td>
+                                    <td>S/. 6,800</td>
+                                    <td class="fw-bold">S/. 33,500</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-primary" style="width: 37%">37%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-building text-info"></i> Secretaría Académica</strong></td>
+                                    <td>S/. 12,400</td>
+                                    <td>S/. 5,600</td>
+                                    <td>S/. 3,200</td>
+                                    <td class="fw-bold">S/. 21,200</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-info" style="width: 23%">23%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-building text-success"></i> Administración</strong></td>
+                                    <td>S/. 8,900</td>
+                                    <td>S/. 3,200</td>
+                                    <td>S/. 1,800</td>
+                                    <td class="fw-bold">S/. 13,900</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 15%">15%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-building text-warning"></i> Biblioteca</strong></td>
+                                    <td>S/. 5,200</td>
+                                    <td>S/. 2,800</td>
+                                    <td>S/. 1,450</td>
+                                    <td class="fw-bold">S/. 9,450</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-warning" style="width: 10%">10%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-building text-danger"></i> Centro de Cómputo</strong></td>
+                                    <td>S/. 3,200</td>
+                                    <td>S/. 2,000</td>
+                                    <td>S/. 1,200</td>
+                                    <td class="fw-bold">S/. 6,400</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-danger" style="width: 7%">7%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-building text-secondary"></i> Otras Oficinas</strong></td>
+                                    <td>S/. 0</td>
+                                    <td>S/. 0</td>
+                                    <td>S/. 0</td>
+                                    <td class="fw-bold">S/. 6,450</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-secondary" style="width: 8%">8%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-light fw-bold">
+                                <tr>
+                                    <td>TOTAL</td>
+                                    <td>S/. 48,200</td>
+                                    <td>S/. 21,800</td>
+                                    <td>S/. 14,450</td>
+                                    <td class="fs-5 text-primary">S/. 90,900</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-primary" style="width: 100%">100%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <hr class="my-4" />
+                    
+                    <h5 class="mb-3">Top 10: Mantenimientos con Mayor Costo en Repuestos</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Fecha</th>
+                                    <th>Equipo</th>
+                                    <th>Tipo Mant.</th>
+                                    <th>Repuestos Utilizados</th>
+                                    <th>Oficina</th>
+                                    <th>Costo Repuestos</th>
+                                    <th>Costo Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-warning">1</span></td>
+                                    <td>2025-03-15</td>
+                                    <td><strong>Servidor HP ProLiant DL380</strong><br><small>ACT-00012</small></td>
+                                    <td><span class="badge bg-danger">Crítico</span></td>
+                                    <td><small>Discos SAS 2TB (x2) · Caddy HP (x2)</small></td>
+                                    <td>TI - Datacenter</td>
+                                    <td class="fw-bold text-danger">S/. 1,120</td>
+                                    <td class="fw-bold">S/. 1,450</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-warning">2</span></td>
+                                    <td>2025-05-22</td>
+                                    <td><strong>Switch Cisco Catalyst 3850</strong><br><small>ACT-00095</small></td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td><small>Módulo de ventilación · Fuente redundante</small></td>
+                                    <td>Centro Cómputo</td>
+                                    <td class="fw-bold text-danger">S/. 980</td>
+                                    <td class="fw-bold">S/. 1,280</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-warning">3</span></td>
+                                    <td>2025-08-10</td>
+                                    <td><strong>Impresora HP LaserJet Enterprise</strong><br><small>ACT-00213</small></td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td><small>Fusor · Kit mantenimiento · Tóner (x4)</small></td>
+                                    <td>Secretaría</td>
+                                    <td class="fw-bold text-danger">S/. 850</td>
+                                    <td class="fw-bold">S/. 1,050</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">4</span></td>
+                                    <td>2025-09-05</td>
+                                    <td><strong>PC Dell OptiPlex 7090</strong><br><small>ACT-00201</small></td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td><small>Fuente 650W · RAM 16GB (x2) · SSD 512GB</small></td>
+                                    <td>Administración</td>
+                                    <td class="fw-bold">S/. 680</td>
+                                    <td class="fw-bold">S/. 920</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">5</span></td>
+                                    <td>2025-11-08</td>
+                                    <td><strong>Laptop Lenovo ThinkPad T15</strong><br><small>ACT-00245</small></td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td><small>Pantalla 15.6" FHD · Teclado retroiluminado</small></td>
+                                    <td>Dirección</td>
+                                    <td class="fw-bold">S/. 580</td>
+                                    <td class="fw-bold">S/. 820</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">6</span></td>
+                                    <td>2025-07-18</td>
+                                    <td><strong>Router MikroTik CCR1036</strong><br><small>ACT-00102</small></td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td><small>Módulo SFP+ (x4) · Ventiladores</small></td>
+                                    <td>Centro Cómputo</td>
+                                    <td class="fw-bold">S/. 520</td>
+                                    <td class="fw-bold">S/. 750</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">7</span></td>
+                                    <td>2025-04-20</td>
+                                    <td><strong>NAS Synology DS920+</strong><br><small>ACT-00102</small></td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td><small>Discos WD Red 4TB (x2) · RAM 8GB</small></td>
+                                    <td>TI</td>
+                                    <td class="fw-bold">S/. 480</td>
+                                    <td class="fw-bold">S/. 650</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">8</span></td>
+                                    <td>2025-10-12</td>
+                                    <td><strong>Scanner Canon DR-C225</strong><br><small>ACT-00227</small></td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td><small>Kit rodillos · Almohadillas separación</small></td>
+                                    <td>Secretaría</td>
+                                    <td class="fw-bold">S/. 420</td>
+                                    <td class="fw-bold">S/. 580</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">9</span></td>
+                                    <td>2025-06-15</td>
+                                    <td><strong>Laptop HP ProBook 450 G8</strong><br><small>ACT-00156</small></td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td><small>RAM 16GB DDR4 · Pasta térmica</small></td>
+                                    <td>Secretaría</td>
+                                    <td class="fw-bold">S/. 380</td>
+                                    <td class="fw-bold">S/. 520</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">10</span></td>
+                                    <td>2025-09-28</td>
+                                    <td><strong>UPS APC Smart-UPS 2200VA</strong><br><small>ACT-00115</small></td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td><small>Baterías RBC55 (x2)</small></td>
+                                    <td>TI</td>
+                                    <td class="fw-bold">S/. 320</td>
+                                    <td class="fw-bold">S/. 450</td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-light fw-bold">
+                                <tr>
+                                    <td colspan="6">TOTAL TOP 10</td>
+                                    <td class="text-danger fs-6">S/. 6,330</td>
+                                    <td class="text-primary fs-6">S/. 8,470</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var tendencia = new ApexCharts(document.querySelector('#chart-cost-tendencia'), {
+                    chart: { 
+                        type: 'line', 
+                        height: 320, 
+                        toolbar: { show: false }
+                    },
+                    series: [
+                        { name: 'Compras', data: [3200, 2800, 5400, 4200, 6800, 3900, 2500, 4800, 5200, 3600, 5800] },
+                        { name: 'Mantenimiento', data: [1800, 1200, 2100, 1900, 2500, 1600, 1400, 2200, 2400, 1800, 2900] },
+                        { name: 'Repuestos', data: [450, 320, 680, 520, 850, 420, 380, 680, 720, 550, 880] },
+                        { name: 'Licencias', data: [1200, 800, 1500, 1100, 1800, 950, 1200, 1400, 1600, 1100, 1800] }
+                    ],
+                    xaxis: { categories: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'] },
+                    stroke: { curve: 'smooth', width: 3 },
+                    colors: ['#5D87FF', '#FFAE1F', '#FA896B', '#49BEFF'],
+                    dataLabels: { enabled: false },
+                    legend: { position: 'top', horizontalAlign: 'left' },
+                    grid: { strokeDashArray: 3 },
+                    yaxis: {
+                        title: { text: 'Monto (S/.)' },
+                        labels: {
+                            formatter: function (val) {
+                                return 'S/. ' + val.toLocaleString()
+                            }
+                        }
+                    }
+                });
+                tendencia.render();
+
+                var desglose = new ApexCharts(document.querySelector('#chart-cost-desglose'), {
+                    chart: { type: 'pie', height: 320 },
+                    series: [48200, 21800, 6450, 14450],
+                    labels: ['Compras', 'Mantenimiento', 'Repuestos', 'Licencias'],
+                    colors: ['#5D87FF', '#FFAE1F', '#FA896B', '#49BEFF'],
+                    legend: { position: 'bottom' },
+                    dataLabels: { 
+                        enabled: true,
+                        formatter: function (val, opts) {
+                            return 'S/. ' + opts.w.config.series[opts.seriesIndex].toLocaleString()
+                        }
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                labels: {
+                                    show: false
+                                }
+                            }
+                        }
+                    }
+                });
+                desglose.render();
+            }
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-cost-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-costos', 'analisis-costos.csv');
+            });
+            document.getElementById('btn-cost-export-pdf')?.addEventListener('click', function () {
+                printSection('#cost-tabla-section');
+            });
+        });
+    </script>
+</body>
+
+</html>

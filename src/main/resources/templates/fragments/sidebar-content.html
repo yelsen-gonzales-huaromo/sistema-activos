@@ -32,13 +32,13 @@
                 </a>
                 <ul class="dropdown-menu flex-column">
                     <li class="nav-item" sec:authorize="hasAuthority('REPORTES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/reportes/inventario}">Inventario General</a>
+                        <a class='nav-link' th:href="@{/reportes/inventario-general}">Inventario General</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('REPORTES_ACCEDER')">
                         <a class='nav-link' th:href="@{/reportes/equipos}">Equipos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('REPORTES_ACCEDER')">
-                        <a class='nav-link' th:href="@{/reportes/activos}">Aplicactivos</a>
+                        <a class='nav-link' th:href="@{/reportes/aplicativos}">Aplicativos</a>
                     </li>
                     <li class="nav-item" sec:authorize="hasAuthority('REPORTES_ACCEDER')">
                         <a class='nav-link' th:href="@{/reportes/licencias}">Licencias</a>

@@ -1,0 +1,170 @@
+@startuml ER_Modelo
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Public Sans"
+skinparam DefaultFontSize 14
+skinparam FontColor #0F172A
+skinparam RoundCorner 12
+skinparam Shadowing false
+skinparam ArrowColor #1D4ED8
+skinparam ArrowThickness 2
+skinparam linetype ortho
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #1F2937
+skinparam ClassFontColor #0F172A
+top to bottom direction
+scale 1.2
+title Modelo Entidad-Relación (simplificado)
+
+entity Activo {
+  *idActivo
+  nombre
+  fechaExpiracion
+}
+
+entity Oficina {
+  *idOficina
+  nombre
+}
+
+entity AsignacionActivo {
+  *fk_idActivo
+  *fk_idOficina
+  cantidadAsignacion
+  fechaAsignacion
+  fechaDevolucion
+  estadoAsignacion
+}
+
+entity Equipo {
+  *idEquipo
+  codigo
+  estadoEquipo
+}
+
+entity Modelo {
+  *idModelo
+  nombreModelo
+}
+
+entity Marca {
+  *idMarca
+  nombreMarca
+}
+
+entity CategoriaEquipo {
+  *idCategoria
+  nombre
+}
+
+entity Especificacion {
+  *idEspecificacion
+  nombre
+}
+
+entity Licencia {
+  *idLicencia
+  claveLicencia
+  estadoLicencia
+}
+
+entity Aplicativo {
+  *idAplicativo
+  nombreAplicativo
+}
+
+entity TipoAplicativo {
+  *idTipoAplicativo
+  tipoAplicativo
+}
+
+entity InstalacionAplicativo {
+  *fk_idEquipo
+  *fk_idLicencia
+  estadoInstalacion
+}
+
+entity Servidor {
+  *idServidor
+  nombreServidor
+}
+
+entity RolServidor {
+  *idRolServidor
+  rolServidor
+}
+
+entity ServidorRecurso {
+  *fk_idServidor
+  *fk_idRecurso
+}
+
+entity Recurso {
+  *idRecurso
+  nombreRecurso
+}
+
+entity Api {
+  *idApi
+  nombreApi
+}
+
+entity ApiAplicativo {
+  *fk_idApi
+  *fk_idAplicativo
+}
+
+entity Persona {
+  *dni
+  nombres
+  apellidos
+}
+
+entity Usuario {
+  *idUsuario
+  usuario
+}
+
+entity Responsable {
+  *idResponsable
+  estadoResponsable
+}
+
+entity Origen {
+  *idOrigen
+  nombreOrigen
+}
+
+entity Proveedor {
+  *idProveedor
+  nombreProveedor
+}
+
+Activo ||--o{ AsignacionActivo : asignaciones
+Oficina ||--o{ AsignacionActivo : asignaciones
+
+Equipo }o--|| Modelo : pertenece_a
+Modelo }o--|| Marca : marca
+Equipo }o--o{ Especificacion : especificaciones
+Equipo }o--o{ Activo : activo_base
+
+Aplicativo ||--o{ Licencia : licencias
+TipoAplicativo ||--o{ Aplicativo : tipos
+InstalacionAplicativo }o--|| Equipo : equipo
+InstalacionAplicativo }o--|| Licencia : licencia
+Licencia }o--|| Aplicativo : aplicativo
+
+Servidor }o--o{ ServidorRecurso : recursos
+ServidorRecurso }o--|| Recurso : recurso
+Servidor }o--o{ RolServidor : roles
+
+Api }o--o{ ApiAplicativo : integra
+ApiAplicativo }o--|| Aplicativo : aplicativo
+
+Persona ||--|| Usuario : credenciales
+Responsable }o--|| Persona : persona
+Responsable }o--|| Oficina : oficina
+
+Activo }o--|| Origen : origen
+Activo }o--|| Proveedor : proveedor
+
+@enduml

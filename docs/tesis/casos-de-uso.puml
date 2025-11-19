@@ -1,0 +1,74 @@
+@startuml Casos_de_Uso
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Public Sans"
+skinparam DefaultFontSize 14
+skinparam FontColor #0F172A
+skinparam RoundCorner 12
+skinparam Shadowing false
+skinparam ArrowColor #1D4ED8
+skinparam ArrowThickness 2
+skinparam linetype ortho
+top to bottom direction
+scale 1.2
+title Casos de Uso del Sistema
+
+actor Administrador
+actor Tecnico
+actor Responsable
+actor Usuario
+
+rectangle Sistema {
+  usecase "Autenticación (Login/Logout)" as UCAuth
+  usecase "Gestión de Roles y Permisos" as UCRoles
+  usecase "Gestión de Personas/Usuarios" as UCPersonas
+  usecase "Gestión de Ubicaciones" as UCUbic
+  usecase "Gestión de Proveedores" as UCProv
+  usecase "Gestión de Activos" as UCActivos
+  usecase "Gestión de Equipos" as UCEquipos
+  usecase "Gestión de Licencias" as UCLic
+  usecase "Gestión de Aplicativos" as UCApps
+  usecase "Gestión de Servidores/Recursos" as UCServ
+  usecase "Gestión de APIs e Integraciones" as UCApis
+  usecase "Dashboard y Reportes" as UCDash
+  usecase "Auditorías" as UCAudit
+  UCAuth -[hidden]-> UCRoles
+  UCRoles -[hidden]-> UCPersonas
+  UCPersonas -[hidden]-> UCUbic
+  UCUbic -[hidden]-> UCProv
+  UCProv -[hidden]-> UCActivos
+  UCActivos -[hidden]-> UCEquipos
+  UCEquipos -[hidden]-> UCLic
+  UCLic -[hidden]-> UCApps
+  UCApps -[hidden]-> UCServ
+  UCServ -[hidden]-> UCApis
+  UCApis -[hidden]-> UCDash
+  UCDash -[hidden]-> UCAudit
+}
+
+Administrador --> UCAuth
+Administrador --> UCRoles
+Administrador --> UCPersonas
+Administrador --> UCUbic
+Administrador --> UCProv
+Administrador --> UCActivos
+Administrador --> UCEquipos
+Administrador --> UCLic
+Administrador --> UCApps
+Administrador --> UCServ
+Administrador --> UCApis
+Administrador --> UCDash
+Administrador --> UCAudit
+
+Tecnico --> UCAuth
+Tecnico --> UCEquipos
+Tecnico --> UCApps
+Tecnico --> UCLic
+Tecnico --> UCServ
+
+Responsable --> UCAuth
+Responsable --> UCActivos
+
+Usuario --> UCAuth
+Usuario --> UCDash
+
+@enduml

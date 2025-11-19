@@ -26,4 +26,6 @@ public interface MantenimientoRepository extends JpaRepository<Mantenimiento, In
     
     @Query("SELECT m FROM Mantenimiento m WHERE m.fechaProgramada < :fecha AND m.estadoMantenimiento = 'PENDIENTE'")
     List<Mantenimiento> findMantenimientosVencidos(@Param("fecha") LocalDate fecha);
+
+    List<Mantenimiento> findTop10ByOrderByCreatedAtDesc();
 }

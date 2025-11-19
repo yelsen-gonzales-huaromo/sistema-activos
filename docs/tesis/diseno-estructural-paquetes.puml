@@ -1,0 +1,51 @@
+@startuml Diseno_Estructural_Paquetes
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Public Sans"
+skinparam DefaultFontSize 14
+skinparam FontColor #0F172A
+skinparam RoundCorner 12
+skinparam Shadowing false
+skinparam ArrowColor #1D4ED8
+skinparam ArrowThickness 2
+skinparam linetype ortho
+skinparam PackageBackgroundColor #FFFFFF
+skinparam PackageBorderColor #1F2937
+top to bottom direction
+scale 1.3
+title Diseño Estructural: Diagrama de Paquetes
+
+package "pe.edu.unasam.activos" {
+  package config
+  package common
+  package audit
+  package modules {
+    package sistema
+    package auth
+    package dashboard
+    package personas
+    package ubicaciones
+    package proveedores
+    package activos
+    package equipos
+    package aplicativos
+    package servidores
+    package apis
+    package licencias
+  }
+}
+
+config --> modules
+common --> modules
+audit --> modules
+modules.sistema --> modules.auth
+modules.sistema --> modules.dashboard
+modules.sistema --> modules.personas
+modules.activos --> modules.ubicaciones
+modules.activos --> modules.proveedores
+modules.equipos --> modules.activos
+modules.aplicativos --> modules.licencias
+modules.aplicativos --> modules.servidores
+modules.apis --> modules.aplicativos
+modules.servidores --> modules.aplicativos
+
+@enduml

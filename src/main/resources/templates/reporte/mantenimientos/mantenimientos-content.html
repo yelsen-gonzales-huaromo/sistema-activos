@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-tool"></i> Reporte de Mantenimientos</h4>
+                            <small class="text-muted">Control de estados, repuestos y tiempos de inactividad</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Estado</label>
+                            <select class="form-select form-select-sm" id="filtro-mant-estado">
+                                <option value="">Todos</option>
+                                <option>Programado</option>
+                                <option>En proceso</option>
+                                <option>Completado</option>
+                                <option>Esperando repuestos</option>
+                                <option>Cancelado</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Tipo</label>
+                            <select class="form-select form-select-sm" id="filtro-mant-tipo">
+                                <option value="">Todos</option>
+                                <option>Preventivo</option>
+                                <option>Correctivo</option>
+                                <option>Predictivo</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Desde</label>
+                            <input type="date" class="form-control form-control-sm" id="filtro-mant-desde">
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Hasta</label>
+                            <input type="date" class="form-control form-control-sm" id="filtro-mant-hasta">
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="btn-mant-aplicar">
+                            <i class="ti ti-filter"></i> Aplicar
+                        </button>
+                        <button class="btn btn-light btn-sm" id="btn-mant-limpiar">
+                            <i class="ti ti-refresh"></i>
+                        </button>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-mant-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-mant-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Programados</div>
+                            <div class="fs-2 fw-bold text-primary mb-1" id="mant-kpi-programados">18</div>
+                            <small class="text-success"><i class="ti ti-trending-up"></i> +12% mes anterior</small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-calendar fs-1 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Completados</div>
+                            <div class="fs-2 fw-bold text-success mb-1" id="mant-kpi-completados">24</div>
+                            <small class="text-success"><i class="ti ti-trending-up"></i> +8% mes anterior</small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-check fs-1 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">En Proceso</div>
+                            <div class="fs-2 fw-bold text-warning mb-1" id="mant-kpi-proceso">11</div>
+                            <small class="text-muted">7 con repuestos</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-settings fs-1 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-danger border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Esperando Repuestos</div>
+                            <div class="fs-2 fw-bold text-danger mb-1" id="mant-kpi-atrasados">5</div>
+                            <small class="text-danger fw-bold">S/. 3,450 pendiente</small>
+                        </div>
+                        <div class="bg-danger bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-package fs-1 text-danger"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Tendencia de Mantenimientos</h5>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-sm btn-outline-secondary active">7D</button>
+                            <button class="btn btn-sm btn-outline-secondary">30D</button>
+                            <button class="btn btn-sm btn-outline-secondary">3M</button>
+                        </div>
+                    </div>
+                    <div id="chart-mant-tendencia" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Por Estado</h5>
+                    <div id="chart-mant-estado" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-warning bg-opacity-10 border-start border-warning border-4">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="ti ti-alert-circle text-warning"></i> Mantenimientos Esperando Repuestos
+                        <span class="badge bg-warning text-dark ms-2">5 activos</span>
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle bg-white">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="80">ID</th>
+                                    <th>Equipo</th>
+                                    <th>Oficina</th>
+                                    <th>Tipo Mant.</th>
+                                    <th>Problema Reportado</th>
+                                    <th>Repuestos Requeridos</th>
+                                    <th>Costo</th>
+                                    <th>Estado Compra</th>
+                                    <th>Técnico</th>
+                                    <th>Días</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-089</span></td>
+                                    <td>
+                                        <strong>Impresora Canon G3110</strong><br>
+                                        <small class="text-muted">ACT-00234</small>
+                                    </td>
+                                    <td>Biblioteca</td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td>Cabezal dañado, pérdida de calidad</td>
+                                    <td>
+                                        <small>
+                                            • Cabezal Canon G3110 (x1)<br>
+                                            • Kit tintas CMYK (x1)<br>
+                                            • Cable USB tipo B (x1)
+                                        </small>
+                                    </td>
+                                    <td class="fw-bold">S/. 850</td>
+                                    <td><span class="badge bg-warning text-dark">Cotizando</span></td>
+                                    <td>José Rojas<br><small class="text-muted">Esp. Impresoras</small></td>
+                                    <td><span class="badge bg-danger">12 días</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-091</span></td>
+                                    <td>
+                                        <strong>Laptop HP ProBook 450</strong><br>
+                                        <small class="text-muted">ACT-00156</small>
+                                    </td>
+                                    <td>Secretaría Académica</td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td>Ampliación de RAM solicitada</td>
+                                    <td>
+                                        <small>
+                                            • Módulo RAM DDR4 16GB (x1)<br>
+                                            • Pasta térmica Arctic MX-4 (x1)
+                                        </small>
+                                    </td>
+                                    <td class="fw-bold">S/. 420</td>
+                                    <td><span class="badge bg-primary">Aprobado</span></td>
+                                    <td>Carlos Díaz<br><small class="text-muted">Esp. Hardware</small></td>
+                                    <td><span class="badge bg-warning text-dark">5 días</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-094</span></td>
+                                    <td>
+                                        <strong>Switch Cisco SG300-28</strong><br>
+                                        <small class="text-muted">ACT-00087</small>
+                                    </td>
+                                    <td>Centro de Cómputo</td>
+                                    <td><span class="badge bg-danger">Correctivo Urgente</span></td>
+                                    <td>Puerto Ethernet 24 no funcional</td>
+                                    <td>
+                                        <small>
+                                            • Módulo SFP 1GB (x2)<br>
+                                            • Cable red Cat6 5m (x3)
+                                        </small>
+                                    </td>
+                                    <td class="fw-bold">S/. 680</td>
+                                    <td><span class="badge bg-success">Comprado</span></td>
+                                    <td>Luis Meza<br><small class="text-muted">Esp. Redes</small></td>
+                                    <td><span class="badge bg-success">2 días</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-096</span></td>
+                                    <td>
+                                        <strong>PC Dell OptiPlex 7090</strong><br>
+                                        <small class="text-muted">ACT-00201</small>
+                                    </td>
+                                    <td>Administración</td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td>Fuente intermitente, reinicios aleatorios</td>
+                                    <td>
+                                        <small>
+                                            • Fuente 650W 80+ Bronze (x1)<br>
+                                            • Cable de poder (x1)
+                                        </small>
+                                    </td>
+                                    <td class="fw-bold">S/. 380</td>
+                                    <td><span class="badge bg-warning text-dark">Cotizando</span></td>
+                                    <td>Miguel Torres<br><small class="text-muted">Esp. Hardware</small></td>
+                                    <td><span class="badge bg-danger">8 días</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-098</span></td>
+                                    <td>
+                                        <strong>Servidor HP ProLiant DL380</strong><br>
+                                        <small class="text-muted">ACT-00012</small>
+                                    </td>
+                                    <td>TI - Datacenter</td>
+                                    <td><span class="badge bg-danger">Crítico</span></td>
+                                    <td>RAID degradado, disco con error SMART</td>
+                                    <td>
+                                        <small>
+                                            • Disco SAS 2TB Enterprise (x2)<br>
+                                            • Caddy HP Gen10 (x2)
+                                        </small>
+                                    </td>
+                                    <td class="fw-bold text-danger">S/. 1,120</td>
+                                    <td><span class="badge bg-primary">Aprobado</span></td>
+                                    <td>Roberto Salazar<br><small class="text-muted">Esp. Servidores</small></td>
+                                    <td><span class="badge bg-danger">3 días</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="mant-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Detalle Completo de Mantenimientos</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-mantenimientos">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>F. Programada</th>
+                                    <th>Equipo</th>
+                                    <th>Oficina</th>
+                                    <th>Tipo</th>
+                                    <th>Problema / Descripción</th>
+                                    <th>Estado</th>
+                                    <th>Repuestos</th>
+                                    <th>Técnico</th>
+                                    <th>Tiempo Inact.</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-101</span></td>
+                                    <td>2025-11-20</td>
+                                    <td>
+                                        <strong>Laptop Lenovo T14</strong><br>
+                                        <small class="text-muted">ACT-00123 · i5 12ª · 16GB RAM</small>
+                                    </td>
+                                    <td>TI</td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td>Limpieza interna, actualización BIOS v2.8</td>
+                                    <td><span class="badge bg-success">Completado</span></td>
+                                    <td><span class="badge bg-secondary">No requiere</span></td>
+                                    <td>Carlos Díaz</td>
+                                    <td><span class="text-success">2h 15min</span></td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td><span class="badge bg-secondary">M-089</span></td>
+                                    <td>2025-11-22</td>
+                                    <td>
+                                        <strong>Impresora Canon G3110</strong><br>
+                                        <small class="text-muted">ACT-00234 · Multifuncional</small>
+                                    </td>
+                                    <td>Biblioteca</td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td>Cambio de cabezal dañado</td>
+                                    <td><span class="badge bg-warning text-dark">Esperando repuestos</span></td>
+                                    <td><span class="badge bg-warning text-dark">S/. 850 - Cotizando</span></td>
+                                    <td>José Rojas</td>
+                                    <td><span class="text-danger fw-bold">12 días</span></td>
+                                    <td>Ana Torres</td>
+                                </tr>
+                                <tr class="table-info">
+                                    <td><span class="badge bg-secondary">M-095</span></td>
+                                    <td>2025-11-18</td>
+                                    <td>
+                                        <strong>Switch Cisco SG300-28</strong><br>
+                                        <small class="text-muted">ACT-00087 · 28 puertos · Capa 3</small>
+                                    </td>
+                                    <td>Centro de Cómputo</td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td>Limpieza puertos, verificación logs, actualización firmware</td>
+                                    <td><span class="badge bg-info">En proceso</span></td>
+                                    <td><span class="badge bg-secondary">No requiere</span></td>
+                                    <td>Luis Meza</td>
+                                    <td><span class="text-warning">4h 30min</span></td>
+                                    <td>Roberto Salazar</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-087</span></td>
+                                    <td>2025-11-15</td>
+                                    <td>
+                                        <strong>PC HP ProDesk 600</strong><br>
+                                        <small class="text-muted">ACT-00456 · i3 10ª · 8GB RAM</small>
+                                    </td>
+                                    <td>Secretaría Académica</td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td>Reemplazo disco duro fallido por SSD 256GB</td>
+                                    <td><span class="badge bg-success">Completado</span></td>
+                                    <td><span class="badge bg-success">S/. 180 - Comprado</span></td>
+                                    <td>Miguel Torres</td>
+                                    <td><span class="text-success">1 día</span></td>
+                                    <td>María López</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">M-103</span></td>
+                                    <td>2025-11-25</td>
+                                    <td>
+                                        <strong>Laptop Dell Latitude 5420</strong><br>
+                                        <small class="text-muted">ACT-00189 · i7 11ª · 32GB RAM</small>
+                                    </td>
+                                    <td>Dirección Académica</td>
+                                    <td><span class="badge bg-success">Preventivo</span></td>
+                                    <td>Mantenimiento trimestral programado</td>
+                                    <td><span class="badge bg-primary">Programado</span></td>
+                                    <td><span class="badge bg-secondary">No requiere</span></td>
+                                    <td>Carlos Díaz</td>
+                                    <td>-</td>
+                                    <td>Dr. Fernando Silva</td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td><span class="badge bg-secondary">M-098</span></td>
+                                    <td>2025-11-19</td>
+                                    <td>
+                                        <strong>Servidor HP ProLiant DL380 G10</strong><br>
+                                        <small class="text-muted">ACT-00012 · Xeon Silver · 64GB RAM</small>
+                                    </td>
+                                    <td>TI - Datacenter</td>
+                                    <td><span class="badge bg-danger">Crítico</span></td>
+                                    <td>Reemplazo discos RAID degradado</td>
+                                    <td><span class="badge bg-warning text-dark">Esperando repuestos</span></td>
+                                    <td><span class="badge bg-primary">S/. 1,120 - Aprobado</span></td>
+                                    <td>Roberto Salazar</td>
+                                    <td><span class="text-danger fw-bold">3 días</span></td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr class="table-info">
+                                    <td><span class="badge bg-secondary">M-100</span></td>
+                                    <td>2025-11-17</td>
+                                    <td>
+                                        <strong>Router MikroTik RB4011</strong><br>
+                                        <small class="text-muted">ACT-00078 · 10 puertos Gigabit</small>
+                                    </td>
+                                    <td>Centro de Cómputo</td>
+                                    <td><span class="badge bg-info">Correctivo</span></td>
+                                    <td>Configuración VLAN, optimización QoS</td>
+                                    <td><span class="badge bg-info">En proceso</span></td>
+                                    <td><span class="badge bg-secondary">No requiere</span></td>
+                                    <td>Luis Meza</td>
+                                    <td><span class="text-warning">6h 00min</span></td>
+                                    <td>Roberto Salazar</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var tendencia = new ApexCharts(document.querySelector('#chart-mant-tendencia'), {
+                    chart: { 
+                        type: 'area', 
+                        height: 300, 
+                        toolbar: { show: false },
+                        zoom: { enabled: false }
+                    },
+                    series: [
+                        { name: 'Programados', data: [5, 8, 6, 9, 7, 10, 8, 12, 11, 9, 14, 18] },
+                        { name: 'Completados', data: [3, 6, 5, 7, 6, 8, 7, 9, 11, 8, 13, 24] },
+                        { name: 'En proceso', data: [2, 2, 3, 4, 3, 5, 4, 6, 7, 5, 8, 11] },
+                        { name: 'Esperando rep.', data: [1, 1, 2, 1, 2, 3, 2, 3, 4, 3, 4, 5] }
+                    ],
+                    xaxis: { 
+                        categories: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12']
+                    },
+                    dataLabels: { enabled: false },
+                    stroke: { curve: 'smooth', width: 2 },
+                    colors: ['#5D87FF', '#49BEFF', '#FFAE1F', '#FA896B'],
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.6,
+                            opacityTo: 0.1,
+                            stops: [0, 100]
+                        }
+                    },
+                    legend: { position: 'top', horizontalAlign: 'left' },
+                    grid: { borderColor: '#e7e7e7' }
+                });
+                tendencia.render();
+
+                var estado = new ApexCharts(document.querySelector('#chart-mant-estado'), {
+                    chart: { type: 'donut', height: 300 },
+                    series: [24, 18, 11, 5],
+                    labels: ['Completados', 'Programados', 'En proceso', 'Esperando rep.'],
+                    colors: ['#49BEFF', '#5D87FF', '#FFAE1F', '#FA896B'],
+                    legend: { position: 'bottom' },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
+                                    show: true,
+                                    name: { show: true, fontSize: '14px' },
+                                    value: { show: true, fontSize: '22px', fontWeight: 'bold' },
+                                    total: {
+                                        show: true,
+                                        label: 'Total',
+                                        fontSize: '14px',
+                                        color: '#666',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => a + b, 0)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    dataLabels: { enabled: true, style: { fontSize: '12px' } }
+                });
+                estado.render();
+            }
+
+            function maskSecret(s) {
+                var parts = s.split('-');
+                return parts.map(function (p) { return '•'.repeat(p.length); }).join('-');
+            }
+
+            document.querySelectorAll('.secret').forEach(function (el) {
+                var s = el.getAttribute('data-secret');
+                if (!s) return;
+                el.textContent = maskSecret(s);
+                el.setAttribute('data-hidden', 'true');
+            });
+
+            document.querySelectorAll('.toggle-secret').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var span = this.previousElementSibling;
+                    if (!span) return;
+                    var hidden = span.getAttribute('data-hidden') !== 'false';
+                    var secret = span.getAttribute('data-secret');
+                    if (!secret) return;
+                    if (hidden) {
+                        span.textContent = secret;
+                        span.setAttribute('data-hidden', 'false');
+                        this.innerHTML = '<i class="ti ti-eye-off"></i>';
+                    } else {
+                        span.textContent = maskSecret(secret);
+                        span.setAttribute('data-hidden', 'true');
+                        this.innerHTML = '<i class="ti ti-eye"></i>';
+                    }
+                });
+            });
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-mant-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-mantenimientos', 'mantenimientos.csv');
+            });
+            document.getElementById('btn-mant-export-pdf')?.addEventListener('click', function () {
+                printSection('#mant-tabla-section');
+            });
+            document.getElementById('btn-mant-limpiar')?.addEventListener('click', function () {
+                document.getElementById('filtro-mant-estado').value = '';
+                document.getElementById('filtro-mant-tipo').value = '';
+                document.getElementById('filtro-mant-desde').value = '';
+                document.getElementById('filtro-mant-hasta').value = '';
+            });
+        });
+    </script>
+</body>
+
+</html>

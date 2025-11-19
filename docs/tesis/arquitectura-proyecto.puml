@@ -1,0 +1,91 @@
+@startuml Arquitectura_Proyecto
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Public Sans"
+skinparam DefaultFontSize 14
+skinparam FontColor #0F172A
+skinparam RoundCorner 12
+skinparam Shadowing false
+skinparam ArrowColor #1D4ED8
+skinparam ArrowThickness 2
+skinparam linetype ortho
+skinparam componentStyle rectangle
+top to bottom direction
+scale 1.4
+title Arquitectura del Proyecto (Modelo de 3 Capas)
+
+rectangle "CLIENTE (NAVEGADOR WEB)\nChrome 120+ / Firefox 121+ / Edge 120+ / Safari 17+" as Cliente
+
+rectangle "CAPA DE PRESENTACIÓN (Vista + Controlador)\nApache Tomcat 10.1.x Embebido" as Presentacion {
+  rectangle "SUBCAPA: Controladores Spring MVC" as SubCtrl {
+    component "EquipoController" as CEquipo
+    component "LicenciaController" as CLicencia
+    component "MantenimientoController" as CMant
+    component "UsuarioController" as CUsuario
+    component "ReporteController" as CReporte
+    component "AuthController" as CAuth
+    CEquipo -[hidden]-> CLicencia
+    CLicencia -[hidden]-> CMant
+    CMant -[hidden]-> CUsuario
+    CUsuario -[hidden]-> CReporte
+    CReporte -[hidden]-> CAuth
+  }
+
+  rectangle "SUBCAPA: Plantillas Thymeleaf + Bootstrap\nVistas HTML dinámicas con componentes responsivos" as SubView
+  rectangle "SUBCAPA: Seguridad (Spring Security + JWT)\nFiltros de autenticación y autorización por roles" as SubSec
+  SubCtrl -[hidden]-> SubView
+  SubView -[hidden]-> SubSec
+}
+
+rectangle "CAPA DE LÓGICA DE NEGOCIO (Servicios)\nSpring Boot 3.2.x" as Negocio {
+  rectangle "Servicios de Dominio Implementados" as SubSvc {
+    component "EquipoService Impl" as SEquipo
+    component "LicenciaService Impl" as SLicencia
+    component "MantenimientoServiceImpl" as SMant
+    component "UsuarioService Impl" as SUsuario
+    component "ReporteService Impl" as SReporte
+    component "AsignacionSvc Impl" as SAsignacion
+    SEquipo -[hidden]-> SLicencia
+    SLicencia -[hidden]-> SMant
+    SMant -[hidden]-> SUsuario
+    SUsuario -[hidden]-> SReporte
+    SReporte -[hidden]-> SAsignacion
+  }
+
+  rectangle "Gestión Transaccional (@Transactional)\nValidación de Reglas de Negocio (Bean Validation)" as SubTxVal
+  SubSvc -[hidden]-> SubTxVal
+}
+
+rectangle "CAPA DE ACCESO A DATOS (Persistencia)\nSpring Data JPA 3.2.x + Hibernate 6.4.x" as Datos {
+  rectangle "Repositorios JPA" as SubRepos {
+    component "EquipoRepository" as REquipo
+    component "LicenciaRepo" as RLicencia
+    component "MantenimientoRepo" as RMant
+    component "UsuarioRepo" as RUsuario
+    component "ActivoRepository" as RActivo
+    component "OficinaRepo" as ROficina
+    REquipo -[hidden]-> RLicencia
+    RLicencia -[hidden]-> RMant
+    RMant -[hidden]-> RUsuario
+    RUsuario -[hidden]-> RActivo
+    RActivo -[hidden]-> ROficina
+  }
+
+  rectangle "Entidades JPA (@Entity)\nMapeo Objeto-Relacional (ORM) automático por Hibernate" as SubEntities
+  rectangle "Consultas JPQL y SQL Nativas Personalizadas" as SubQueries
+  SubRepos -[hidden]-> SubEntities
+  SubEntities -[hidden]-> SubQueries
+}
+
+database "BASE DE DATOS RELACIONAL\nMySQL Server 8.0.36 (XAMPP)" as DB
+
+Cliente -down-> Presentacion : HTTP/HTTPS (Peticiones GET/POST)
+Presentacion -down-> Negocio : Invocación de métodos de servicio
+Negocio -down-> Datos : Llamadas a repositorios
+Datos -down-> DB : JDBC / SQL
+
+Cliente -[hidden]-> Presentacion
+Presentacion -[hidden]-> Negocio
+Negocio -[hidden]-> Datos
+Datos -[hidden]-> DB
+
+@enduml

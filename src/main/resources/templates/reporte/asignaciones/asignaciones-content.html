@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-building"></i> Oficinas</h4>
+                            <small class="text-muted">Activos tecnológicos asignados por oficina y responsables</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Área</label>
+                            <select class="form-select form-select-sm" id="asg-area">
+                                <option value="">Todas</option>
+                                <option>TI</option>
+                                <option>Secretaría Académica</option>
+                                <option>Administración</option>
+                                <option>Biblioteca</option>
+                                <option>Centro de Cómputo</option>
+                            </select>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-asg-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-asg-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Distribución de Activos por Oficina</h5>
+                    <div id="chart-asg-area" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Estado General</h5>
+                    <div id="chart-asg-estado" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Detalle Completo por Oficina</h5>
+                    
+                    <div class="accordion" id="acordeonOficinas">
+                        <div class="accordion-item border mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#oficinaT">
+                                    <i class="ti ti-building text-primary me-2"></i>
+                                    <strong>TI - Tecnologías de Información</strong>
+                                    <span class="badge bg-primary ms-auto me-2">28 activos</span>
+                                </button>
+                            </h2>
+                            <div id="oficinaT" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary"><i class="ti ti-users"></i> Responsables</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="ti ti-user-check text-success"></i> <strong>Juan Pérez</strong> - Jefe de TI (Principal)</li>
+                                                <li><i class="ti ti-user"></i> Carlos Díaz - Técnico Especialista</li>
+                                                <li><i class="ti ti-user"></i> Roberto Salazar - Administrador Servidores</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-success"><i class="ti ti-device-desktop"></i> Equipos (8)</h6>
+                                            <small>
+                                                • <strong>ACT-00123</strong> Lenovo T14 · i5 12ª · 16GB · 512GB SSD<br>
+                                                • <strong>ACT-00456</strong> HP ProDesk 600 · i3 10ª · 8GB · 1TB HDD<br>
+                                                • <strong>ACT-00012</strong> Servidor HP ProLiant DL380 G10 · Xeon · 64GB<br>
+                                                • <strong>ACT-00078</strong> Router MikroTik RB4011 · 10 puertos<br>
+                                                • <strong>ACT-00089</strong> Switch Cisco SG300-28 · Layer 3<br>
+                                                • <strong>ACT-00102</strong> NAS Synology DS920+ · 4 bahías<br>
+                                                • <strong>ACT-00115</strong> UPS APC Smart-UPS 2200VA<br>
+                                                • <strong>ACT-00128</strong> Laptop Dell Latitude 7420 · i7 · 16GB
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-info"><i class="ti ti-key"></i> Licencias (12)</h6>
+                                            <small>
+                                                • Office 365 Business (5 licencias activas)<br>
+                                                • Antivirus ESET Endpoint (3 licencias)<br>
+                                                • Adobe Creative Cloud (1 licencia)<br>
+                                                • SQL Server 2022 Standard (2 licencias)<br>
+                                                • Windows Server 2022 (1 licencia)
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-warning"><i class="ti ti-app-window"></i> Aplicativos (8)</h6>
+                                            <small>
+                                                • <strong>Sistema Académico</strong> <span class="badge bg-success">Activo</span><br>
+                                                  Servidor: srv-app-01 (172.16.10.5:8080)<br>
+                                                  APIs: SUNEDU, RENIEC · Auth: OAuth2/JWT<br><br>
+                                                • <strong>Gestión de Inventarios</strong> <span class="badge bg-warning">En desarrollo</span><br>
+                                                  Servidor: srv-inv-02 (172.16.10.9:8080)<br>
+                                                  APIs: API Patrimonio, Email SMTP · Auth: API Key
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#oficinaSecretaria">
+                                    <i class="ti ti-building text-info me-2"></i>
+                                    <strong>Secretaría Académica</strong>
+                                    <span class="badge bg-info ms-auto me-2">14 activos</span>
+                                </button>
+                            </h2>
+                            <div id="oficinaSecretaria" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary"><i class="ti ti-users"></i> Responsables</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="ti ti-user-check text-success"></i> <strong>María López</strong> - Secretaria Académica (Principal)</li>
+                                                <li><i class="ti ti-user"></i> Ana Torres - Asistente Académica</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-success"><i class="ti ti-device-desktop"></i> Equipos (5)</h6>
+                                            <small>
+                                                • <strong>ACT-00156</strong> HP ProBook 450 G8 · i5 11ª · 8GB · 256GB SSD<br>
+                                                • <strong>ACT-00201</strong> Dell OptiPlex 7090 · i3 10ª · 8GB · 500GB HDD<br>
+                                                • <strong>ACT-00213</strong> Impresora HP LaserJet Pro M404dn<br>
+                                                • <strong>ACT-00227</strong> Scanner Canon DR-C225 II<br>
+                                                • <strong>ACT-00241</strong> PC Lenovo ThinkCentre M720q · i5 · 8GB
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-info"><i class="ti ti-key"></i> Licencias (7)</h6>
+                                            <small>
+                                                • Antivirus ESET Endpoint (5 licencias, 1 vencida)<br>
+                                                • Windows 11 Pro (2 licencias, 1 vencida)<br>
+                                                • Office 365 (2 licencias activas)
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-warning"><i class="ti ti-app-window"></i> Aplicativos (2)</h6>
+                                            <small>
+                                                • <strong>Sistema Académico</strong> <span class="badge bg-success">Activo</span><br>
+                                                  Acceso: Cliente web<br><br>
+                                                • <strong>Gestión de Inventarios</strong> <span class="badge bg-success">Activo</span><br>
+                                                  Acceso: Cliente web
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#oficinaAdmin">
+                                    <i class="ti ti-building text-success me-2"></i>
+                                    <strong>Administración</strong>
+                                    <span class="badge bg-success ms-auto me-2">5 activos</span>
+                                </button>
+                            </h2>
+                            <div id="oficinaAdmin" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary"><i class="ti ti-users"></i> Responsables</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="ti ti-user-check text-success"></i> <strong>Dr. Fernando Silva</strong> - Director Administrativo (Principal)</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-success"><i class="ti ti-device-desktop"></i> Equipos (3)</h6>
+                                            <small>
+                                                • <strong>ACT-00789</strong> Dell Latitude 5420 · i7 11ª · 32GB · 1TB SSD (Baja)<br>
+                                                • <strong>ACT-00801</strong> PC HP EliteDesk 800 · i5 · 16GB<br>
+                                                • <strong>ACT-00815</strong> Impresora HP OfficeJet Pro 9025e
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-info"><i class="ti ti-key"></i> Licencias (2)</h6>
+                                            <small>
+                                                • Microsoft Office Professional (1 licencia)<br>
+                                                • Windows 11 Pro (1 licencia)
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-warning"><i class="ti ti-app-window"></i> Aplicativos (0)</h6>
+                                            <small class="text-muted">
+                                                Sin aplicativos propios asignados
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#oficinaBiblio">
+                                    <i class="ti ti-building text-warning me-2"></i>
+                                    <strong>Biblioteca</strong>
+                                    <span class="badge bg-warning text-dark ms-auto me-2">11 activos</span>
+                                </button>
+                            </h2>
+                            <div id="oficinaBiblio" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary"><i class="ti ti-users"></i> Responsables</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="ti ti-user-check text-success"></i> <strong>Ana Torres</strong> - Jefa de Biblioteca (Principal)</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-success"><i class="ti ti-device-desktop"></i> Equipos (5)</h6>
+                                            <small>
+                                                • <strong>ACT-00234</strong> Canon G3110 Multifuncional (En mantenimiento)<br>
+                                                • <strong>ACT-00248</strong> PC HP Pavilion · i3 · 8GB<br>
+                                                • <strong>ACT-00262</strong> Tablet Samsung Galaxy Tab A8<br>
+                                                • <strong>ACT-00276</strong> Lector código barras Honeywell<br>
+                                                • <strong>ACT-00290</strong> PC Lenovo V530s · i5 · 8GB
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-info"><i class="ti ti-key"></i> Licencias (5)</h6>
+                                            <small>
+                                                • Windows 11 Pro (1 licencia, vencida)<br>
+                                                • Antivirus ESET (4 licencias activas)
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-warning"><i class="ti ti-app-window"></i> Aplicativos (1)</h6>
+                                            <small>
+                                                • <strong>Consulta Bibliográfica</strong> <span class="badge bg-success">Activo</span><br>
+                                                  Servidor: srv-biblio-03 (172.16.10.12:8080)<br>
+                                                  APIs: Scopus, Google Scholar · Auth: Basic Auth
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item border">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#oficinaCentro">
+                                    <i class="ti ti-building text-danger me-2"></i>
+                                    <strong>Centro de Cómputo</strong>
+                                    <span class="badge bg-danger ms-auto me-2">13 activos</span>
+                                </button>
+                            </h2>
+                            <div id="oficinaCentro" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary"><i class="ti ti-users"></i> Responsables</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="ti ti-user-check text-success"></i> <strong>Roberto Salazar</strong> - Coordinador (Principal)</li>
+                                                <li><i class="ti ti-user"></i> Luis Meza - Técnico de Redes</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-success"><i class="ti ti-device-desktop"></i> Equipos (10)</h6>
+                                            <small>
+                                                • <strong>ACT-00087</strong> Switch Cisco SG300-28 · Layer 3<br>
+                                                • <strong>ACT-00078</strong> Router MikroTik RB4011<br>
+                                                • <strong>ACT-00304</strong> Switch TP-Link TL-SG1024DE · 24 puertos<br>
+                                                • <strong>ACT-00318</strong> Access Point Ubiquiti UAP-AC-PRO (x3)<br>
+                                                • <strong>ACT-00332</strong> Firewall pfSense SG-3100<br>
+                                                • <strong>ACT-00346</strong> Servidor Dell PowerEdge R440<br>
+                                                • <strong>ACT-00360</strong> UPS Forza FDC-3001T 3000VA<br>
+                                                • <strong>ACT-00374</strong> Patch Panel Cat6 48 puertos
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-info"><i class="ti ti-key"></i> Licencias (3)</h6>
+                                            <small>
+                                                • Antivirus ESET (3 licencias activas)
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-warning"><i class="ti ti-app-window"></i> Aplicativos (0)</h6>
+                                            <small>
+                                                • Acceso a todos los sistemas (gestión de red)
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="asg-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Tabla de Asignaciones</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-asignaciones">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Oficina</th>
+                                    <th>Tipo</th>
+                                    <th>Código</th>
+                                    <th>Activo</th>
+                                    <th>Detalle</th>
+                                    <th>Estado</th>
+                                    <th>Responsable</th>
+                                    <th>F. Asignación</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Secretaría Académica</td>
+                                    <td><span class="badge bg-info">Equipo</span></td>
+                                    <td><span class="badge bg-secondary">ACT-00456</span></td>
+                                    <td><strong>PC HP ProDesk 600</strong></td>
+                                    <td><small>i3 10ª · 8GB RAM · 1TB HDD · LAN</small></td>
+                                    <td><span class="badge bg-success">Asignado</span></td>
+                                    <td>María López</td>
+                                    <td>2025-10-12</td>
+                                </tr>
+                                <tr>
+                                    <td>TI</td>
+                                    <td><span class="badge bg-info">Equipo</span></td>
+                                    <td><span class="badge bg-secondary">ACT-00123</span></td>
+                                    <td><strong>Laptop Lenovo T14</strong></td>
+                                    <td><small>i5 12ª · 16GB RAM · 512GB SSD · WiFi 6</small></td>
+                                    <td><span class="badge bg-success">Asignado</span></td>
+                                    <td>Juan Pérez</td>
+                                    <td>2025-09-21</td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td>Biblioteca</td>
+                                    <td><span class="badge bg-info">Equipo</span></td>
+                                    <td><span class="badge bg-secondary">ACT-00234</span></td>
+                                    <td><strong>Impresora Canon G3110</strong></td>
+                                    <td><small>Multifuncional · Tinta continua</small></td>
+                                    <td><span class="badge bg-warning">Mantenimiento</span></td>
+                                    <td>Ana Torres</td>
+                                    <td>2025-08-03</td>
+                                </tr>
+                                <tr>
+                                    <td>TI</td>
+                                    <td><span class="badge bg-success">Licencia</span></td>
+                                    <td>-</td>
+                                    <td><strong>Office 365 Business</strong></td>
+                                    <td><small>5 licencias · Vence 2026-03-10</small></td>
+                                    <td><span class="badge bg-primary">Vigente</span></td>
+                                    <td>Juan Pérez</td>
+                                    <td>2025-07-18</td>
+                                </tr>
+                                <tr>
+                                    <td>Secretaría Académica</td>
+                                    <td><span class="badge bg-warning">Aplicativo</span></td>
+                                    <td>-</td>
+                                    <td><strong>Gestión de Inventarios</strong></td>
+                                    <td><small>srv-inv-02 (172.16.10.9:8080)</small></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>María López</td>
+                                    <td>2025-06-22</td>
+                                </tr>
+                                <tr>
+                                    <td>TI</td>
+                                    <td><span class="badge bg-warning">Aplicativo</span></td>
+                                    <td>-</td>
+                                    <td><strong>Sistema Académico</strong></td>
+                                    <td><small>srv-app-01 (172.16.10.5:8080) · APIs: SUNEDU, RENIEC</small></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>Juan Pérez</td>
+                                    <td>2025-05-10</td>
+                                </tr>
+                                <tr>
+                                    <td>Biblioteca</td>
+                                    <td><span class="badge bg-warning">Aplicativo</span></td>
+                                    <td>-</td>
+                                    <td><strong>Consulta Bibliográfica</strong></td>
+                                    <td><small>srv-biblio-03 (172.16.10.12:8080) · APIs: Scopus, Scholar</small></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>Ana Torres</td>
+                                    <td>2025-04-15</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var area = new ApexCharts(document.querySelector('#chart-asg-area'), {
+                    chart: { type: 'bar', height: 300, toolbar: { show: false } },
+                    series: [
+                        { name: 'Equipos', data: [8, 5, 3, 5, 10] },
+                        { name: 'Licencias', data: [12, 7, 2, 5, 3] },
+                        { name: 'Aplicativos', data: [8, 2, 0, 1, 0] }
+                    ],
+                    xaxis: { categories: ['TI', 'Secretaría', 'Administración', 'Biblioteca', 'Centro Cómp.'] },
+                    colors: ['#5D87FF', '#49BEFF', '#FFAE1F'],
+                    dataLabels: { enabled: false },
+                    legend: { position: 'top' },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                            columnWidth: '70%',
+                            borderRadius: 4
+                        }
+                    }
+                });
+                area.render();
+
+                var estado = new ApexCharts(document.querySelector('#chart-asg-estado'), {
+                    chart: { type: 'donut', height: 300 },
+                    series: [89, 31, 7],
+                    labels: ['Asignado', 'Disponible', 'Mantenimiento'],
+                    colors: ['#5D87FF', '#49BEFF', '#FFAE1F'],
+                    legend: { position: 'bottom' },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: 'Total',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => a + b, 0)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                estado.render();
+            }
+
+            function maskSecret(s) {
+                var parts = s.split('-');
+                return parts.map(function (p) { return '•'.repeat(p.length); }).join('-');
+            }
+
+            document.querySelectorAll('.secret').forEach(function (el) {
+                var s = el.getAttribute('data-secret');
+                if (!s) return;
+                el.textContent = maskSecret(s);
+                el.setAttribute('data-hidden', 'true');
+            });
+
+            document.querySelectorAll('.toggle-secret').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var span = this.previousElementSibling;
+                    if (!span) return;
+                    var hidden = span.getAttribute('data-hidden') !== 'false';
+                    var secret = span.getAttribute('data-secret');
+                    if (!secret) return;
+                    if (hidden) {
+                        span.textContent = secret;
+                        span.setAttribute('data-hidden', 'false');
+                        this.innerHTML = '<i class="ti ti-eye-off"></i>';
+                    } else {
+                        span.textContent = maskSecret(secret);
+                        span.setAttribute('data-hidden', 'true');
+                        this.innerHTML = '<i class="ti ti-eye"></i>';
+                    }
+                });
+            });
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-asg-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-asignaciones', 'asignaciones.csv');
+            });
+            document.getElementById('btn-asg-export-pdf')?.addEventListener('click', function () {
+                printSection('#asg-tabla-section');
+            });
+        });
+    </script>
+</body>
+
+</html>

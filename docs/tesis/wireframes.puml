@@ -1,0 +1,54 @@
+@startuml Wireframes
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Public Sans"
+skinparam DefaultFontSize 14
+skinparam FontColor #0F172A
+skinparam RoundCorner 12
+skinparam Shadowing false
+skinparam ArrowColor #1D4ED8
+skinparam ArrowThickness 2
+skinparam linetype ortho
+skinparam componentStyle rectangle
+top to bottom direction
+scale 1.3
+title Wireframes: Pantallas clave
+
+frame "Login" as FLogin {
+  component "Username: [____________________]" as WLoginU
+  component "Password: [____________________]" as WLoginP
+  component "[ Recuérdame ]" as WLoginR
+  component "[ Iniciar Sesión ]    [ ¿Olvidaste tu contraseña? ]" as WLoginB
+  WLoginU -[hidden]-> WLoginP
+  WLoginP -[hidden]-> WLoginR
+  WLoginR -[hidden]-> WLoginB
+}
+
+frame "Equipos" as FEquipos {
+  component "Buscar: [________________]\nOficina: (lista)   Origen: (lista)   Estado: (lista)   [Reset]" as WEquiposFiltros
+  component "Tabla:\nCódigo | Modelo | Oficina | Estado | Acciones\nEQ-01 | ThinkPad T14 | OGTISE | OPERATIVO | [Ver] [Editar]\nEQ-02 | Dell OptiPlex | OGTISE | EN_REPARACION | [Ver] [Editar]" as WEquiposTabla
+  component "< Paginación >    Tamaño: (10)" as WEquiposPag
+  WEquiposFiltros -[hidden]-> WEquiposTabla
+  WEquiposTabla -[hidden]-> WEquiposPag
+}
+
+frame "Activo" as FActivo {
+  component "Nombre: [________________]\nOrigen: (lista)   Proveedor: (lista)" as WActivoCampos
+  component "Asignaciones:\nOficina | Cantidad | Estado | Fecha | Acciones\nOGTISE | 1 | ASIGNADO | 2025-08-01 | [Devolver]" as WActivoTabla
+  component "[ Guardar ]    [ Cancelar ]" as WActivoBtns
+  WActivoCampos -[hidden]-> WActivoTabla
+  WActivoTabla -[hidden]-> WActivoBtns
+}
+
+frame "Licencias" as FLicencias {
+  component "Aplicativo: (lista)   Clave: [________________]\nCantidad Disponible: [__]   Estado: (ACTIVO | INACTIVO)" as WLicCampos
+  component "Instalaciones:\nEquipo | Estado | Fecha | Acciones\nEQ-01 | INSTALADO | 2025-08-10 | [Desinstalar]" as WLicTabla
+  component "[ Registrar ]    [ Actualizar ]" as WLicBtns
+  WLicCampos -[hidden]-> WLicTabla
+  WLicTabla -[hidden]-> WLicBtns
+}
+
+FLogin -[hidden]-> FEquipos
+FEquipos -[hidden]-> FActivo
+FActivo -[hidden]-> FLicencias
+
+@enduml

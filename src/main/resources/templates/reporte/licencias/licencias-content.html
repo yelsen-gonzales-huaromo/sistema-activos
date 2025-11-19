@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-key"></i> Licencias de Software</h4>
+                            <small class="text-muted">Control de vencimientos, asignaciones y renovaciones</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Tipo</label>
+                            <select class="form-select form-select-sm" id="filtro-lic-tipo">
+                                <option value="">Todos</option>
+                                <option>Office</option>
+                                <option>Antivirus</option>
+                                <option>Sistema Operativo</option>
+                                <option>Diseño Gráfico</option>
+                                <option>Base de Datos</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Estado</label>
+                            <select class="form-select form-select-sm" id="filtro-lic-estado">
+                                <option value="">Todos</option>
+                                <option>Vigente</option>
+                                <option>Por vencer (30 días)</option>
+                                <option>Vencido</option>
+                                <option>Sin asignar</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="btn-lic-aplicar">
+                            <i class="ti ti-filter"></i> Aplicar
+                        </button>
+                        <button class="btn btn-light btn-sm" id="btn-lic-limpiar">
+                            <i class="ti ti-refresh"></i>
+                        </button>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-lic-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-lic-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Licencias Activas</div>
+                            <div class="fs-2 fw-bold text-success mb-1">67</div>
+                            <small class="text-success">43 equipos asignados</small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-check-circle fs-1 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Por Vencer (30 días)</div>
+                            <div class="fs-2 fw-bold text-warning mb-1">12</div>
+                            <small class="text-danger">S/. 8,450 renovación</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-clock-exclamation fs-1 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-danger border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Vencidas</div>
+                            <div class="fs-2 fw-bold text-danger mb-1">5</div>
+                            <small class="text-danger">Acción inmediata requerida</small>
+                        </div>
+                        <div class="bg-danger bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-alert-triangle fs-1 text-danger"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Disponibles</div>
+                            <div class="fs-2 fw-bold text-info mb-1">18</div>
+                            <small class="text-muted">Sin asignar a equipos</small>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-package fs-1 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Vencimientos por Mes (Próximos 12 meses)</h5>
+                    <div id="chart-lic-vencimientos" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Por Categoría</h5>
+                    <div id="chart-lic-tipos" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-danger bg-opacity-10 border-start border-danger border-4">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="ti ti-alert-triangle text-danger"></i> Licencias Vencidas - Acción Urgente
+                        <span class="badge bg-danger ms-2">5 licencias</span>
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle bg-white">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Clave</th>
+                                    <th>Equipos Asignados</th>
+                                    <th>Oficinas</th>
+                                    <th>F. Vencimiento</th>
+                                    <th>Días Vencido</th>
+                                    <th>Estado Renovación</th>
+                                    <th>Costo</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="table-danger">
+                                    <td><strong>Windows 11 Pro</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="XXXXX-XXXXX-XXXXX-XXXXX"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • ACT-00189 (Dell Latitude)<br>
+                                            • ACT-00201 (HP ProDesk)
+                                        </small>
+                                    </td>
+                                    <td>Biblioteca · Administración</td>
+                                    <td>2024-10-30</td>
+                                    <td><span class="badge bg-danger">19 días</span></td>
+                                    <td><span class="badge bg-warning text-dark">Cotizando</span></td>
+                                    <td class="fw-bold">S/. 1,200</td>
+                                    <td>Ana Torres</td>
+                                </tr>
+                                <tr class="table-danger">
+                                    <td><strong>Antivirus ESET Endpoint</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="AAAA-BBBB-CCCC-DDDD"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti 
+ti-eye"></i></button>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • ACT-00156 (HP ProBook)<br>
+                                            • ACT-00234 (Canon G3110)<br>
+                                            • ACT-00087 (Switch Cisco)
+                                        </small>
+                                    </td>
+                                    <td>Secretaría Académica · Biblioteca · Centro Cómputo</td>
+                                    <td>2024-11-05</td>
+                                    <td><span class="badge bg-danger">13 días</span></td>
+                                    <td><span class="badge bg-primary">En proceso compra</span></td>
+                                    <td class="fw-bold">S/. 850</td>
+                                    <td>María López</td>
+                                </tr>
+                                <tr class="table-danger">
+                                    <td><strong>Adobe Creative Cloud</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="1111-2222-3333-4444"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • ACT-00123 (Lenovo T14)
+                                        </small>
+                                    </td>
+                                    <td>TI - Diseño</td>
+                                    <td>2024-11-10</td>
+                                    <td><span class="badge bg-danger">8 días</span></td>
+                                    <td><span class="badge bg-success">Aprobado</span></td>
+                                    <td class="fw-bold">S/. 2,400</td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-warning bg-opacity-10 border-start border-warning border-4">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="ti ti-clock-alert text-warning"></i> Licencias Por Vencer (Próximos 30 días)
+                        <span class="badge bg-warning text-dark ms-2">12 licencias</span>
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle bg-white">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Equipos Asignados</th>
+                                    <th>Oficinas</th>
+                                    <th>F. Vencimiento</th>
+                                    <th>Días Restantes</th>
+                                    <th>Estado</th>
+                                    <th>Costo Renovación</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Office 365 Business</strong></td>
+                                    <td>
+                                        <small>
+                                            5 equipos asignados<br>
+                                            (ACT-00123, ACT-00156, ACT-00189, ACT-00201, ACT-00456)
+                                        </small>
+                                    </td>
+                                    <td>TI · Secretaría · Administración</td>
+                                    <td>2025-12-15</td>
+                                    <td><span class="badge bg-warning text-dark">27 días</span></td>
+                                    <td><span class="badge bg-info">Vigente</span></td>
+                                    <td class="fw-bold">S/. 3,200</td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Kaspersky Endpoint Security</strong></td>
+                                    <td>
+                                        <small>
+                                            8 equipos asignados
+                                        </small>
+                                    </td>
+                                    <td>Múltiples oficinas</td>
+                                    <td>2025-12-20</td>
+                                    <td><span class="badge bg-warning text-dark">22 días</span></td>
+                                    <td><span class="badge bg-info">Vigente</span></td>
+                                    <td class="fw-bold">S/. 1,800</td>
+                                    <td>María López</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>AutoCAD 2024</strong></td>
+                                    <td>
+                                        <small>
+                                            2 equipos asignados<br>
+                                            (ACT-00189, ACT-00201)
+                                        </small>
+                                    </td>
+                                    <td>Ingeniería · Arquitectura</td>
+                                    <td>2025-12-08</td>
+                                    <td><span class="badge bg-danger">20 días</span></td>
+                                    <td><span class="badge bg-info">Vigente</span></td>
+                                    <td class="fw-bold">S/. 2,800</td>
+                                    <td>Dr. Fernando Silva</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="lic-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Registro Completo de Licencias</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-licencias">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Clave Licencia</th>
+                                    <th>Tipo</th>
+                                    <th>Cantidad Total</th>
+                                    <th>Asignadas</th>
+                                    <th>Disponibles</th>
+                                    <th>Equipos / Oficinas</th>
+                                    <th>Vencimiento</th>
+                                    <th>Estado</th>
+                                    <th>Renovación</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Office 365 Business</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="XXXX-YYYY-ZZZZ-WWWW"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Office</span></td>
+                                    <td class="text-center">10</td>
+                                    <td class="text-center">5</td>
+                                    <td class="text-center"><span class="badge bg-success">5</span></td>
+                                    <td>
+                                        <small>
+                                            • TI (2 equipos)<br>
+                                            • Secretaría (2)<br>
+                                            • Administración (1)
+                                        </small>
+                                    </td>
+                                    <td>2026-03-10</td>
+                                    <td><span class="badge bg-success">Vigente</span></td>
+                                    <td><span class="badge bg-secondary">No requerida</span></td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr class="table-danger">
+                                    <td><strong>Antivirus ESET Endpoint</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="AAAA-BBBB-CCCC-DDDD"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Antivirus</span></td>
+                                    <td class="text-center">15</td>
+                                    <td class="text-center">12</td>
+                                    <td class="text-center"><span class="badge bg-success">3</span></td>
+                                    <td>
+                                        <small>
+                                            • Secretaría (5)<br>
+                                            • Biblioteca (4)<br>
+                                            • Centro Cómputo (3)
+                                        </small>
+                                    </td>
+                                    <td>2024-11-05</td>
+                                    <td><span class="badge bg-danger">Vencido</span></td>
+                                    <td><span class="badge bg-primary">En proceso</span></td>
+                                    <td>María López</td>
+                                </tr>
+                                <tr class="table-danger">
+                                    <td><strong>Windows 11 Pro</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="1111-2222-3333-4444"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">SO</span></td>
+                                    <td class="text-center">5</td>
+                                    <td class="text-center">2</td>
+                                    <td class="text-center"><span class="badge bg-success">3</span></td>
+                                    <td>
+                                        <small>
+                                            • Biblioteca (1)<br>
+                                            • Administración (1)
+                                        </small>
+                                    </td>
+                                    <td>2024-10-30</td>
+                                    <td><span class="badge bg-danger">Vencido</span></td>
+                                    <td><span class="badge bg-warning text-dark">Cotizando</span></td>
+                                    <td>Ana Torres</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Adobe Creative Cloud</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="5555-6666-7777-8888"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Diseño</span></td>
+                                    <td class="text-center">3</td>
+                                    <td class="text-center">1</td>
+                                    <td class="text-center"><span class="badge bg-success">2</span></td>
+                                    <td>
+                                        <small>
+                                            • TI - Diseño (1)
+                                        </small>
+                                    </td>
+                                    <td>2026-06-15</td>
+                                    <td><span class="badge bg-success">Vigente</span></td>
+                                    <td><span class="badge bg-secondary">No requerida</span></td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>AutoCAD 2024</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="9999-AAAA-BBBB-CCCC"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Diseño</span></td>
+                                    <td class="text-center">2</td>
+                                    <td class="text-center">2</td>
+                                    <td class="text-center"><span class="badge bg-danger">0</span></td>
+                                    <td>
+                                        <small>
+                                            • Ingeniería (1)<br>
+                                            • Arquitectura (1)
+                                        </small>
+                                    </td>
+                                    <td>2025-12-08</td>
+                                    <td><span class="badge bg-warning text-dark">Por vencer</span></td>
+                                    <td><span class="badge bg-info">Planificada</span></td>
+                                    <td>Dr. Fernando Silva</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>SQL Server 2022 Standard</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="DDDD-EEEE-FFFF-GGGG"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Base Datos</span></td>
+                                    <td class="text-center">4</td>
+                                    <td class="text-center">2</td>
+                                    <td class="text-center"><span class="badge bg-success">2</span></td>
+                                    <td>
+                                        <small>
+                                            • TI - Datacenter (2)
+                                        </small>
+                                    </td>
+                                    <td>2026-08-20</td>
+                                    <td><span class="badge bg-success">Vigente</span></td>
+                                    <td><span class="badge bg-secondary">No requerida</span></td>
+                                    <td>Roberto Salazar</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Kaspersky Endpoint Security</strong></td>
+                                    <td>
+                                        <span class="secret" data-secret="HHHH-IIII-JJJJ-KKKK"></span>
+                                        <button type="button" class="btn btn-sm btn-light toggle-secret"><i class="ti ti-eye"></i></button>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Antivirus</span></td>
+                                    <td class="text-center">20</td>
+                                    <td class="text-center">8</td>
+                                    <td class="text-center"><span class="badge bg-success">12</span></td>
+                                    <td>
+                                        <small>
+                                            • Múltiples oficinas (8)
+                                        </small>
+                                    </td>
+                                    <td>2025-12-20</td>
+                                    <td><span class="badge bg-warning text-dark">Por vencer</span></td>
+                                    <td><span class="badge bg-info">Planificada</span></td>
+                                    <td>María López</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var venc = new ApexCharts(document.querySelector('#chart-lic-vencimientos'), {
+                    chart: { 
+                        type: 'bar', 
+                        height: 300, 
+                        toolbar: { show: false }
+                    },
+                    series: [
+                        { name: 'Vencimientos', data: [5,2,3,4,6,3,2,4,5,1,2,3] }
+                    ],
+                    xaxis: { 
+                        categories: ['Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26','May 26','Jun 26','Jul 26','Ago 26','Sep 26','Oct 26']
+                    },
+                    colors: ['#5D87FF'],
+                    dataLabels: { enabled: true },
+                    grid: { strokeDashArray: 3 },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            columnWidth: '60%'
+                        }
+                    }
+                });
+                venc.render();
+
+                var tipos = new ApexCharts(document.querySelector('#chart-lic-tipos'), {
+                    chart: { type: 'pie', height: 300 },
+                    series: [35,25,20,12,8],
+                    labels: ['Office','Antivirus','SO','Diseño','Base Datos'],
+                    colors: ['#5D87FF','#49BEFF','#FFAE1F','#FA896B','#13DEB9'],
+                    legend: { position: 'bottom' },
+                    dataLabels: { 
+                        enabled: true,
+                        formatter: function (val, opts) {
+                            return opts.w.config.series[opts.seriesIndex]
+                        }
+                    }
+                });
+                tipos.render();
+            }
+
+            function maskSecret(s) {
+                var parts = s.split('-');
+                return parts.map(function (p) { return '•'.repeat(p.length); }).join('-');
+            }
+
+            document.querySelectorAll('.secret').forEach(function (el) {
+                var s = el.getAttribute('data-secret');
+                el.textContent = maskSecret(s);
+                el.setAttribute('data-hidden', 'true');
+            });
+
+            document.querySelectorAll('.toggle-secret').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var span = this.previousElementSibling;
+                    if (!span) return;
+                    var hidden = span.getAttribute('data-hidden') !== 'false';
+                    var secret = span.getAttribute('data-secret');
+                    if (hidden) {
+                        span.textContent = secret;
+                        span.setAttribute('data-hidden', 'false');
+                        this.innerHTML = '<i class="ti ti-eye-off"></i>';
+                    } else {
+                        span.textContent = maskSecret(secret);
+                        span.setAttribute('data-hidden', 'true');
+                        this.innerHTML = '<i class="ti ti-eye"></i>';
+                    }
+                });
+            });
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-lic-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-licencias', 'licencias.csv');
+            });
+            document.getElementById('btn-lic-export-pdf')?.addEventListener('click', function () {
+                printSection('#lic-tabla-section');
+            });
+            document.getElementById('btn-lic-limpiar')?.addEventListener('click', function () {
+                document.getElementById('filtro-lic-tipo').value = '';
+                document.getElementById('filtro-lic-estado').value = '';
+            });
+        });
+    </script>
+</body>
+
+</html>

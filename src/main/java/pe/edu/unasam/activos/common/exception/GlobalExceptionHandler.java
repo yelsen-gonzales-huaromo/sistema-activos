@@ -13,6 +13,8 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import pe.edu.unasam.activos.common.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import org.thymeleaf.exceptions.TemplateInputException;
+import org.thymeleaf.exceptions.TemplateProcessingException;
 
 import java.time.LocalDateTime;
 import java.io.PrintWriter;
@@ -39,7 +41,22 @@ public class GlobalExceptionHandler {
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
-    
+
+    @ExceptionHandler({TemplateInputException.class, TemplateProcessingException.class})
+    public Object handleThymeleafTemplateErrors(Exception ex, WebRequest webRequest, HttpServletRequest httpRequest) {
+        log.error("Error al procesar plantilla Thymeleaf: {}", ex.getMessage());
+
+        // Para evitar más errores por vistas de error faltantes, respondemos siempre JSON.
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .error("Template Error")
+                .message("Ocurrió un error al procesar la plantilla Thymeleaf.")
+                .path(webRequest.getDescription(false))
+                .build();
+        return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusinessException(BusinessException ex, WebRequest request) {

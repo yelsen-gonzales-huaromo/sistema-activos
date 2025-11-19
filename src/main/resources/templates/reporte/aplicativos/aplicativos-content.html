@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-app-window"></i> Aplicativos</h4>
+                            <small class="text-muted">Sistemas, servidores, APIs externas y autenticación</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Tipo</label>
+                            <select class="form-select form-select-sm" id="app-tipo">
+                                <option value="">Todos</option>
+                                <option>Web</option>
+                                <option>Escritorio</option>
+                                <option>Móvil</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Estado</label>
+                            <select class="form-select form-select-sm" id="app-estado">
+                                <option value="">Todos</option>
+                                <option>Activo</option>
+                                <option>En desarrollo</option>
+                                <option>Mantenimiento</option>
+                                <option>Deprecado</option>
+                            </select>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-app-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-app-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Activos</div>
+                            <div class="fs-2 fw-bold text-success mb-1">18</div>
+                            <small class="text-muted">En producción</small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-check-circle fs-1 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">En Desarrollo</div>
+                            <div class="fs-2 fw-bold text-warning mb-1">7</div>
+                            <small class="text-muted">Beta/Testing</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-code fs-1 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">APIs Integradas</div>
+                            <div class="fs-2 fw-bold text-info mb-1">24</div>
+                            <small class="text-muted">Servicios externos</small>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-api fs-1 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Servidores</div>
+                            <div class="fs-2 fw-bold text-primary mb-1">8</div>
+                            <small class="text-muted">Infraestructura activa</small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-server fs-1 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Distribución por Tipo y Estado</h5>
+                    <div id="chart-app-tipos" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Por Estado</h5>
+                    <div id="chart-app-estado" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="app-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Catálogo Completo de Aplicativos</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-aplicativos">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Área/Oficina</th>
+                                    <th>APIs Externas Integradas</th>
+                                    <th>Servidor(es)</th>
+                                    <th>Recursos</th>
+                                    <th>Autenticación</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-school text-primary"></i> Sistema Académico</strong><br>
+                                        <small class="text-muted">v2.4.1 · UNASAM-SA</small>
+                                    </td>
+                                    <td><span class="badge bg-primary">Web</span></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>
+                                        Secretaría Académica<br>
+                                        <small class="text-muted">Principal</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>SUNEDU API</strong> (v1.2)<br>
+                                            • <strong>RENIEC</strong> - Validación DNI<br>
+                                            • <strong>Email SMTP</strong> - Notificaciones<br>
+                                            <span class="badge bg-info">3 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-app-01</strong><br>
+                                            IP: 172.16.10.5:8080<br>
+                                            Status: <span class="badge bg-success">Online</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 8 vCPU<br>
+                                            • RAM: 16 GB<br>
+                                            • SSD: 200 GB<br>
+                                            • SO: Ubuntu 22.04
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">OAuth2</span><br>
+                                        <span class="badge bg-info">JWT</span>
+                                    </td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td>
+                                        <strong><i class="ti ti-package text-warning"></i> Gestión de Inventarios</strong><br>
+                                        <small class="text-muted">v1.0.0-beta · UNASAM-INV</small>
+                                    </td>
+                                    <td><span class="badge bg-info">Escritorio</span></td>
+                                    <td><span class="badge bg-warning">En desarrollo</span></td>
+                                    <td>
+                                        TI<br>
+                                        <small class="text-muted">Sistema actual</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>API Patrimonio</strong> (interna)<br>
+                                            • <strong>Email SMTP</strong> - Alertas<br>
+                                            <span class="badge bg-info">2 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-inv-02</strong><br>
+                                            IP: 172.16.10.9:8080<br>
+                                            Status: <span class="badge bg-warning">Testing</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 4 vCPU<br>
+                                            • RAM: 8 GB<br>
+                                            • HDD: 500 GB<br>
+                                            • SO: Debian 12
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">API Key</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-books text-info"></i> Consulta Bibliográfica</strong><br>
+                                        <small class="text-muted">v3.2.0 · UNASAM-BIB</small>
+                                    </td>
+                                    <td><span class="badge bg-primary">Web</span></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>
+                                        Biblioteca<br>
+                                        <small class="text-muted">Acceso público</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>Scopus API</strong> - Búsqueda académica<br>
+                                            • <strong>Google Scholar</strong> - Indexación<br>
+                                            <span class="badge bg-info">2 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-biblio-03</strong><br>
+                                            IP: 172.16.10.12:8080<br>
+                                            Status: <span class="badge bg-success">Online</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 2 vCPU<br>
+                                            • RAM: 4 GB<br>
+                                            • SSD: 100 GB<br>
+                                            • SO: Ubuntu 20.04
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">Basic Auth</span>
+                                    </td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td>
+                                        <strong><i class="ti ti-users text-success"></i> Portal RR.HH.</strong><br>
+                                        <small class="text-muted">v0.8.5-alpha · UNASAM-RRHH</small>
+                                    </td>
+                                    <td><span class="badge bg-primary">Web</span></td>
+                                    <td><span class="badge bg-warning">En desarrollo</span></td>
+                                    <td>
+                                        Recursos Humanos<br>
+                                        <small class="text-muted">En implementación</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>SUNAT RUC</strong> - Validación<br>
+                                            • <strong>RENIEC DNI</strong><br>
+                                            • <strong>AFP/ONP APIs</strong><br>
+                                            <span class="badge bg-info">3 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-rrhh-04</strong><br>
+                                            IP: 172.16.10.15:8080<br>
+                                            Status: <span class="badge bg-warning">Dev</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 4 vCPU<br>
+                                            • RAM: 8 GB<br>
+                                            • SSD: 150 GB<br>
+                                            • SO: Ubuntu 22.04
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">OAuth2</span><br>
+                                        <span class="badge bg-info">SAML</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-coin text-warning"></i> Sistema Contable</strong><br>
+                                        <small class="text-muted">v4.1.2 · UNASAM-CONT</small>
+                                    </td>
+                                    <td><span class="badge bg-info">Escritorio</span></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>
+                                        Administración<br>
+                                        <small class="text-muted">Contabilidad</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>SUNAT CPE</strong> - Facturación<br>
+                                            • <strong>Bancos API</strong> - Conciliación<br>
+                                            <span class="badge bg-info">2 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-cont-05</strong><br>
+                                            IP: 172.16.10.18:3306<br>
+                                            Status: <span class="badge bg-success">Online</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 6 vCPU<br>
+                                            • RAM: 12 GB<br>
+                                            • SSD: 300 GB<br>
+                                            • SO: Windows Server 2019
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">Windows Auth</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-brand-teams text-primary"></i> Portal Docente</strong><br>
+                                        <small class="text-muted">v2.0.0 · UNASAM-DOC</small>
+                                    </td>
+                                    <td><span class="badge bg-primary">Web</span></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>
+                                        Secretaría Académica<br>
+                                        <small class="text-muted">Docentes</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>Sistema Académico API</strong><br>
+                                            • <strong>Email SMTP</strong><br>
+                                            <span class="badge bg-info">2 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-app-01</strong><br>
+                                            IP: 172.16.10.5:8080<br>
+                                            Status: <span class="badge bg-success">Online</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Compartido con SA<br>
+                                            • Microservicio<br>
+                                            • Docker container
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">OAuth2</span><br>
+                                        <span class="badge bg-info">SSO</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-database text-danger"></i> Data Warehouse</strong><br>
+                                        <small class="text-muted">v1.5.0 · UNASAM-DW</small>
+                                    </td>
+                                    <td><span class="badge bg-secondary">Backend</span></td>
+                                    <td><span class="badge bg-success">Activo</span></td>
+                                    <td>
+                                        TI<br>
+                                        <small class="text-muted">Analytics</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>PostgreSQL</strong> - Replicación<br>
+                                            • <strong>ETL Pentaho</strong><br>
+                                            <span class="badge bg-info">2 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-dw-06</strong><br>
+                                            IP: 172.16.10.20:5432<br>
+                                            Status: <span class="badge bg-success">Online</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 16 vCPU<br>
+                                            • RAM: 64 GB<br>
+                                            • SSD: 2 TB NVMe<br>
+                                            • SO: Ubuntu 22.04
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-danger">Certificate</span>
+                                    </td>
+                                </tr>
+                                <tr class="table-info">
+                                    <td>
+                                        <strong><i class="ti ti-chart-line text-info"></i> Dashboard Ejecutivo</strong><br>
+                                        <small class="text-muted">v1.2.0 · UNASAM-BI</small>
+                                    </td>
+                                    <td><span class="badge bg-primary">Web</span></td>
+                                    <td><span class="badge bg-info">Mantenimiento</span></td>
+                                    <td>
+                                        Dirección<br>
+                                        <small class="text-muted">Alta gerencia</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • <strong>Data Warehouse API</strong><br>
+                                            • <strong>Power BI Embedded</strong><br>
+                                            <span class="badge bg-info">2 APIs</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>srv-bi-07</strong><br>
+                                            IP: 172.16.10.22:443<br>
+                                            Status: <span class="badge bg-warning">Maintenance</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • CPU: 4 vCPU<br>
+                                            • RAM: 8 GB<br>
+                                            • SSD: 100 GB<br>
+                                            • SO: Ubuntu 22.04
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">OAuth2</span><br>
+                                        <span class="badge bg-primary">MFA</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var tipos = new ApexCharts(document.querySelector('#chart-app-tipos'), {
+                    chart: { type: 'bar', height: 300, stacked: true, toolbar: { show: false } },
+                    series: [
+                        { name: 'Activo', data: [12, 5, 1] },
+                        { name: 'Desarrollo', data: [4, 2, 1] },
+                        { name: 'Mantenimiento', data: [2, 0, 0] }
+                    ],
+                    xaxis: { categories: ['Web', 'Escritorio', 'Móvil'] },
+                    colors: ['#5D87FF', '#FFAE1F', '#49BEFF'],
+                    dataLabels: { enabled: false },
+                    legend: { position: 'top' },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                            borderRadius: 4
+                        }
+                    }
+                });
+                tipos.render();
+
+                var estado = new ApexCharts(document.querySelector('#chart-app-estado'), {
+                    chart: { type: 'donut', height: 300 },
+                    series: [18, 7, 2, 4],
+                    labels: ['Activo', 'En desarrollo', 'Mantenimiento', 'Deprecado'],
+                    colors: ['#5D87FF', '#FFAE1F', '#49BEFF', '#FA896B'],
+                    legend: { position: 'bottom' },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: 'Total',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => a + b, 0)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                estado.render();
+            }
+
+            function maskSecret(s) {
+                var parts = s.split('-');
+                return parts.map(function (p) { return '•'.repeat(p.length); }).join('-');
+            }
+
+            document.querySelectorAll('.secret').forEach(function (el) {
+                var s = el.getAttribute('data-secret');
+                if (!s) return;
+                el.textContent = maskSecret(s);
+                el.setAttribute('data-hidden', 'true');
+            });
+
+            document.querySelectorAll('.toggle-secret').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var span = this.previousElementSibling;
+                    if (!span) return;
+                    var hidden = span.getAttribute('data-hidden') !== 'false';
+                    var secret = span.getAttribute('data-secret');
+                    if (!secret) return;
+                    if (hidden) {
+                        span.textContent = secret;
+                        span.setAttribute('data-hidden', 'false');
+                        this.innerHTML = '<i class="ti ti-eye-off"></i>';
+                    } else {
+                        span.textContent = maskSecret(secret);
+                        span.setAttribute('data-hidden', 'true');
+                        this.innerHTML = '<i class="ti ti-eye"></i>';
+                    }
+                });
+            });
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-app-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-aplicativos', 'aplicativos.csv');
+            });
+            document.getElementById('btn-app-export-pdf')?.addEventListener('click', function () {
+                printSection('#app-tabla-section');
+            });
+        });
+    </script>
+</body>
+
+</html>

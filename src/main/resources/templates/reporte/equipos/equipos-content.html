@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-device-desktop"></i> Equipos</h4>
+                            <small class="text-muted">Especificaciones técnicas, aplicativos instalados y componentes</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Marca</label>
+                            <select class="form-select form-select-sm" id="eq-marca">
+                                <option value="">Todas</option>
+                                <option>Lenovo</option>
+                                <option>HP</option>
+                                <option>Dell</option>
+                                <option>Cisco</option>
+                                <option>Canon</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">RAM</label>
+                            <select class="form-select form-select-sm" id="eq-ram">
+                                <option value="">Todas</option>
+                                <option>4 GB</option>
+                                <option>8 GB</option>
+                                <option>16 GB</option>
+                                <option>32 GB</option>
+                                <option>64+ GB</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Estado</label>
+                            <select class="form-select form-select-sm" id="eq-estado">
+                                <option value="">Todos</option>
+                                <option>Activo</option>
+                                <option>Mantenimiento</option>
+                                <option>Baja</option>
+                            </select>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-eq-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-eq-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Distribución por Marca</h5>
+                    <div id="chart-eq-marcas" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Capacidad de RAM Instalada</h5>
+                    <div id="chart-eq-ram" style="min-height:300px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="eq-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Registro Detallado de Equipos</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-equipos">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Equipo</th>
+                                    <th>Oficina</th>
+                                    <th>Especificaciones Técnicas</th>
+                                    <th>Componentes Instalados</th>
+                                    <th>Aplicativos Instalados</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-secondary">ACT-00123</span></td>
+                                    <td>
+                                        <strong>Laptop Lenovo T14</strong><br>
+                                        <small class="text-muted">ThinkPad T14 Gen 3</small>
+                                    </td>
+                                    <td>TI</td>
+                                    <td>
+                                        <small>
+                                            • <strong>CPU:</strong> Intel Core i5 12ª Gen<br>
+                                            • <strong>RAM:</strong> 16 GB DDR4 3200MHz<br>
+                                            • <strong>SSD:</strong> 512 GB NVMe<br>
+                                            • <strong>GPU:</strong> Intel Iris Xe<br>
+                                            • <strong>Red:</strong> WiFi 6 (802.11ax)<br>
+                                            • <strong>Pantalla:</strong> 14" FHD IPS
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • RAM Kingston 16GB DDR4<br>
+                                            • SSD Samsung 980 PRO 512GB<br>
+                                            • Módulo WiFi 6 Intel AX201<br>
+                                            • Batería 57Wh (Li-Ion)
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Office 365 Business (lic. activa)<br>
+                                            • Adobe Creative Cloud<br>
+                                            • Antivirus ESET Endpoint<br>
+                                            • Sistema Académico (cliente web)<br>
+                                            • VS Code, Git, Docker
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td><span class="badge bg-secondary">ACT-00456</span></td>
+                                    <td>
+                                        <strong>PC HP ProDesk 600</strong><br>
+                                        <small class="text-muted">ProDesk 600 G5 SFF</small>
+                                    </td>
+                                    <td>Secretaría Académica</td>
+                                    <td>
+                                        <small>
+                                            • <strong>CPU:</strong> Intel Core i3 10ª Gen<br>
+                                            • <strong>RAM:</strong> 8 GB DDR4 2666MHz<br>
+                                            • <strong>HDD:</strong> 1 TB SATA 7200RPM<br>
+                                            • <strong>GPU:</strong> Intel UHD 630<br>
+                                            • <strong>Red:</strong> Ethernet Gigabit<br>
+                                            • <strong>Monitor:</strong> 19" HP V194
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • RAM Crucial 8GB DDR4<br>
+                                            • HDD Seagate Barracuda 1TB<br>
+                                            • Adaptador LAN Intel I219-V<br>
+                                            • Fuente 180W 80+ Bronze
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Office 2019 Professional<br>
+                                            • Antivirus ESET (vencido)<br>
+                                            • Sistema Académico<br>
+                                            • Gestión de Inventarios
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-warning">MANTENIMIENTO</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">ACT-00789</span></td>
+                                    <td>
+                                        <strong>Laptop Dell Latitude 5420</strong><br>
+                                        <small class="text-muted">Latitude 5420 Business</small>
+                                    </td>
+                                    <td>Administración</td>
+                                    <td>
+                                        <small>
+                                            • <strong>CPU:</strong> Intel Core i7 11ª Gen<br>
+                                            • <strong>RAM:</strong> 32 GB DDR4 3200MHz<br>
+                                            • <strong>SSD:</strong> 1 TB NVMe PCIe 4.0<br>
+                                            • <strong>GPU:</strong> NVIDIA MX450 2GB<br>
+                                            • <strong>Red:</strong> WiFi 6E + Ethernet<br>
+                                            • <strong>Pantalla:</strong> 14" FHD Touch
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • RAM Kingston Fury 32GB (2x16)<br>
+                                            • SSD WD Black SN850 1TB<br>
+                                            • GPU NVIDIA GeForce MX450<br>
+                                            • WiFi 6E Intel AX210
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Office 365 E3<br>
+                                            • Antivirus ESET<br>
+                                            • Adobe Acrobat Pro<br>
+                                            • Herramientas contables<br>
+                                            • Power BI Desktop
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-secondary">DADO DE BAJA</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">ACT-00234</span></td>
+                                    <td>
+                                        <strong>Impresora Canon G3110</strong><br>
+                                        <small class="text-muted">Multifuncional Tinta</small>
+                                    </td>
+                                    <td>Biblioteca</td>
+                                    <td>
+                                        <small>
+                                            • <strong>Tipo:</strong> Multifuncional tinta continua<br>
+                                            • <strong>Resolución:</strong> 4800x1200 dpi<br>
+                                            • <strong>Velocidad:</strong> 8.8 ppm (color)<br>
+                                            • <strong>Red:</strong> WiFi + USB<br>
+                                            • <strong>Scanner:</strong> 600x1200 dpi<br>
+                                            • <strong>Capacidad:</strong> 100 hojas
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Cabezal Canon QY6-0090<br>
+                                            • Tintas GI-790 CMYK<br>
+                                            • Módulo WiFi integrado<br>
+                                            • Cable USB tipo B
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Driver Canon IJ Printer<br>
+                                            • Canon Quick Menu<br>
+                                            • My Image Garden<br>
+                                            • Configurado en red
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-warning">MANTENIMIENTO</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">ACT-00087</span></td>
+                                    <td>
+                                        <strong>Switch Cisco SG300-28</strong><br>
+                                        <small class="text-muted">Managed Switch Layer 3</small>
+                                    </td>
+                                    <td>Centro de Cómputo</td>
+                                    <td>
+                                        <small>
+                                            • <strong>Puertos:</strong> 28x Gigabit Ethernet<br>
+                                            • <strong>SFP:</strong> 4x slots combo<br>
+                                            • <strong>Throughput:</strong> 56 Gbps<br>
+                                            • <strong>Capacidad:</strong> 8K MAC address<br>
+                                            • <strong>VLAN:</strong> 256 grupos<br>
+                                            • <strong>PoE:</strong> No soporta
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Módulos SFP 1GB (x2)<br>
+                                            • Fuente redundante 110W<br>
+                                            • Ventiladores hot-swap<br>
+                                            • Rack mount kit
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Firmware v1.4.11.6<br>
+                                            • VLAN configuradas: 5<br>
+                                            • QoS policies activas<br>
+                                            • SNMP monitoring<br>
+                                            • Port security habilitado
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">ACT-00012</span></td>
+                                    <td>
+                                        <strong>Servidor HP ProLiant DL380 G10</strong><br>
+                                        <small class="text-muted">Rack Server 2U</small>
+                                    </td>
+                                    <td>TI - Datacenter</td>
+                                    <td>
+                                        <small>
+                                            • <strong>CPU:</strong> 2x Xeon Silver 4214 (24 cores)<br>
+                                            • <strong>RAM:</strong> 64 GB DDR4 ECC 2933MHz<br>
+                                            • <strong>Storage:</strong> 8x 2TB SAS RAID 5<br>
+                                            • <strong>Network:</strong> 4x NIC 10GbE<br>
+                                            • <strong>PSU:</strong> Redundante 800W<br>
+                                            • <strong>iLO:</strong> v5 Advanced
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • RAM Samsung 64GB (4x16GB) ECC<br>
+                                            • Discos HPE 2TB SAS 12G (x8)<br>
+                                            • RAID Controller P408i-a<br>
+                                            • NIC HPE 10GbE 2-port<br>
+                                            • Dual PSU 800W Platinum
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Ubuntu Server 22.04 LTS<br>
+                                            • Docker Engine + Compose<br>
+                                            • Sistema Académico (producción)<br>
+                                            • Base de datos PostgreSQL 14<br>
+                                            • Nginx reverse proxy
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">ACT-00156</span></td>
+                                    <td>
+                                        <strong>Laptop HP ProBook 450 G8</strong><br>
+                                        <small class="text-muted">ProBook 450 G8 Business</small>
+                                    </td>
+                                    <td>Secretaría Académica</td>
+                                    <td>
+                                        <small>
+                                            • <strong>CPU:</strong> Intel Core i5 11ª Gen<br>
+                                            • <strong>RAM:</strong> 8 GB DDR4 3200MHz<br>
+                                            • <strong>SSD:</strong> 256 GB NVMe<br>
+                                            • <strong>GPU:</strong> Intel Iris Xe<br>
+                                            • <strong>Red:</strong> WiFi 6 + Gigabit LAN<br>
+                                            • <strong>Pantalla:</strong> 15.6" FHD
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • RAM Crucial 8GB DDR4<br>
+                                            • SSD Kingston A2000 256GB<br>
+                                            • WiFi 6 Intel AX201<br>
+                                            • Batería 45Wh 3-cell
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            • Office 365 Business<br>
+                                            • Antivirus ESET (por vencer)<br>
+                                            • Sistema Académico<br>
+                                            • Chrome, Firefox
+                                        </small>
+                                    </td>
+                                    <td><span class="badge bg-success">ACTIVO</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var marcas = new ApexCharts(document.querySelector('#chart-eq-marcas'), {
+                    chart: { type: 'bar', height: 300, toolbar: { show: false } },
+                    series: [{ name: 'Equipos', data: [24, 18, 12, 8, 6] }],
+                    xaxis: { categories: ['Lenovo', 'HP', 'Dell', 'Cisco', 'Canon'] },
+                    colors: ['#5D87FF'],
+                    dataLabels: { enabled: true },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            horizontal: false,
+                            columnWidth: '60%'
+                        }
+                    },
+                    grid: { strokeDashArray: 3 }
+                });
+                marcas.render();
+
+                var ram = new ApexCharts(document.querySelector('#chart-eq-ram'), {
+                    chart: { type: 'pie', height: 300 },
+                    series: [8, 35, 30, 18, 9],
+                    labels: ['4 GB', '8 GB', '16 GB', '32 GB', '64+ GB'],
+                    colors: ['#FA896B', '#FFAE1F', '#5D87FF', '#49BEFF', '#13DEB9'],
+                    legend: { position: 'bottom' },
+                    dataLabels: { 
+                        enabled: true,
+                        formatter: function (val, opts) {
+                            return opts.w.config.series[opts.seriesIndex] + ' equipos'
+                        }
+                    }
+                });
+                ram.render();
+            }
+
+            function maskSecret(s) {
+                var parts = s.split('-');
+                return parts.map(function (p) { return '•'.repeat(p.length); }).join('-');
+            }
+
+            document.querySelectorAll('.secret').forEach(function (el) {
+                var s = el.getAttribute('data-secret');
+                if (!s) return;
+                el.textContent = maskSecret(s);
+                el.setAttribute('data-hidden', 'true');
+            });
+
+            document.querySelectorAll('.toggle-secret').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var span = this.previousElementSibling;
+                    if (!span) return;
+                    var hidden = span.getAttribute('data-hidden') !== 'false';
+                    var secret = span.getAttribute('data-secret');
+                    if (!secret) return;
+                    if (hidden) {
+                        span.textContent = secret;
+                        span.setAttribute('data-hidden', 'false');
+                        this.innerHTML = '<i class="ti ti-eye-off"></i>';
+                    } else {
+                        span.textContent = maskSecret(secret);
+                        span.setAttribute('data-hidden', 'true');
+                        this.innerHTML = '<i class="ti ti-eye"></i>';
+                    }
+                });
+            });
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-eq-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-equipos', 'equipos.csv');
+            });
+            document.getElementById('btn-eq-export-pdf')?.addEventListener('click', function () {
+                printSection('#eq-tabla-section');
+            });
+        });
+    </script>
+</body>
+
+</html>

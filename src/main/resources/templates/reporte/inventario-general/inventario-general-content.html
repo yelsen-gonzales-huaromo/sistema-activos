@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body th:fragment="content">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                        <div class="me-auto">
+                            <h4 class="mb-0"><i class="ti ti-package"></i> Inventario General</h4>
+                            <small class="text-muted">Resumen completo de activos tecnológicos por categoría y oficina</small>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Categoría</label>
+                            <select class="form-select form-select-sm" id="inv-cat">
+                                <option value="">Todas</option>
+                                <option>Cómputo</option>
+                                <option>Impresión</option>
+                                <option>Red</option>
+                                <option>Servidores</option>
+                                <option>Otros</option>
+                            </select>
+                        </div>
+                        <div class="w-auto">
+                            <label class="form-label mb-1">Estado</label>
+                            <select class="form-select form-select-sm" id="inv-estado">
+                                <option value="">Todos</option>
+                                <option>Disponible</option>
+                                <option>Asignado</option>
+                                <option>Mantenimiento</option>
+                                <option>Baja</option>
+                            </select>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" id="btn-inv-export-csv">
+                                <i class="ti ti-file-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-primary" id="btn-inv-export-pdf">
+                                <i class="ti ti-file-text"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Total Activos</div>
+                            <div class="fs-2 fw-bold text-primary mb-1">127</div>
+                            <small class="text-muted">Equipos + Licencias + Aplicativos</small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-device-desktop fs-1 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Asignados</div>
+                            <div class="fs-2 fw-bold text-success mb-1">89</div>
+                            <small class="text-success">70% del inventario</small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-check fs-1 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Disponibles</div>
+                            <div class="fs-2 fw-bold text-info mb-1">31</div>
+                            <small class="text-muted">24% disponible</small>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-stack fs-1 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card h-100 border-0 shadow-sm border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-muted small mb-1">Mantenimiento</div>
+                            <div class="fs-2 fw-bold text-warning mb-1">7</div>
+                            <small class="text-warning">6% en reparación</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded p-3 h-100 d-flex align-items-center">
+                            <i class="ti ti-tool fs-1 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Distribución: Categorías vs Estado</h5>
+                    <div id="chart-inv-stack" style="min-height:320px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Por Estado General</h5>
+                    <div id="chart-inv-donut" style="min-height:320px"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" id="inv-tabla-section">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Resumen por Categoría</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tabla-inv">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Categoría</th>
+                                    <th>Disponible</th>
+                                    <th>Asignado</th>
+                                    <th>Mantenimiento</th>
+                                    <th>De Baja</th>
+                                    <th>Total</th>
+                                    <th>% Uso</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong><i class="ti ti-device-laptop text-primary"></i> Cómputo</strong></td>
+                                    <td><span class="badge bg-info">12</span></td>
+                                    <td><span class="badge bg-success">36</span></td>
+                                    <td><span class="badge bg-warning">3</span></td>
+                                    <td><span class="badge bg-secondary">2</span></td>
+                                    <td class="fw-bold">53</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 68%">68%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-printer text-info"></i> Impresión</strong></td>
+                                    <td><span class="badge bg-info">5</span></td>
+                                    <td><span class="badge bg-success">14</span></td>
+                                    <td><span class="badge bg-warning">2</span></td>
+                                    <td><span class="badge bg-secondary">1</span></td>
+                                    <td class="fw-bold">22</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 64%">64%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-network text-warning"></i> Red</strong></td>
+                                    <td><span class="badge bg-info">8</span></td>
+                                    <td><span class="badge bg-success">10</span></td>
+                                    <td><span class="badge bg-warning">1</span></td>
+                                    <td><span class="badge bg-secondary">0</span></td>
+                                    <td class="fw-bold">19</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 53%">53%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-server text-danger"></i> Servidores</strong></td>
+                                    <td><span class="badge bg-info">2</span></td>
+                                    <td><span class="badge bg-success">6</span></td>
+                                    <td><span class="badge bg-warning">1</span></td>
+                                    <td><span class="badge bg-secondary">0</span></td>
+                                    <td class="fw-bold">9</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 67%">67%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong><i class="ti ti-tools text-secondary"></i> Otros</strong></td>
+                                    <td><span class="badge bg-info">4</span></td>
+                                    <td><span class="badge bg-success">23</span></td>
+                                    <td><span class="badge bg-warning">0</span></td>
+                                    <td><span class="badge bg-secondary">0</span></td>
+                                    <td class="fw-bold">27</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 85%">85%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-light fw-bold">
+                                <tr>
+                                    <td>TOTAL</td>
+                                    <td><span class="badge bg-info">31</span></td>
+                                    <td><span class="badge bg-success">89</span></td>
+                                    <td><span class="badge bg-warning">7</span></td>
+                                    <td><span class="badge bg-secondary">3</span></td>
+                                    <td class="fs-5">130</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 68%">68%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <hr class="my-4" />
+                    
+                    <h5 class="mb-3">Inventario Detallado por Oficina</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Oficina</th>
+                                    <th>Equipos Asignados</th>
+                                    <th>Licencias Activas</th>
+                                    <th>Aplicativos</th>
+                                    <th>Total Activos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-building text-primary"></i> TI</strong><br>
+                                        <small class="text-muted">3 responsables activos</small>
+                                    </td>
+                                    <td>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00123</span> Lenovo T14 (i5 · 16GB)</div>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00456</span> HP ProDesk 600 (i3 · 8GB)</div>
+                                        <div><span class="badge bg-secondary me-1">ACT-00012</span> Servidor HP ProLiant DL380</div>
+                                        <small class="text-muted">+ 5 equipos más</small>
+                                    </td>
+                                    <td>
+                                        <div>• Office 365 Business (5 lic.)</div>
+                                        <div>• Antivirus ESET (3 lic.)</div>
+                                        <div>• Adobe Creative Cloud (1 lic.)</div>
+                                        <div>• SQL Server 2022 (2 lic.)</div>
+                                    </td>
+                                    <td>
+                                        <div>• Sistema Académico <span class="badge bg-success">Activo</span></div>
+                                        <div>• Gestión Inventarios <span class="badge bg-warning">Desarrollo</span></div>
+                                        <small class="text-muted">(srv-app-01, srv-inv-02)</small>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-primary fs-6">28</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-building text-info"></i> Secretaría Académica</strong><br>
+                                        <small class="text-muted">2 responsables activos</small>
+                                    </td>
+                                    <td>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00156</span> HP ProBook 450 (i5 · 8GB)</div>
+                                        <div><span class="badge bg-secondary me-1">ACT-00201</span> Dell OptiPlex 7090 (i3 · 8GB)</div>
+                                        <small class="text-muted">+ 3 equipos más</small>
+                                    </td>
+                                    <td>
+                                        <div>• Antivirus ESET (5 lic.)</div>
+                                        <div>• Windows 11 Pro (2 lic.)</div>
+                                        <div>• Office 365 (2 lic.)</div>
+                                    </td>
+                                    <td>
+                                        <div>• Sistema Académico <span class="badge bg-success">Activo</span></div>
+                                        <div>• Gestión Inventarios <span class="badge bg-success">Activo</span></div>
+                                        <small class="text-muted">(cliente web)</small>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-primary fs-6">14</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-building text-success"></i> Administración</strong><br>
+                                        <small class="text-muted">1 responsable activo</small>
+                                    </td>
+                                    <td>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00789</span> Dell Latitude 5420 (i7 · 32GB)</div>
+                                        <small class="text-muted">+ 2 equipos más</small>
+                                    </td>
+                                    <td>
+                                        <div>• Microsoft Office (1 lic.)</div>
+                                        <div>• Windows 11 Pro (1 lic.)</div>
+                                    </td>
+                                    <td>
+                                        <div>• Sin aplicativos asignados</div>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-primary fs-6">5</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-building text-warning"></i> Biblioteca</strong><br>
+                                        <small class="text-muted">1 responsable activo</small>
+                                    </td>
+                                    <td>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00234</span> Impresora Canon G3110</div>
+                                        <small class="text-muted">+ 4 equipos más</small>
+                                    </td>
+                                    <td>
+                                        <div>• Windows 11 Pro (1 lic.)</div>
+                                        <div>• Antivirus ESET (4 lic.)</div>
+                                    </td>
+                                    <td>
+                                        <div>• Consulta Bibliográfica <span class="badge bg-success">Activo</span></div>
+                                        <small class="text-muted">(srv-biblio-03)</small>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-primary fs-6">11</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong><i class="ti ti-building text-danger"></i> Centro de Cómputo</strong><br>
+                                        <small class="text-muted">2 responsables activos</small>
+                                    </td>
+                                    <td>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00087</span> Switch Cisco SG300-28</div>
+                                        <div class="mb-1"><span class="badge bg-secondary me-1">ACT-00078</span> Router MikroTik RB4011</div>
+                                        <small class="text-muted">+ 8 equipos más</small>
+                                    </td>
+                                    <td>
+                                        <div>• Antivirus ESET (3 lic.)</div>
+                                    </td>
+                                    <td>
+                                        <div>• Todos los sistemas (acceso)</div>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-primary fs-6">13</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.ApexCharts) {
+                var stack = new ApexCharts(document.querySelector('#chart-inv-stack'), {
+                    chart: { 
+                        type: 'bar', 
+                        height: 320, 
+                        stacked: true, 
+                        toolbar: { show: false }
+                    },
+                    series: [
+                        { name: 'Disponible', data: [12, 5, 8, 2, 4] },
+                        { name: 'Asignado', data: [36, 14, 10, 6, 23] },
+                        { name: 'Mantenimiento', data: [3, 2, 1, 1, 0] },
+                        { name: 'De Baja', data: [2, 1, 0, 0, 0] }
+                    ],
+                    xaxis: { categories: ['Cómputo', 'Impresión', 'Red', 'Servidores', 'Otros'] },
+                    colors: ['#49BEFF', '#5D87FF', '#FFAE1F', '#FA896B'],
+                    dataLabels: { enabled: false },
+                    legend: { position: 'top', horizontalAlign: 'left' },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                            borderRadius: 4
+                        }
+                    }
+                });
+                stack.render();
+
+                var donut = new ApexCharts(document.querySelector('#chart-inv-donut'), {
+                    chart: { type: 'donut', height: 320 },
+                    series: [31, 89, 7, 3],
+                    labels: ['Disponible', 'Asignado', 'Mantenimiento', 'De Baja'],
+                    colors: ['#49BEFF', '#5D87FF', '#FFAE1F', '#FA896B'],
+                    legend: { position: 'bottom' },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%',
+                                labels: {
+                                    show: true,
+                                    name: { show: true },
+                                    value: { show: true, fontSize: '22px', fontWeight: 'bold' },
+                                    total: {
+                                        show: true,
+                                        label: 'Total Activos',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => a + b, 0)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                donut.render();
+            }
+
+            function maskSecret(s) {
+                var parts = s.split('-');
+                return parts.map(function (p) { return '•'.repeat(p.length); }).join('-');
+            }
+
+            document.querySelectorAll('.secret').forEach(function (el) {
+                var s = el.getAttribute('data-secret');
+                if (!s) return;
+                el.textContent = maskSecret(s);
+                el.setAttribute('data-hidden', 'true');
+            });
+
+            document.querySelectorAll('.toggle-secret').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var span = this.previousElementSibling;
+                    if (!span) return;
+                    var hidden = span.getAttribute('data-hidden') !== 'false';
+                    var secret = span.getAttribute('data-secret');
+                    if (!secret) return;
+                    if (hidden) {
+                        span.textContent = secret;
+                        span.setAttribute('data-hidden', 'false');
+                        this.innerHTML = '<i class="ti ti-eye-off"></i>';
+                    } else {
+                        span.textContent = maskSecret(secret);
+                        span.setAttribute('data-hidden', 'true');
+                        this.innerHTML = '<i class="ti ti-eye"></i>';
+                    }
+                });
+            });
+
+            function exportTableCSV(tableSelector, filename) {
+                var table = document.querySelector(tableSelector);
+                if (!table) return;
+                var rows = Array.from(table.querySelectorAll('tr'));
+                var csv = rows.map(function (row) {
+                    return Array.from(row.querySelectorAll('th,td')).map(function (cell) {
+                        return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+                    }).join(',');
+                }).join('\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            function printSection(selector) {
+                var node = document.querySelector(selector);
+                if (!node) return;
+                var w = window.open('', '_blank');
+                w.document.write('<html><head><title>Reporte</title></head><body>' + node.outerHTML + '</body></html>');
+                w.document.close();
+                w.focus();
+                w.print();
+                w.close();
+            }
+
+            document.getElementById('btn-inv-export-csv')?.addEventListener('click', function () {
+                exportTableCSV('#tabla-inv', 'inventario-general.csv');
+            });
+            document.getElementById('btn-inv-export-pdf')?.addEventListener('click', function () {
+                printSection('#inv-tabla-section');
+            });
+        });
+    </script>
+</body>
+
+</html>
