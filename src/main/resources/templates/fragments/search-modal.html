@@ -9,59 +9,23 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <input type="search" class="form-control border-0 rounded-0 ps-0 form-focus-none"
-                        id="globalSearchInput" placeholder="Search any word..." aria-label="Search"
+                        id="globalSearchInput" placeholder="Buscar módulos, reportes, etc..." aria-label="Search"
                         aria-describedby="search-addon" />
                     <button type="button" class="btn btn-white btn-sm" data-bs-dismiss="modal"
                         aria-label="Close">Esc</button>
                 </div>
                 <div class="modal-body" data-simplebar="" style="height: 400px">
-                    <div class="mb-4">
-                        <div class="d-flex flex-column border-bottom border-dashed py-4">
-                            <div class="mb-2">
-                                <span class="fw-semibold text-secondary small">Dashboard</span>
-                            </div>
-                            <div>
-                                <ul class="list-unstyled lh-lg mb-0">
-                                    <li><a class='text-inherit' href='dashboard/analytics.html'>Analytics</a></li>
-                                    <li><a href="dashboard/project.html" class="text-inherit">Project</a></li>
-                                    <li><a class='text-inherit' href='dashboard/ecommerce.html'>Ecommerce</a></li>
-                                    <li><a class='text-inherit' href='dashboard/crm.html'>CRM</a></li>
-                                    <li><a class='text-inherit' href='dashboard/finance.html'>Finance</a></li>
-                                    <li><a class='text-inherit' href='dashboard/blog.html'>Blog</a></li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="d-flex flex-column border-bottom border-dashed py-4">
-                            <div class="mb-2">
-                                <span class="fw-semibold text-secondary small">Apps</span>
-                            </div>
-                            <div>
-                                <ul class="list-unstyled lh-lg mb-0">
-                                    <li><a class='text-inherit' href='apps/calendar.html'> Calendar</a></li>
-                                    <li><a class='text-inherit' href='apps/chat-app.html'> Chat</a></li>
-                                    <li><a class='text-inherit' href='apps/email/mail.html'>Email</a></li>
-                                    <li><a class='text-inherit'
-                                            href='apps/e-commerce/ecommerce-products.html'>Ecommerce</a></li>
-                                    <li><a class='text-inherit' href='apps/kanban.html'> Kanban</a></li>
-                                    <li><a class='text-inherit' href='apps/project/project-grid.html'>Project</a></li>
-                                    <li><a class='text-inherit' href='dashboard/file.html'> File Manager</a></li>
-                                    <li><a class='text-inherit' href='apps/crm/crm-contacts.html'> CRM</a></li>
-                                    <li><a class='text-inherit' href='apps/invoice/invoice-list.html'> Invoice</a></li>
-                                    <li><a class='text-inherit' href='apps/profile/profile-overview.html'> Profile</a>
-                                    </li>
-                                    <li><a class='text-inherit' href='apps/blog/blog-list.html'> Blog</a></li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="d-flex flex-column border-bottom border-dashed py-4">
-                            <div>
-                                <span class="fw-semibold text-secondary small">Pages</span>
-                            </div>
-                        </div>
-                        <div class="d-flex flex-column border-bottom border-dashed py-4">
-                            <div>
-                                <span class="fw-semibold text-secondary small">Quick Links</span>
-                            </div>
+                    <!-- Contenedor para los resultados de búsqueda -->
+                    <div id="searchResultsContainer">
+                        <div class="text-center text-muted py-5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"
+                                stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search mb-3">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+                                <path d="M21 21l-6 -6" />
+                            </svg>
+                            <p>Escribe para buscar en los módulos del sistema.</p>
                         </div>
                     </div>
                 </div>
