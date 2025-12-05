@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body th:fragment="mantenimientoList" id="mantenimiento-list-fragment">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">Equipos</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Equipo</th>
+                                    <th>Oficina</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Técnico</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-device-laptop text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-2025-001 - Laptop Dell 5420</span>
+                                                <small class="text-secondary">Preventivo • 20/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">OGI</span></td>
+                                    <td>Preventivo</td>
+                                    <td><span class="badge bg-info-subtle text-info-emphasis">Programado</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Luis Huamán</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-device-desktop text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-2025-002 - Desktop HP 8200</span>
+                                                <small class="text-secondary">Correctivo • 21/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">OGI</span></td>
+                                    <td>Correctivo</td>
+                                    <td><span class="badge bg-warning-subtle text-warning-emphasis">En proceso</span>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Katherine Arce</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-device-laptop text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-2025-003 - Laptop Lenovo T14</span>
+                                                <small class="text-secondary">Preventivo • 24/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Administración</span></td>
+                                    <td>Preventivo</td>
+                                    <td><span class="badge bg-success-subtle text-success-emphasis">Completado</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Miguel Quispe</span></td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-device-desktop text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-2025-004 - Desktop Lenovo M720</span>
+                                                <small class="text-secondary">Correctivo • 28/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Contabilidad</span></td>
+                                    <td>Correctivo</td>
+                                    <td><span class="badge bg-danger-subtle text-danger-emphasis">Pendiente</span></td>
+                                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">Sin asignar</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">Sistemas</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Sistema</th>
+                                    <th>Oficina</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Técnico</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-app-window text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-APP-001 - Sistema SIGE</span>
+                                                <small class="text-secondary">Actualización • 25/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Fac.
+                                            Ingeniería</span></td>
+                                    <td>Actualización</td>
+                                    <td><span class="badge bg-info-subtle text-info-emphasis">Programado</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Luis Huamán</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-world text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-APP-002 - Portal Web Institucional</span>
+                                                <small class="text-secondary">Correctivo • 22/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">OGI</span></td>
+                                    <td>Correctivo</td>
+                                    <td><span class="badge bg-warning-subtle text-warning-emphasis">En proceso</span>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">Katherine Arce</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-world text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-APP-003 - Intranet</span>
+                                                <small class="text-secondary">Correctivo • 01/12/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">OGI</span></td>
+                                    <td>Correctivo</td>
+                                    <td><span class="badge bg-danger-subtle text-danger-emphasis">Pendiente</span></td>
+                                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">Sin asignar</span></td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width:40px;height:40px;">
+                                                    <i class="ti ti-app-window text-secondary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-column lh-1">
+                                                <span class="fw-semibold">MT-APP-004 - Sistema Académico</span>
+                                                <small class="text-secondary">Actualización • 26/11/2025</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">RRHH</span></td>
+                                    <td>Actualización</td>
+                                    <td><span class="badge bg-success-subtle text-success-emphasis">Completado</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary-emphasis">José Palomino</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

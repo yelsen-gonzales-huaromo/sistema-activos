@@ -48,6 +48,12 @@ public class Activo {
     @Column(name = "ruta_imagen", columnDefinition = "TEXT")
     private String rutaImagen;
     
+    @Column(name = "ultimo_mantenimiento")
+    private LocalDate ultimoMantenimiento;
+    
+    @Column(name = "proximo_mantenimiento")
+    private LocalDate proximoMantenimiento;
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fk_idorigen", referencedColumnName = "idorigen")
     private Origen origen;

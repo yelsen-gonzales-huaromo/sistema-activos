@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalEliminarMantenimiento" tabindex="-1" aria-labelledby="eliminarMantenimientoLabel"
+        aria-hidden="true" th:fragment="modalEliminarMantenimiento">
+        <div class="modal-dialog">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-danger text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-trash fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="eliminarMantenimientoLabel">Eliminar mantenimiento</h5>
+                            <p class="fs-10 mb-0 text-white-50">Confirma la eliminación del registro seleccionado.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <form action="#" method="post" id="formEliminarMantenimiento">
+
+                    <div class="modal-body">
+                        <p>¿Estás seguro de que deseas eliminar el siguiente mantenimiento? Esta acción no se puede
+                            deshacer.</p>
+                        <div class="card bg-danger-subtle border-danger mt-3">
+                            <div class="card-body">
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">Código</dt>
+                                    <dd class="col-sm-8"><strong id="deleteMantCodigo"
+                                            class="text-danger-emphasis">MT-2025-001</strong></dd>
+                                    <dt class="col-sm-4">Activo</dt>
+                                    <dd class="col-sm-8"><span id="deleteMantActivo">Laptop Dell 5420</span></dd>
+                                    <dt class="col-sm-4">Técnico</dt>
+                                    <dd class="col-sm-8"><span id="deleteMantTecnico">Juan Pérez</span></dd>
+                                    <dt class="col-sm-4">Tipo</dt>
+                                    <dd class="col-sm-8"><span id="deleteMantTipo">Preventivo</span></dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger"><i class="ti ti-trash me-1"></i>Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

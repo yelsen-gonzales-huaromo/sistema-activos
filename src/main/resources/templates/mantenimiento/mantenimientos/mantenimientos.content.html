@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body th:fragment="content">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2 h2">Gestión de Mantenimientos</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="#">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Mantenimiento</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Mantenimientos</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Listado de Mantenimientos</h5>
+                <p class="text-muted small mb-0">Administra el ciclo completo de mantenimiento de activos tecnológicos
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalCrearMantenimiento">
+                    <i class="ti ti-plus me-1"></i> Nuevo Mantenimiento
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="card-body border-bottom">
+            <form id="filterForm" class="row g-3">
+                <div class="col-md-4">
+                    <select class="form-select" id="filtroTipoActivo">
+                        <option value="">Todos los activos</option>
+                        <option value="EQUIPO">Equipos</option>
+                        <option value="APLICATIVO">Aplicativos</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="filtroEstado">
+                        <option value="">Todos los estados</option>
+                        <option value="PROGRAMADO">Programado</option>
+                        <option value="EN_PROCESO">En proceso</option>
+                        <option value="PENDIENTE">Pendiente</option>
+                        <option value="COMPLETADO">Completado</option>
+                        <option value="CANCELADO">Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="filtroFase">
+                        <option value="">Todas las fases</option>
+                        <option value="REGISTRO">Registro</option>
+                        <option value="EVALUACION">Evaluación</option>
+                        <option value="REPUESTOS">Repuestos</option>
+                        <option value="REPARACION">Reparación</option>
+                        <option value="FINALIZADO">Finalizado</option>
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="ti ti-search"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0"
+                            placeholder="Buscar por código, equipo, técnico..." id="searchInput">
+                        <button id="resetFiltersBtn" type="button" class="btn btn-outline-secondary"
+                            title="Refrescar filtros">
+                            <i class="ti ti-refresh"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="card-body border-bottom pb-0">
+            <ul class="nav nav-tabs nav-tabs-custom border-0" id="mantenimientoTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="equipos-tab" data-bs-toggle="tab"
+                        data-bs-target="#equipos-content" type="button" role="tab">
+                        <i class="ti ti-device-laptop me-1"></i> Equipos <span class="badge bg-primary ms-1"
+                            id="countEquipos">0</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="aplicativos-tab" data-bs-toggle="tab"
+                        data-bs-target="#aplicativos-content" type="button" role="tab">
+                        <i class="ti ti-app-window me-1"></i> Aplicativos <span class="badge bg-info ms-1"
+                            id="countAplicativos">0</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="todos-tab" data-bs-toggle="tab" data-bs-target="#todos-content"
+                        type="button" role="tab">
+                        <i class="ti ti-list me-1"></i> Todos <span class="badge bg-secondary ms-1"
+                            id="countTodos">0</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Tabs Content -->
+        <div class="card-body">
+            <div class="tab-content" id="mantenimientoTabsContent">
+                <!-- Tab Equipos -->
+                <div class="tab-pane fade show active" id="equipos-content" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%">#</th>
+                                    <th style="width: 25%">Equipo / Código</th>
+                                    <th style="width: 12%">Oficina</th>
+                                    <th style="width: 10%">Tipo</th>
+                                    <th style="width: 13%">Estado</th>
+                                    <th style="width: 10%">Fase</th>
+                                    <th style="width: 12%">Técnico</th>
+                                    <th style="width: 8%">Fecha</th>
+                                    <th style="width: 5%" class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="equiposTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4">
+                                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                            <span class="visually-hidden">Cargando...</span>
+                                        </div>
+                                        <p class="text-muted mt-2 mb-0">Cargando mantenimientos...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab Aplicativos -->
+                <div class="tab-pane fade" id="aplicativos-content" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%">#</th>
+                                    <th style="width: 25%">Sistema / Código</th>
+                                    <th style="width: 12%">Oficina</th>
+                                    <th style="width: 10%">Tipo</th>
+                                    <th style="width: 13%">Estado</th>
+                                    <th style="width: 10%">Fase</th>
+                                    <th style="width: 12%">Técnico</th>
+                                    <th style="width: 8%">Fecha</th>
+                                    <th style="width: 5%" class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aplicativosTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4">
+                                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                            <span class="visually-hidden">Cargando...</span>
+                                        </div>
+                                        <p class="text-muted mt-2 mb-0">Cargando mantenimientos...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab Todos -->
+                <div class="tab-pane fade" id="todos-content" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%">#</th>
+                                    <th style="width: 5%" class="text-center">Tipo</th>
+                                    <th style="width: 20%">Activo / Código</th>
+                                    <th style="width: 12%">Oficina</th>
+                                    <th style="width: 10%">Tipo Mant.</th>
+                                    <th style="width: 13%">Estado</th>
+                                    <th style="width: 10%">Fase</th>
+                                    <th style="width: 12%">Técnico</th>
+                                    <th style="width: 8%">Fecha</th>
+                                    <th style="width: 5%" class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="todosTableBody">
+                                <tr>
+                                    <td colspan="10" class="text-center py-4">
+                                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                            <span class="visually-hidden">Cargando...</span>
+                                        </div>
+                                        <p class="text-muted mt-2 mb-0">Cargando mantenimientos...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted small">
+                    Mostrando <span id="showingFrom">0</span> a <span id="showingTo">0</span> de <span
+                        id="totalRecords">0</span> registros
+                </div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0" id="pagination"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div th:replace="~{mantenimiento/mantenimientos/modal/CrearModal :: modalCrearMantenimiento}"></div>
+    <div th:replace="~{mantenimiento/mantenimientos/modal/EditarModal :: modalEditarMantenimiento}"></div>
+    <div th:replace="~{mantenimiento/mantenimientos/modal/DetalleModal :: modalDetalleMantenimiento}"></div>
+    <div th:replace="~{mantenimiento/mantenimientos/modal/EliminarModal :: modalEliminarMantenimiento}"></div>
+    <div th:replace="~{mantenimiento/mantenimientos/modal/GestionarModal :: modalGestionarMantenimiento}"></div>
+
+    <script th:inline="javascript">
+        // ============================================
+        // MÓDULO PRINCIPAL DE MANTENIMIENTOS
+        // ============================================
+        (function () {
+            'use strict';
+
+            // ============================================
+            // ESTADO GLOBAL
+            // ============================================
+            let mantenimientos = [];
+            let filteredData = [];
+            let currentPage = 1;
+            const itemsPerPage = 10;
+
+            // ============================================
+            // DATOS DE EJEMPLO
+            // ============================================
+            const datosEjemplo = [
+                { idMantenimiento: 1, codigoMantenimiento: 'MT-2025-001', tipoActivo: 'EQUIPO', nombreActivo: 'Laptop Dell 5420', nombreOficina: 'OGI', tipoMantenimiento: 'PREVENTIVO', estadoMantenimiento: 'PROGRAMADO', faseMantenimiento: 'REGISTRO', nombreTecnico: 'Luis Huamán', fechaProgramada: '2025-11-22', createdAt: '2025-11-18T10:00:00' },
+                { idMantenimiento: 2, codigoMantenimiento: 'MT-2025-002', tipoActivo: 'EQUIPO', nombreActivo: 'Desktop HP 8200', nombreOficina: 'OGI', tipoMantenimiento: 'CORRECTIVO', estadoMantenimiento: 'EN_PROCESO', faseMantenimiento: 'REPARACION', nombreTecnico: 'Katherine Arce', fechaProgramada: '2025-11-21', createdAt: '2025-11-17T09:30:00' },
+                { idMantenimiento: 3, codigoMantenimiento: 'MT-2025-003', tipoActivo: 'APLICATIVO', nombreActivo: 'Sistema SIGE', nombreOficina: 'Fac. Ingeniería', tipoMantenimiento: 'ACTUALIZACION', estadoMantenimiento: 'PROGRAMADO', faseMantenimiento: 'REGISTRO', nombreTecnico: 'Carlos Díaz', fechaProgramada: '2025-11-25', createdAt: '2025-11-19T11:15:00' },
+                { idMantenimiento: 4, codigoMantenimiento: 'MT-2025-004', tipoActivo: 'APLICATIVO', nombreActivo: 'Portal Web Institucional', nombreOficina: 'OGI', tipoMantenimiento: 'CORRECTIVO', estadoMantenimiento: 'EN_PROCESO', faseMantenimiento: 'EVALUACION', nombreTecnico: 'Miguel Quispe', fechaProgramada: '2025-11-23', createdAt: '2025-11-16T13:00:00' },
+                { idMantenimiento: 5, codigoMantenimiento: 'MT-2025-005', tipoActivo: 'EQUIPO', nombreActivo: 'Impresora HP 402dn', nombreOficina: 'Contabilidad', tipoMantenimiento: 'CORRECTIVO', estadoMantenimiento: 'PENDIENTE', faseMantenimiento: 'REGISTRO', nombreTecnico: 'Sin asignar', fechaProgramada: '2025-11-27', createdAt: '2025-11-15T08:45:00' },
+                { idMantenimiento: 6, codigoMantenimiento: 'MT-2025-006', tipoActivo: 'EQUIPO', nombreActivo: 'Switch Cisco 2960X', nombreOficina: 'Sistemas', tipoMantenimiento: 'PREVENTIVO', estadoMantenimiento: 'COMPLETADO', faseMantenimiento: 'FINALIZADO', nombreTecnico: 'Andrea Rojas', fechaProgramada: '2025-11-10', createdAt: '2025-11-10T10:00:00' },
+                { idMantenimiento: 7, codigoMantenimiento: 'MT-2025-007', tipoActivo: 'APLICATIVO', nombreActivo: 'Sistema Académico', nombreOficina: 'RRHH', tipoMantenimiento: 'ACTUALIZACION', estadoMantenimiento: 'COMPLETADO', faseMantenimiento: 'FINALIZADO', nombreTecnico: 'José Palomino', fechaProgramada: '2025-11-05', createdAt: '2025-11-05T12:00:00' },
+                { idMantenimiento: 8, codigoMantenimiento: 'MT-2025-008', tipoActivo: 'EQUIPO', nombreActivo: 'Laptop Lenovo T14', nombreOficina: 'Administración', tipoMantenimiento: 'PREVENTIVO', estadoMantenimiento: 'PROGRAMADO', faseMantenimiento: 'REGISTRO', nombreTecnico: 'Luis Huamán', fechaProgramada: '2025-12-02', createdAt: '2025-11-20T09:00:00' },
+                { idMantenimiento: 9, codigoMantenimiento: 'MT-2025-009', tipoActivo: 'APLICATIVO', nombreActivo: 'Intranet', nombreOficina: 'OGI', tipoMantenimiento: 'CORRECTIVO', estadoMantenimiento: 'PENDIENTE', faseMantenimiento: 'REGISTRO', nombreTecnico: 'Sin asignar', fechaProgramada: '2025-12-05', createdAt: '2025-11-14T14:20:00' },
+                { idMantenimiento: 10, codigoMantenimiento: 'MT-2025-010', tipoActivo: 'EQUIPO', nombreActivo: 'Servidor Dell R740', nombreOficina: 'Datacenter', tipoMantenimiento: 'PREVENTIVO', estadoMantenimiento: 'EN_PROCESO', faseMantenimiento: 'REPARACION', nombreTecnico: 'Katherine Arce', fechaProgramada: '2025-11-28', createdAt: '2025-11-18T16:10:00' }
+            ];
+
+            // ============================================
+            // UTILIDADES
+            // ============================================
+            function formatDate(dateString) {
+                if (!dateString) return 'N/A';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            }
+
+            function getEstadoBadge(estado) {
+                const badges = {
+                    'PROGRAMADO': 'bg-info-subtle text-info',
+                    'EN_PROCESO': 'bg-warning-subtle text-warning',
+                    'COMPLETADO': 'bg-success-subtle text-success',
+                    'PENDIENTE': 'bg-danger-subtle text-danger',
+                    'CANCELADO': 'bg-secondary-subtle text-secondary'
+                };
+                const badgeClass = badges[estado] || 'bg-secondary';
+                const estadoText = estado ? estado.replace('_', ' ') : 'Desconocido';
+                return `<span class="badge ${badgeClass}">${estadoText}</span>`;
+            }
+
+            function getFaseBadge(fase) {
+                const badges = {
+                    'REGISTRO': 'bg-light text-dark',
+                    'EVALUACION': 'bg-warning-subtle text-warning',
+                    'REPUESTOS': 'bg-info-subtle text-info',
+                    'REPARACION': 'bg-primary-subtle text-primary',
+                    'FINALIZADO': 'bg-success-subtle text-success'
+                };
+                const badgeClass = badges[fase] || 'bg-secondary';
+                return `<span class="badge ${badgeClass}">${fase || 'N/A'}</span>`;
+            }
+
+            function getTipoIcon(tipo) {
+                return tipo === 'EQUIPO'
+                    ? '<i class="ti ti-device-laptop fs-4 text-primary"></i>'
+                    : '<i class="ti ti-app-window fs-4 text-info"></i>';
+            }
+
+            // ============================================
+            // RENDERIZADO DE TABLAS
+            // ============================================
+            function renderTable(tbodyId, data, showTipo = false) {
+                const tbody = document.getElementById(tbodyId);
+                if (!tbody) return;
+
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="${showTipo ? 10 : 9}" class="text-center py-5">
+                                <i class="ti ti-inbox fs-1 text-muted d-block mb-2"></i>
+                                <p class="text-muted mb-0">No se encontraron mantenimientos</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                const start = (currentPage - 1) * itemsPerPage;
+                const end = start + itemsPerPage;
+                const paginatedData = data.slice(start, end);
+
+                tbody.innerHTML = paginatedData.map((item, index) => {
+                    const globalIndex = start + index + 1;
+                    return `
+                        <tr>
+                            <td class="fw-semibold">${globalIndex}</td>
+                            ${showTipo ? `<td class="text-center">${getTipoIcon(item.tipoActivo)}</td>` : ''}
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="flex-shrink-0">
+                                        <div class="avatar-xs rounded bg-light d-flex align-items-center justify-content-center">
+                                            <i class="${item.tipoActivo === 'EQUIPO' ? 'ti ti-device-laptop' : 'ti ti-app-window'} text-primary"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">${item.nombreActivo || 'Sin nombre'}</div>
+                                        <small class="text-muted">${item.codigoMantenimiento}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-primary-subtle text-primary">${item.nombreOficina || 'N/A'}</span></td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">${item.tipoMantenimiento || 'N/A'}</span></td>
+                            <td>${getEstadoBadge(item.estadoMantenimiento)}</td>
+                            <td>${getFaseBadge(item.faseMantenimiento)}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-1">
+                                    <div class="avatar-xs rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0">
+                                        <i class="ti ti-user text-primary"></i>
+                                    </div>
+                                    <small>${item.nombreTecnico || 'Sin asignar'}</small>
+                                </div>
+                            </td>
+                            <td><small>${formatDate(item.fechaProgramada)}</small></td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="ti ti-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0);" onclick="MantenimientoApp.verDetalle(${item.idMantenimiento})">
+                                                <i class="ti ti-eye me-2"></i>Ver detalle
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0);" onclick="MantenimientoApp.gestionar(${item.idMantenimiento})">
+                                                <i class="ti ti-tool me-2"></i>Gestionar
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="MantenimientoApp.eliminar(${item.idMantenimiento})">
+                                                <i class="ti ti-trash me-2"></i>Eliminar
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                updatePagination(data.length);
+            }
+
+            function renderTables() {
+                const equipos = filteredData.filter(m => m.tipoActivo === 'EQUIPO');
+                const aplicativos = filteredData.filter(m => m.tipoActivo === 'APLICATIVO');
+
+                renderTable('equiposTableBody', equipos, false);
+                renderTable('aplicativosTableBody', aplicativos, false);
+                renderTable('todosTableBody', filteredData, true);
+
+                updateCounts(equipos.length, aplicativos.length, filteredData.length);
+            }
+
+            function updateCounts(equipos, aplicativos, todos) {
+                const countEquipos = document.getElementById('countEquipos');
+                const countAplicativos = document.getElementById('countAplicativos');
+                const countTodos = document.getElementById('countTodos');
+
+                if (countEquipos) countEquipos.textContent = equipos;
+                if (countAplicativos) countAplicativos.textContent = aplicativos;
+                if (countTodos) countTodos.textContent = todos;
+            }
+
+            function updatePagination(totalItems) {
+                const totalRecords = document.getElementById('totalRecords');
+                const showingFrom = document.getElementById('showingFrom');
+                const showingTo = document.getElementById('showingTo');
+
+                if (totalRecords) totalRecords.textContent = totalItems;
+
+                const start = totalItems > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0;
+                const end = Math.min(currentPage * itemsPerPage, totalItems);
+
+                if (showingFrom) showingFrom.textContent = start;
+                if (showingTo) showingTo.textContent = end;
+
+                const totalPages = Math.ceil(totalItems / itemsPerPage);
+                const pagination = document.getElementById('pagination');
+                if (!pagination) return;
+
+                let paginationHTML = '';
+
+                // Botón Anterior
+                paginationHTML += `
+                    <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="javascript:void(0);" onclick="MantenimientoApp.goToPage(${currentPage - 1})">Anterior</a>
+                    </li>
+                `;
+
+                // Páginas
+                for (let i = 1; i <= totalPages; i++) {
+                    if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                        paginationHTML += `
+                            <li class="page-item ${i === currentPage ? 'active' : ''}">
+                                <a class="page-link" href="javascript:void(0);" onclick="MantenimientoApp.goToPage(${i})">${i}</a>
+                            </li>
+                        `;
+                    } else if (i === currentPage - 2 || i === currentPage + 2) {
+                        paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                    }
+                }
+
+                // Botón Siguiente
+                paginationHTML += `
+                    <li class="page-item ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}">
+                        <a class="page-link" href="javascript:void(0);" onclick="MantenimientoApp.goToPage(${currentPage + 1})">Siguiente</a>
+                    </li>
+                `;
+
+                pagination.innerHTML = paginationHTML;
+            }
+
+            // ============================================
+            // FILTROS
+            // ============================================
+            function applyFilters() {
+                const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+                const tipoActivo = document.getElementById('filtroTipoActivo')?.value || '';
+                const estado = document.getElementById('filtroEstado')?.value || '';
+                const fase = document.getElementById('filtroFase')?.value || '';
+
+                filteredData = mantenimientos.filter(item => {
+                    const matchSearch = !searchTerm ||
+                        (item.codigoMantenimiento?.toLowerCase().includes(searchTerm)) ||
+                        (item.nombreActivo?.toLowerCase().includes(searchTerm)) ||
+                        (item.nombreTecnico?.toLowerCase().includes(searchTerm));
+
+                    const matchTipo = !tipoActivo || item.tipoActivo === tipoActivo;
+                    const matchEstado = !estado || item.estadoMantenimiento === estado;
+                    const matchFase = !fase || item.faseMantenimiento === fase;
+
+                    return matchSearch && matchTipo && matchEstado && matchFase;
+                });
+
+                currentPage = 1;
+                renderTables();
+            }
+
+            function resetFilters() {
+                const searchInput = document.getElementById('searchInput');
+                const filtroTipoActivo = document.getElementById('filtroTipoActivo');
+                const filtroEstado = document.getElementById('filtroEstado');
+                const filtroFase = document.getElementById('filtroFase');
+
+                if (searchInput) searchInput.value = '';
+                if (filtroTipoActivo) filtroTipoActivo.value = '';
+                if (filtroEstado) filtroEstado.value = '';
+                if (filtroFase) filtroFase.value = '';
+
+                applyFilters();
+            }
+
+            function initializeFilters() {
+                const searchInput = document.getElementById('searchInput');
+                const filtroTipoActivo = document.getElementById('filtroTipoActivo');
+                const filtroEstado = document.getElementById('filtroEstado');
+                const filtroFase = document.getElementById('filtroFase');
+                const resetBtn = document.getElementById('resetFiltersBtn');
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', applyFilters);
+                }
+                if (filtroTipoActivo) {
+                    filtroTipoActivo.addEventListener('change', applyFilters);
+                }
+                if (filtroEstado) {
+                    filtroEstado.addEventListener('change', applyFilters);
+                }
+                if (filtroFase) {
+                    filtroFase.addEventListener('change', applyFilters);
+                }
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', resetFilters);
+                }
+            }
+
+            // ============================================
+            // ACCIONES DE MANTENIMIENTO
+            // ============================================
+            function getMantById(id) {
+                return mantenimientos.find(m => m.idMantenimiento === parseInt(id));
+            }
+
+            function verDetalle(id) {
+                const item = getMantById(id);
+                const modalEl = document.getElementById('modalDetalleMantenimiento');
+
+                if (!item || !modalEl) {
+                    console.error('No se encontró el mantenimiento o el modal');
+                    return;
+                }
+
+                // Llenar datos del modal
+                const setText = (elemId, value) => {
+                    const elem = document.getElementById(elemId);
+                    if (elem) elem.textContent = value || 'N/A';
+                };
+
+                setText('detalleMantCodigo', item.codigoMantenimiento);
+                setText('detalleMantActivo', item.nombreActivo);
+                setText('detalleMantTipoActivo', item.tipoActivo === 'APLICATIVO' ? 'Aplicativo' : 'Equipo');
+                setText('detalleMantOficina', item.nombreOficina);
+                setText('detalleMantTipo', item.tipoMantenimiento);
+                setText('detalleMantTecnico', item.nombreTecnico);
+                setText('detalleMantEstado', item.estadoMantenimiento);
+                setText('detalleMantFase', item.faseMantenimiento);
+                setText('detalleMantFechaRegistro', formatDate(item.createdAt));
+                setText('detalleMantProgramado', formatDate(item.fechaProgramada));
+                setText('detalleMantProblema', 'Descripción del problema reportado');
+
+                // Mostrar modal
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+
+            function gestionar(id) {
+                const item = getMantById(id);
+                const modalEl = document.getElementById('modalGestionarMantenimiento');
+
+                if (!item || !modalEl) {
+                    console.error('No se encontró el mantenimiento o el modal');
+                    return;
+                }
+
+                // Llenar información del mantenimiento
+                const setText = (elemId, value) => {
+                    const elem = document.getElementById(elemId);
+                    if (elem) elem.textContent = value || 'N/A';
+                };
+
+                setText('gestCodigo', item.codigoMantenimiento);
+                setText('gestInfoCodigo', item.codigoMantenimiento);
+                setText('gestInfoActivo', item.nombreActivo);
+                setText('gestInfoTipo', item.tipoActivo === 'APLICATIVO' ? 'Aplicativo' : 'Equipo');
+                setText('gestInfoOficina', item.nombreOficina);
+                setText('gestInfoTecnico', item.nombreTecnico);
+                setText('gestInfoEstado', item.estadoMantenimiento);
+
+                // Mostrar modal
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+
+                // Inicializar wizard después de mostrar el modal
+                setTimeout(() => {
+                    if (typeof WizardManager !== 'undefined' && WizardManager.init) {
+                        WizardManager.init(item.faseMantenimiento);
+                    }
+                }, 200);
+            }
+
+            function editar(id) {
+                const item = getMantById(id);
+                const modalEl = document.getElementById('modalEditarMantenimiento');
+
+                if (!item || !modalEl) {
+                    console.error('No se encontró el mantenimiento o el modal');
+                    return;
+                }
+
+                // Llenar formulario de edición
+                const form = modalEl.querySelector('form');
+                if (form) {
+                    const idInput = form.querySelector('input[name="idMantenimiento"]');
+                    if (idInput) idInput.value = item.idMantenimiento;
+
+                    const fechaInput = form.querySelector('input[name="fechaProgramada"]');
+                    if (fechaInput) fechaInput.value = item.fechaProgramada || '';
+
+                    const problemaTextarea = form.querySelector('textarea[name="problemaReportado"]');
+                    if (problemaTextarea) problemaTextarea.value = 'Descripción del problema';
+                }
+
+                // Mostrar modal
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+
+            function eliminar(id) {
+                const item = getMantById(id);
+                const modalEl = document.getElementById('modalEliminarMantenimiento');
+
+                if (!item || !modalEl) {
+                    console.error('No se encontró el mantenimiento o el modal');
+                    return;
+                }
+
+                // Llenar datos del modal
+                const setText = (elemId, value) => {
+                    const elem = document.getElementById(elemId);
+                    if (elem) elem.textContent = value || 'N/A';
+                };
+
+                setText('deleteMantCodigo', item.codigoMantenimiento);
+                setText('deleteMantActivo', item.nombreActivo);
+                setText('deleteMantTecnico', item.nombreTecnico);
+                setText('deleteMantTipo', item.tipoMantenimiento);
+
+                // Mostrar modal
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+
+            function goToPage(page) {
+                const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                if (page < 1 || page > totalPages) return;
+                currentPage = page;
+                renderTables();
+            }
+
+            // ============================================
+            // CARGA DE DATOS
+            // ============================================
+            function loadMantenimientos() {
+                console.log('Cargando mantenimientos...');
+
+                // Simular carga de datos
+                setTimeout(() => {
+                    mantenimientos = [...datosEjemplo];
+                    filteredData = [...mantenimientos];
+
+                    console.log(`${mantenimientos.length} mantenimientos cargados`);
+
+                    renderTables();
+
+                    // Exponer datos globalmente
+                    window.getMantenimientos = () => mantenimientos;
+                }, 500);
+            }
+
+            // ============================================
+            // EXPORTAR FUNCIONES
+            // ============================================
+            function exportarReporte() {
+                console.log('Exportando reporte...');
+                alert('Función de exportación en desarrollo');
+            }
+
+            // ============================================
+            // API PÚBLICA
+            // ============================================
+            window.MantenimientoApp = {
+                verDetalle,
+                gestionar,
+                editar,
+                eliminar,
+                goToPage,
+                exportarReporte,
+                reload: loadMantenimientos
+            };
+
+            // ============================================
+            // INICIALIZACIÓN
+            // ============================================
+            function init() {
+                console.log('Inicializando Módulo de Mantenimientos...');
+                initializeFilters();
+                loadMantenimientos();
+            }
+
+            // Ejecutar cuando el DOM esté listo
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
+
+        (function(){
+            function init(cfg){
+                const modal=document.getElementById(cfg.modalId); if(!modal) return;
+                let cur=0; const steps=cfg.steps.map(sel=>modal.querySelector(sel)).filter(Boolean);
+                const headers=Array.from(modal.querySelectorAll(cfg.headerSelector));
+                const prog=modal.querySelector(cfg.progressSelector);
+                const btnPrev=modal.querySelector(cfg.btnPrev), btnNext=modal.querySelector(cfg.btnNext), btnSave=modal.querySelector(cfg.btnSave);
+                const btnAddRep=modal.querySelector(cfg.btnAddRep);
+                const state={ repuestos:[], config:{ montoMaxSinAprobacion:1000 } };
+                function go(i){ if(i<0||i>=steps.length) return; cur=i; steps.forEach((s,k)=>{ s.style.display=k===i?'block':'none'; }); headers.forEach((h,k)=>{ h.classList.remove('is-active','is-done'); if(k===i) h.classList.add('is-active'); else if(k<i) h.classList.add('is-done'); }); if(prog){ const p=steps.length>1?(i/(steps.length-1))*100:100; prog.style.width=p+'%'; } if(btnPrev) btnPrev.style.display=i>0?'inline-block':'none'; if(btnNext) btnNext.innerHTML=i===steps.length-1?'<i class="ti ti-check me-1"></i>Finalizar':'Siguiente <i class="ti ti-arrow-right ms-1"></i>'; }
+                function render(){ const panel=modal.querySelector(cfg.repPanels), totalEl=modal.querySelector(cfg.repTotal), alertApr=modal.querySelector(cfg.repAlert); if(!panel||!totalEl) return; panel.innerHTML=state.repuestos.map((r,idx)=>`<div class="card card-body mb-2" data-index="${idx}"><div class="d-flex justify-content-between align-items-center mb-2"><div class="fw-semibold">Repuesto</div><button type="button" class="btn btn-sm btn-outline-danger" data-index="${idx}" data-role="remove">Quitar</button></div><div class="row g-2 align-items-end"><div class="col-md-5"><input type="text" class="form-control" placeholder="Nombre" data-index="${idx}" data-role="nombre" value="${r.nombre||''}"></div><div class="col-md-2"><input type="number" class="form-control" min="1" data-index="${idx}" data-role="cantidad" value="${r.cantidad}"></div><div class="col-md-3"><input type="number" step="0.01" class="form-control" data-index="${idx}" data-role="precio" value="${r.precioUnitario}"></div><div class="col-md-2"><select class="form-select" data-index="${idx}" data-role="estado"><option value="PENDIENTE" ${r.estado==='PENDIENTE'?'selected':''}>Pendiente</option><option value="SOLICITADO" ${r.estado==='SOLICITADO'?'selected':''}>Solicitado</option><option value="RECIBIDO" ${r.estado==='RECIBIDO'?'selected':''}>Recibido</option></select></div></div></div>`).join(''); const total=state.repuestos.reduce((s,r)=>s+(Number(r.precioUnitario)||0)*(Number(r.cantidad)||0),0); totalEl.textContent=total.toFixed(2); const req=total>state.config.montoMaxSinAprobacion; if(alertApr) alertApr.classList.toggle('d-none', !req); panel.querySelectorAll('button[data-role="remove"]').forEach(b=>{ b.onclick=()=>{ const i=parseInt(b.getAttribute('data-index'),10); state.repuestos.splice(i,1); render(); }; }); panel.querySelectorAll('[data-role="nombre"]').forEach(inp=>{ inp.oninput=()=>{ const i=parseInt(inp.getAttribute('data-index'),10); state.repuestos[i].nombre=inp.value; }; }); panel.querySelectorAll('[data-role="cantidad"]').forEach(inp=>{ inp.oninput=()=>{ const i=parseInt(inp.getAttribute('data-index'),10); state.repuestos[i].cantidad=Math.max(1,parseInt(inp.value||'1',10)); render(); }; }); panel.querySelectorAll('[data-role="precio"]').forEach(inp=>{ inp.oninput=()=>{ const i=parseInt(inp.getAttribute('data-index'),10); state.repuestos[i].precioUnitario=parseFloat(inp.value||'0'); render(); }; }); panel.querySelectorAll('select[data-role="estado"]').forEach(sel=>{ sel.onchange=()=>{ const i=parseInt(sel.getAttribute('data-index'),10); state.repuestos[i].estado=sel.value; }; }); }
+                function save(){ const status=modal.querySelector(cfg.saveStatus); try{ const data={ inicial: cfg.collectInicial(modal), evaluacion: cfg.collectEvaluacion(modal), repuestos: state.repuestos, reparacion: cfg.collectReparacion(modal) }; localStorage.setItem(cfg.storageKey, JSON.stringify(data)); }catch(e){} if(status){ status.classList.remove('d-none'); setTimeout(()=>status.classList.add('d-none'),1500); } }
+                function next(){ if(cur<steps.length-1){ save(); go(cur+1); } else { const bs=bootstrap.Modal.getInstance(modal)||new bootstrap.Modal(modal); bs.hide(); } }
+                if(btnPrev) btnPrev.onclick=e=>{ e.preventDefault(); if(cur>0) go(cur-1); };
+                if(btnNext) btnNext.onclick=e=>{ e.preventDefault(); next(); };
+                if(btnSave) btnSave.onclick=e=>{ e.preventDefault(); save(); };
+                if(btnAddRep) btnAddRep.onclick=()=>{ state.repuestos.push({ nombre:'', cantidad:1, precioUnitario:0, estado:'PENDIENTE' }); render(); };
+                go(0);
+                return { goToStep:go, save, renderRepuestos:render };
+            }
+            window.MantWizardCommon={ init };
+        })();
+
+        // ============================================
+        // GESTOR DE WIZARD
+        // ============================================
+        const WizardManager = (function () {
+            'use strict';
+
+            let currentStep = 0;
+            let totalSteps = 0;
+            let stepElements = [];
+            let headerElements = [];
+            let progressBar = null;
+            let btnPrev = null;
+            let btnNext = null;
+            let btnSave = null;
+            const state = { repuestos: [], config: { montoMaxSinAprobacion: 1000 } };
+
+            function init(initialPhase = 'REGISTRO') {
+                console.log('Inicializando Wizard Manager...');
+
+                const modal = document.getElementById('modalGestionarMantenimiento');
+                if (!modal) {
+                    console.error('Modal de gestión no encontrado');
+                    return false;
+                }
+
+                // Obtener elementos
+                stepElements = [
+                    modal.querySelector('#step-mant-inicial'),
+                    modal.querySelector('#step-mant-evaluacion'),
+                    modal.querySelector('#step-mant-repuestos'),
+                    modal.querySelector('#step-mant-reparacion')
+                ].filter(el => el !== null);
+
+                headerElements = Array.from(modal.querySelectorAll('.wizard-step'));
+                progressBar = modal.querySelector('.wizard-progress');
+                btnPrev = modal.querySelector('#btnWizardPrevMant');
+                btnNext = modal.querySelector('#btnWizardNextMant');
+                btnSave = modal.querySelector('#btnWizardSaveMant');
+
+                totalSteps = stepElements.length;
+
+                if (totalSteps === 0) {
+                    console.error('No se encontraron pasos del wizard');
+                    return false;
+                }
+
+                console.log(`Wizard inicializado con ${totalSteps} pasos`);
+
+                // Configurar eventos
+                setupEvents();
+
+                // Ir al paso inicial según la fase
+                const stepIndex = getStepFromPhase(initialPhase);
+                goToStep(stepIndex);
+
+                return true;
+            }
+
+            function getStepFromPhase(phase) {
+                const phaseMap = {
+                    'REGISTRO': 0,
+                    'EVALUACION': 1,
+                    'REPUESTOS': 2,
+                    'REPARACION': 3,
+                    'FINALIZADO': 3
+                };
+                return phaseMap[phase] || 0;
+            }
+
+            function setupEvents() {
+                if (btnPrev) {
+                    btnPrev.onclick = (e) => {
+                        e.preventDefault();
+                        previousStep();
+                    };
+                }
+
+                if (btnNext) {
+                    btnNext.onclick = (e) => {
+                        e.preventDefault();
+                        saveStep();
+                        nextStepWithValidation();
+                    };
+                }
+
+                
+                if (btnSave) {
+                    btnSave.onclick = (e) => {
+                        e.preventDefault();
+                        saveStep();
+                    };
+                }
+
+                const btnAgregarRep = document.getElementById('btnAgregarRepuesto');
+                if (btnAgregarRep) {
+                    btnAgregarRep.onclick = () => {
+                        state.repuestos.push({ nombre: '', cantidad: 1, precioUnitario: 0, estado: 'PENDIENTE' });
+                        renderRepuestos();
+                    };
+                }
+
+                
+            }
+
+            function goToStep(index) {
+                if (index < 0 || index >= totalSteps) {
+                    console.warn(`Índice de paso inválido: ${index}`);
+                    return;
+                }
+
+                currentStep = index;
+
+                // Ocultar todos los pasos
+                stepElements.forEach((step, i) => {
+                    step.style.display = i === index ? 'block' : 'none';
+                });
+
+                // Actualizar headers
+                headerElements.forEach((header, i) => {
+                    header.classList.remove('is-active', 'is-done');
+                    if (i === index) {
+                        header.classList.add('is-active');
+                    } else if (i < index) {
+                        header.classList.add('is-done');
+                    }
+                });
+
+                // Actualizar barra de progreso
+                if (progressBar) {
+                    const progress = totalSteps > 1 ? (index / (totalSteps - 1)) * 100 : 100;
+                    progressBar.style.width = progress + '%';
+                }
+
+                // Actualizar botones
+                updateButtons();
+
+                console.log(`Navegando al paso ${index + 1}/${totalSteps}`);
+            }
+
+            function updateButtons() {
+                if (btnPrev) {
+                    btnPrev.style.display = currentStep > 0 ? 'inline-block' : 'none';
+                }
+
+                if (btnNext) {
+                    const isLastStep = currentStep === totalSteps - 1;
+                    btnNext.innerHTML = isLastStep
+                        ? '<i class="ti ti-check me-1"></i>Finalizar'
+                        : 'Siguiente <i class="ti ti-arrow-right ms-1"></i>';
+                }
+            }
+
+            function nextStep() {
+                if (currentStep < totalSteps - 1) {
+                    goToStep(currentStep + 1);
+                } else {
+                    const modalEl = document.getElementById('modalGestionarMantenimiento');
+                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    modal.hide();
+                }
+            }
+
+            function nextStepWithValidation() {
+                if (currentStep === 0) {
+                    nextStep();
+                    return;
+                }
+                if (currentStep === 1) {
+                    const allRecibidos = state.repuestos.length > 0 && state.repuestos.every(r => r.estado === 'RECIBIDO');
+                    if (!allRecibidos) {
+                        nextStep();
+                        return;
+                    }
+                    goToStep(getStepFromPhase('REPARACION'));
+                    return;
+                }
+                if (currentStep === 2) {
+                    const trabajo = document.getElementById('gestTrabajo')?.value?.trim();
+                    const resultado = document.getElementById('gestResultado')?.value;
+                    if (!trabajo || !resultado) {
+                        nextStep();
+                        return;
+                    }
+                    const modalEl = document.getElementById('modalGestionarMantenimiento');
+                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                    modal.hide();
+                    return;
+                }
+                nextStep();
+            }
+
+            function previousStep() {
+                if (currentStep > 0) {
+                    goToStep(currentStep - 1);
+                }
+            }
+
+            function reset() {
+                goToStep(0);
+            }
+
+            function renderRepuestos() {
+                const panel = document.getElementById('repPanels');
+                const totalEl = document.getElementById('repuestosTotal');
+                const alertApr = document.getElementById('alertAprobacion');
+                if (!panel || !totalEl) return;
+                panel.innerHTML = state.repuestos.map((r, idx) => `
+                    <div class="card card-body mb-2" data-index="${idx}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="fw-semibold">Repuesto</div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-index="${idx}" data-role="remove">Quitar</button>
+                        </div>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-5">
+                                <input type="text" class="form-control" placeholder="Nombre del repuesto/componente" data-index="${idx}" data-role="nombre" value="${r.nombre || ''}">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="number" class="form-control" placeholder="Cantidad" min="1" data-index="${idx}" data-role="cantidad" value="${r.cantidad}">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="number" step="0.01" class="form-control" placeholder="Precio unitario" data-index="${idx}" data-role="precio" value="${r.precioUnitario}">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" data-index="${idx}" data-role="estado">
+                                    <option value="PENDIENTE" ${r.estado==='PENDIENTE'?'selected':''}>Pendiente</option>
+                                    <option value="SOLICITADO" ${r.estado==='SOLICITADO'?'selected':''}>Solicitado</option>
+                                    <option value="RECIBIDO" ${r.estado==='RECIBIDO'?'selected':''}>Recibido</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                const total = state.repuestos.reduce((sum, r) => sum + (Number(r.precioUnitario) || 0) * (Number(r.cantidad) || 0), 0);
+                totalEl.textContent = total.toFixed(2);
+                const requires = total > state.config.montoMaxSinAprobacion;
+                if (alertApr) alertApr.classList.toggle('d-none', !requires);
+                panel.querySelectorAll('button[data-role="remove"]').forEach(btn => {
+                    btn.onclick = () => {
+                        const i = parseInt(btn.getAttribute('data-index'), 10);
+                        state.repuestos.splice(i, 1);
+                        renderRepuestos();
+                    };
+                });
+                panel.querySelectorAll('[data-role="nombre"]').forEach(inp => {
+                    inp.oninput = () => {
+                        const i = parseInt(inp.getAttribute('data-index'), 10);
+                        state.repuestos[i].nombre = inp.value;
+                    };
+                });
+                panel.querySelectorAll('[data-role="cantidad"]').forEach(inp => {
+                    inp.oninput = () => {
+                        const i = parseInt(inp.getAttribute('data-index'), 10);
+                        state.repuestos[i].cantidad = Math.max(1, parseInt(inp.value || '1', 10));
+                        renderRepuestos();
+                    };
+                });
+                panel.querySelectorAll('[data-role="precio"]').forEach(inp => {
+                    inp.oninput = () => {
+                        const i = parseInt(inp.getAttribute('data-index'), 10);
+                        state.repuestos[i].precioUnitario = parseFloat(inp.value || '0');
+                        renderRepuestos();
+                    };
+                });
+                panel.querySelectorAll('select[data-role="estado"]').forEach(sel => {
+                    sel.onchange = () => {
+                        const i = parseInt(sel.getAttribute('data-index'), 10);
+                        state.repuestos[i].estado = sel.value;
+                    };
+                });
+            }
+
+            function saveStep() {
+                const modal = document.getElementById('modalGestionarMantenimiento');
+                const statusEl = modal ? modal.querySelector('#saveStatus') : null;
+                if (currentStep === 0) {
+                    const data = {
+                        idActivo: document.getElementById('iniActivo')?.value || null,
+                        idTipoMantenimiento: document.getElementById('iniTipoMantenimiento')?.value || null,
+                        idTecnico: document.getElementById('iniTecnico')?.value || null,
+                        fechaProgramada: document.getElementById('iniFechaProgramada')?.value || null,
+                        tiempoEstimadoReparacion: document.getElementById('iniTiempoEstimadoReparacion')?.value || null,
+                        problemaReportado: document.getElementById('iniProblemaReportado')?.value || null,
+                        requiereEspecialistaExterno: document.getElementById('iniRequiereEspecialistaExterno')?.checked || false
+                    };
+                    state.inicial = data;
+                } else if (currentStep === 1) {
+                    const data = {
+                        diagnostico: document.getElementById('gestDiagnostico')?.value || null,
+                        estadoActivo: document.getElementById('gestEstadoActivo')?.value || null,
+                        esReparable: document.getElementById('gestReparable')?.value || null,
+                        requiereRepuestos: document.getElementById('gestRepuestos')?.value || null,
+                        motivoBaja: document.getElementById('gestMotivoBaja')?.value || null,
+                        recomendaciones: document.getElementById('gestRecomendaciones')?.value || null,
+                        fechaEvaluacion: document.getElementById('gestFechaEvaluacion')?.value || null,
+                        tecnicoEvaluador: document.getElementById('gestTecnicoEval')?.value || null
+                    };
+                    state.evaluacion = data;
+                } else if (currentStep === 2) {
+                    const data = {
+                        repuestos: state.repuestos,
+                        fechaLlegada: document.getElementById('gestFechaLlegadaRep')?.value || null,
+                        observaciones: document.getElementById('gestObsRepuestos')?.value || null
+                    };
+                    state.repuestosData = data;
+                } else if (currentStep === 3) {
+                    const data = {
+                        trabajo: document.getElementById('gestTrabajo')?.value || null,
+                        inicio: document.getElementById('gestInicio')?.value || null,
+                        fin: document.getElementById('gestFin')?.value || null,
+                        resultado: document.getElementById('gestResultado')?.value || null,
+                        tecnico: document.getElementById('gestTecnicoTrabajo')?.value || null,
+                        pruebas: document.getElementById('gestPruebas')?.value || null,
+                        observaciones: document.getElementById('gestObservaciones')?.value || null
+                    };
+                    state.reparacion = data;
+                }
+                try {
+                    localStorage.setItem('mantWizardDraft', JSON.stringify(state));
+                } catch (e) {}
+                if (statusEl) {
+                    statusEl.classList.remove('d-none');
+                    setTimeout(() => statusEl.classList.add('d-none'), 1500);
+                }
+            }
+
+            // API pública
+            return {
+                init,
+                nextStep,
+                previousStep,
+                goToStep,
+                reset,
+                getCurrentStep: () => currentStep,
+                getTotalSteps: () => totalSteps
+            };
+        })();
+
+        // ============================================
+        // FUNCIÓN GLOBAL DE EXPORTAR
+        // ============================================
+        function exportarReporte() {
+            if (window.MantenimientoApp && window.MantenimientoApp.exportarReporte) {
+                window.MantenimientoApp.exportarReporte();
+            }
+        }
+    </script>
+</body>
+
+</html>

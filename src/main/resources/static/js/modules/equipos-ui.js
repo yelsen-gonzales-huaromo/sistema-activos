@@ -265,6 +265,47 @@
                     m.show();
                 } catch (_) { /* noop */ }
             }
+
+            const reportarMantBtn = e.target.closest('button.dropdown-item[data-bs-target="#modalReportarMantenimiento"][data-id]');
+            if (reportarMantBtn) {
+                const id = reportarMantBtn.dataset.id;
+                const codigo = reportarMantBtn.dataset.equipoCodigo || '';
+                const marca = reportarMantBtn.dataset.equipoMarca || '';
+                const modelo = reportarMantBtn.dataset.equipoModelo || '';
+                const oficina = reportarMantBtn.dataset.equipoOficina || '';
+                const estado = reportarMantBtn.dataset.equipoEstado || '';
+
+                const modal = qs('#modalReportarMantenimiento');
+                if (!modal) return;
+
+                const form = qs('#formReportarMantenimiento', modal);
+                const idInput = qs('#reportIdActivo', modal);
+                const codeEl = qs('#reportEquipoCodigo', modal);
+                const marcaEl = qs('#reportEquipoMarca', modal);
+                const modeloEl = qs('#reportEquipoModelo', modal);
+                const tipoEl = qs('#reportTipo', modal);
+                const fechaEl = qs('#reportFecha', modal);
+                const motivoEl = qs('#reportMotivo', modal);
+                const countEl = qs('#reportMotivoCount', modal);
+                const oficinaEl = qs('#reportEquipoOficina', modal);
+                const estadoEl = qs('#reportEquipoEstado', modal);
+
+                if (idInput) idInput.value = id;
+                if (codeEl) codeEl.textContent = codigo;
+                if (marcaEl) marcaEl.textContent = marca;
+                if (modeloEl) modeloEl.textContent = modelo;
+                if (oficinaEl) oficinaEl.textContent = oficina ? `Oficina · ${oficina}` : '';
+                if (estadoEl) estadoEl.textContent = estado ? `Estado · ${estado}` : '';
+                if (tipoEl) { try { tipoEl.value = ''; if (tipoEl.choices) tipoEl.choices.setChoiceByValue(''); } catch(_){} }
+                if (fechaEl) fechaEl.value = '';
+                if (motivoEl) motivoEl.value = '';
+                if (countEl) countEl.textContent = '0';
+
+                try {
+                    const m = bootstrap.Modal.getOrCreateInstance(modal);
+                    m.show();
+                } catch (_) { /* noop */ }
+            }
         });
 
         listContainer?.addEventListener('change', e => {
@@ -324,6 +365,53 @@
         const modalCambiarEstadoEl = qs('#modalCambiarEstadoEquipo');
         if (modalCambiarEstadoEl) {
             inertOnHide(modalCambiarEstadoEl);
+        }
+
+        const modalReportarMantEl = qs('#modalReportarMantenimiento');
+        if (modalReportarMantEl) {
+            inertOnHide(modalReportarMantEl);
+            const btnSubmit = qs('#btnReportarMantSubmit', modalReportarMantEl);
+            const form = qs('#formReportarMantenimiento', modalReportarMantEl);
+            const motivoEl = qs('#reportMotivo', modalReportarMantEl);
+            const countEl = qs('#reportMotivoCount', modalReportarMantEl);
+            motivoEl?.addEventListener('input', function(){ if(countEl) countEl.textContent = String((motivoEl.value||'').length); });
+
+            // Relleno robusto con Bootstrap: usa event.relatedTarget
+            modalReportarMantEl.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                if (!button) return;
+                const id = button.getAttribute('data-id') || '';
+                const codigo = button.getAttribute('data-equipo-codigo') || '';
+                const marca = button.getAttribute('data-equipo-marca') || '';
+                const modelo = button.getAttribute('data-equipo-modelo') || '';
+                const oficina = button.getAttribute('data-equipo-oficina') || '';
+                const estado = button.getAttribute('data-equipo-estado') || '';
+
+                const idInput = qs('#reportIdActivo', modalReportarMantEl);
+                const codeEl = qs('#reportEquipoCodigo', modalReportarMantEl);
+                const marcaEl = qs('#reportEquipoMarca', modalReportarMantEl);
+                const modeloEl = qs('#reportEquipoModelo', modalReportarMantEl);
+                const oficinaEl = qs('#reportEquipoOficina', modalReportarMantEl);
+                const estadoEl = qs('#reportEquipoEstado', modalReportarMantEl);
+                const motivoEl2 = qs('#reportMotivo', modalReportarMantEl);
+                const countEl2 = qs('#reportMotivoCount', modalReportarMantEl);
+
+                if (idInput) idInput.value = id;
+                if (codeEl) codeEl.textContent = codigo;
+                if (marcaEl) marcaEl.textContent = marca;
+                if (modeloEl) modeloEl.textContent = modelo;
+                if (oficinaEl) oficinaEl.textContent = oficina ? `Oficina · ${oficina}` : '';
+                if (estadoEl) estadoEl.textContent = estado ? `Estado · ${estado}` : '';
+                if (motivoEl2) motivoEl2.value = '';
+                if (countEl2) countEl2.textContent = '0';
+            });
+
+            btnSubmit?.addEventListener('click', function(){
+                if (!form) return;
+                if (!form.checkValidity()) { form.reportValidity(); return; }
+                const m = bootstrap.Modal.getOrCreateInstance(modalReportarMantEl);
+                m.hide();
+            });
         }
     }
 

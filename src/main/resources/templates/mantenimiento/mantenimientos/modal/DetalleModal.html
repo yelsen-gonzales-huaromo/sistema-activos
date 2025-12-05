@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalDetalleMantenimiento" tabindex="-1" aria-labelledby="detalleMantenimientoLabel"
+        aria-hidden="true" th:fragment="modalDetalleMantenimiento">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-info text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-eye fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="detalleMantenimientoLabel">Detalle del Mantenimiento</h5>
+                            <p class="fs-10 mb-0 text-white-50">Consulta la información del mantenimiento.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="mb-3">Información General</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th style="width:40%">Código:</th>
+                                    <td id="detalleMantCodigo">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Activo:</th>
+                                    <td id="detalleMantActivo">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Tipo Activo:</th>
+                                    <td id="detalleMantTipoActivo">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Oficina:</th>
+                                    <td id="detalleMantOficina">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Técnico:</th>
+                                    <td id="detalleMantTecnico">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Tipo Mantenimiento:</th>
+                                    <td id="detalleMantTipo">-</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-3">Estado y Fechas</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th style="width:40%">Estado:</th>
+                                    <td id="detalleMantEstado">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Fase Actual:</th>
+                                    <td id="detalleMantFase">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha Registro:</th>
+                                    <td id="detalleMantFechaRegistro">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha Programada:</th>
+                                    <td id="detalleMantProgramado">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha Inicio:</th>
+                                    <td id="detalleMantFechaInicio">-</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha Fin:</th>
+                                    <td id="detalleMantFechaFin">-</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="mb-3">Problema Reportado</h6>
+                    <p id="detalleMantProblema" class="bg-body-secondary p-3 rounded-4">Equipo no enciende, ventilador hace ruido</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="detalleMantImprimir"><i
+                            class="ti ti-printer me-1"></i>Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

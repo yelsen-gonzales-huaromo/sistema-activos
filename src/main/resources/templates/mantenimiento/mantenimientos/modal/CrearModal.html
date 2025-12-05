@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalCrearMantenimiento" tabindex="-1" aria-labelledby="crearMantenimientoLabel"
+        aria-hidden="true" th:fragment="modalCrearMantenimiento">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-tool fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="crearMantenimientoLabel">Nuevo Mantenimiento</h5>
+                            <p class="fs-10 mb-0 text-white-50">Registra un mantenimiento preventivo o correctivo.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                
+                    <div class="modal-body">
+                        <div class="mb-4">
+                            <div id="wizardCrearMant" class="wizard-pro">
+                                <ol class="wizard-steps">
+                                    <li class="wizard-step is-active" data-target="step-crear-inicial">
+                                        <span class="wizard-circle"><i class="ti ti-file-plus"></i></span>
+                                        <span class="wizard-label">Inicial</span>
+                                    </li>
+                                    <li class="wizard-step" data-target="step-crear-evaluacion">
+                                        <span class="wizard-circle"><i class="ti ti-clipboard-check"></i></span>
+                                        <span class="wizard-label">Evaluación Inicial</span>
+                                    </li>
+                                    <li class="wizard-step" data-target="step-crear-repuestos">
+                                        <span class="wizard-circle"><i class="ti ti-box-seam"></i></span>
+                                        <span class="wizard-label">Repuestos</span>
+                                    </li>
+                                    <li class="wizard-step" data-target="step-crear-reparacion">
+                                        <span class="wizard-circle"><i class="ti ti-tools"></i></span>
+                                        <span class="wizard-label">Reparación/Solución</span>
+                                    </li>
+                                </ol>
+                                <div class="wizard-progress"></div>
+                            </div>
+                        </div>
+
+                        <div class="wizard-content">
+                            <section id="step-crear-inicial" role="tabpanel">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Activo</label>
+                                        <select class="form-select" name="idActivo" id="crearIniActivo" data-choices>
+                                            <option value="">Selecciona un activo</option>
+                                            <option value="EQ-001">Equipo Desktop 001</option>
+                                            <option value="EQ-002">Laptop 002</option>
+                                            <option value="APP-001">Sistema SIGE</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tipo de Mantenimiento</label>
+                                        <select class="form-select" name="idTipoMantenimiento"
+                                            id="crearIniTipoMantenimiento" data-choices>
+                                            <option value="">Selecciona el tipo</option>
+                                            <option value="PREVENTIVO">Preventivo</option>
+                                            <option value="CORRECTIVO">Correctivo</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Técnico responsable</label>
+                                        <select class="form-select" name="idTecnico" id="crearIniTecnico" data-choices>
+                                            <option value="">Selecciona un técnico</option>
+                                            <option value="TEC-001">Luis Huamán</option>
+                                            <option value="TEC-002">Katherine Arce</option>
+                                            <option value="TEC-003">Miguel Quispe</option>
+                                            <option value="TEC-004">José Palomino</option>
+                                            <option value="TEC-005">Andrea Rojas</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Fecha programada</label>
+                                        <input type="date" class="form-control" name="fechaProgramada"
+                                            id="crearIniFechaProgramada" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Días para reparar</label>
+                                        <input type="text" class="form-control" name="diasParaReparar"
+                                            id="crearIniDiasParaReparar" />
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Motivo / Problema reportado</label>
+                                        <textarea class="form-control" name="problemaReportado"
+                                            id="crearIniProblemaReportado" rows="3"></textarea>
+                                    </div>
+                                    <div class="col-md-6 d-flex align-items-center">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="true"
+                                                id="crearIniRequiereEspecialistaExterno"
+                                                name="requiereEspecialistaExterno">
+                                            <label class="form-check-label"
+                                                for="crearIniRequiereEspecialistaExterno">Requiere especialista
+                                                externo</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section id="step-crear-evaluacion" role="tabpanel" style="display:none;">
+                                <div class="p-3 bg-body-secondary rounded-4 mb-3">Importante: determinar si es
+                                    reparable.</div>
+                                <form class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label">Diagnóstico detallado</label>
+                                        <textarea class="form-control" id="crearDiagnostico" rows="4"></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Estado del activo</label>
+                                        <select class="form-select" id="crearEstadoActivo" data-choices>
+                                            <option value="">Seleccionar...</option>
+                                            <option value="OPERATIVO">Operativo</option>
+                                            <option value="PARCIAL">Parcial</option>
+                                            <option value="CRITICO">Crítico</option>
+                                            <option value="INOPERATIVO">Inoperativo</option>
+                                            <option value="OBSOLETO">Obsoleto</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Motivo de baja</label>
+                                        <input type="text" class="form-control" id="crearMotivoBaja"
+                                            placeholder="Si no es reparable">
+                                    </div>
+                                </form>
+                            </section>
+
+                            <section id="step-crear-repuestos" role="tabpanel" style="display:none;">
+                                <div class="p-3 bg-body-secondary rounded-4 mb-3">Añade los repuestos necesarios.</div>
+                                <div class="d-flex justify-content-start mb-2">
+                                    <button type="button" class="btn btn-ghost-primary" id="btnAgregarRepuestoCrear"><i
+                                            class="ti ti-plus me-1"></i>Agregar Repuesto</button>
+                                </div>
+                                <div id="repPanelsCrear" class="mt-2"></div>
+                                <div class="d-flex justify-content-end mt-3">
+                                    <div class="text-end">
+                                        <div>Total</div>
+                                        <div id="repuestosTotalCrear" class="fw-semibold">0.00</div>
+                                    </div>
+                                </div>
+                                <div class="alert alert-warning rounded-4 d-none" id="alertAprobacionCrear">
+                                    <i class="ti ti-alert-circle me-2"></i>
+                                    Requiere aprobación por monto total.
+                                </div>
+                            </section>
+
+                            <section id="step-crear-reparacion" role="tabpanel" style="display:none;">
+                                <div class="p-3 bg-body-secondary rounded-4 mb-3">Registre el trabajo realizado.</div>
+                                <form class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label">Trabajo realizado</label>
+                                        <textarea class="form-control" id="crearTrabajo" rows="4"></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Inicio</label>
+                                        <input type="datetime-local" class="form-control" id="crearInicio">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Fin</label>
+                                        <input type="datetime-local" class="form-control" id="crearFin">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Resultado</label>
+                                        <select class="form-select" id="crearResultado" data-choices>
+                                            <option value="">Seleccionar...</option>
+                                            <option value="EXITOSO">Exitoso</option>
+                                            <option value="PARCIAL">Parcial</option>
+                                            <option value="FALLIDO">Fallido</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Pruebas realizadas</label>
+                                        <input type="text" class="form-control" id="crearPruebas">
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label">Observaciones finales</label>
+                                        <textarea type="text" class="form-control" id="crearObservaciones"
+                                            rows="3"></textarea>
+                                    </div>
+                                </form>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer align-items-center">
+                        <button type="button" class="btn btn-outline-primary" id="btnWizardPrevCrear"
+                            aria-label="Paso anterior">Anterior</button>
+                        <div class="ms-auto d-flex align-items-center gap-2">
+                            <span id="saveStatusCrear" class="text-success small d-none">Guardado</span>
+                            <button type="button" class="btn btn-outline-secondary" id="btnWizardSaveCrear"
+                                aria-label="Guardar">Guardar</button>
+                            <button type="button" class="btn btn-ghost-secondary"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-primary" id="btnWizardNextCrear"
+                                aria-label="Siguiente">Siguiente</button>
+                        </div>
+                    </div>
+                
+                <script>
+                    (function () {
+                        const modal = document.getElementById('modalCrearMantenimiento');
+                        if (!modal) return;
+                        let currentStep = 0;
+                        let stepElements = [
+                            modal.querySelector('#step-crear-inicial'),
+                            modal.querySelector('#step-crear-evaluacion'),
+                            modal.querySelector('#step-crear-repuestos'),
+                            modal.querySelector('#step-crear-reparacion')
+                        ].filter(el => el);
+                        const progressBar = modal.querySelector('#wizardCrearMant .wizard-progress');
+                        const btnPrev = modal.querySelector('#btnWizardPrevCrear');
+                        const btnNext = modal.querySelector('#btnWizardNextCrear');
+                        const btnSave = modal.querySelector('#btnWizardSaveCrear');
+                        const btnAddRep = modal.querySelector('#btnAgregarRepuestoCrear');
+                        const state = { repuestos: [], config: { montoMaxSinAprobacion: 1000 } };
+                        function goToStep(i) {
+                            if (i < 0 || i >= stepElements.length) return;
+                            currentStep = i;
+                            stepElements.forEach((s, idx) => { s.style.display = idx === i ? 'block' : 'none'; });
+                            const headers = Array.from(modal.querySelectorAll('#wizardCrearMant .wizard-step'));
+                            headers.forEach((h, idx) => { h.classList.remove('is-active', 'is-done'); if (idx === i) h.classList.add('is-active'); else if (idx < i) h.classList.add('is-done'); });
+                            if (progressBar) { const prog = stepElements.length > 1 ? (i / (stepElements.length - 1)) * 100 : 100; progressBar.style.width = prog + '%'; }
+                            if (btnPrev) btnPrev.style.display = i > 0 ? 'inline-block' : 'none';
+                            if (btnNext) btnNext.innerHTML = i === stepElements.length - 1 ? '<i class="ti ti-check me-1"></i>Finalizar' : 'Siguiente <i class="ti ti-arrow-right ms-1"></i>';
+                        }
+                        function renderRepuestos() {
+                            const panel = modal.querySelector('#repPanelsCrear');
+                            const totalEl = modal.querySelector('#repuestosTotalCrear');
+                            const alertApr = modal.querySelector('#alertAprobacionCrear');
+                            if (!panel || !totalEl) return;
+                            panel.innerHTML = state.repuestos.map((r, idx) => `
+                                <div class="card card-body mb-2" data-index="${idx}">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="fw-semibold">Repuesto</div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-index="${idx}" data-role="remove">Quitar</button>
+                                    </div>
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-5"><input type="text" class="form-control" placeholder="Nombre" data-index="${idx}" data-role="nombre" value="${r.nombre || ''}"></div>
+                                        <div class="col-md-2"><input type="number" class="form-control" min="1" data-index="${idx}" data-role="cantidad" value="${r.cantidad}"></div>
+                                        <div class="col-md-3"><input type="number" step="0.01" class="form-control" data-index="${idx}" data-role="precio" value="${r.precioUnitario}"></div>
+                                        <div class="col-md-2"><select class="form-select" data-index="${idx}" data-role="estado">
+                                            <option value="PENDIENTE" ${r.estado === 'PENDIENTE' ? 'selected' : ''}>Pendiente</option>
+                                            <option value="SOLICITADO" ${r.estado === 'SOLICITADO' ? 'selected' : ''}>Solicitado</option>
+                                            <option value="RECIBIDO" ${r.estado === 'RECIBIDO' ? 'selected' : ''}>Recibido</option>
+                                        </select></div>
+                                    </div>
+                                </div>
+                            `).join('');
+                            const total = state.repuestos.reduce((sum, r) => sum + (Number(r.precioUnitario) || 0) * (Number(r.cantidad) || 0), 0);
+                            totalEl.textContent = total.toFixed(2);
+                            const requires = total > state.config.montoMaxSinAprobacion;
+                            if (alertApr) alertApr.classList.toggle('d-none', !requires);
+                            panel.querySelectorAll('button[data-role="remove"]').forEach(btn => { btn.onclick = () => { const i = parseInt(btn.getAttribute('data-index'), 10); state.repuestos.splice(i, 1); renderRepuestos(); }; });
+                            panel.querySelectorAll('[data-role="nombre"]').forEach(inp => { inp.oninput = () => { const i = parseInt(inp.getAttribute('data-index'), 10); state.repuestos[i].nombre = inp.value; }; });
+                            panel.querySelectorAll('[data-role="cantidad"]').forEach(inp => { inp.oninput = () => { const i = parseInt(inp.getAttribute('data-index'), 10); state.repuestos[i].cantidad = Math.max(1, parseInt(inp.value || '1', 10)); renderRepuestos(); }; });
+                            panel.querySelectorAll('[data-role="precio"]').forEach(inp => { inp.oninput = () => { const i = parseInt(inp.getAttribute('data-index'), 10); state.repuestos[i].precioUnitario = parseFloat(inp.value || '0'); renderRepuestos(); }; });
+                            panel.querySelectorAll('select[data-role="estado"]').forEach(sel => { sel.onchange = () => { const i = parseInt(sel.getAttribute('data-index'), 10); state.repuestos[i].estado = sel.value; }; });
+                        }
+                        function save() {
+                            const statusEl = modal.querySelector('#saveStatusCrear');
+                            try {
+                                localStorage.setItem('mantCrearDraft', JSON.stringify({
+                                    inicial: {
+                                        idActivo: modal.querySelector('#crearIniActivo')?.value || null,
+                                        idTipoMantenimiento: modal.querySelector('#crearIniTipoMantenimiento')?.value || null,
+                                        idTecnico: modal.querySelector('#crearIniTecnico')?.value || null,
+                                        fechaProgramada: modal.querySelector('#crearIniFechaProgramada')?.value || null,
+                                        diasParaReparar: modal.querySelector('#crearIniDiasParaReparar')?.value || null,
+                                        problemaReportado: modal.querySelector('#crearIniProblemaReportado')?.value || null,
+                                        requiereEspecialistaExterno: modal.querySelector('#crearIniRequiereEspecialistaExterno')?.checked || false
+                                    },
+                                    evaluacion: {
+                                        diagnostico: modal.querySelector('#crearDiagnostico')?.value || null,
+                                        estadoActivo: modal.querySelector('#crearEstadoActivo')?.value || null,
+                                        motivoBaja: modal.querySelector('#crearMotivoBaja')?.value || null
+                                    },
+                                    repuestos: state.repuestos,
+                                    reparacion: {
+                                        trabajo: modal.querySelector('#crearTrabajo')?.value || null,
+                                        inicio: modal.querySelector('#crearInicio')?.value || null,
+                                        fin: modal.querySelector('#crearFin')?.value || null,
+                                        resultado: modal.querySelector('#crearResultado')?.value || null,
+                                        pruebas: modal.querySelector('#crearPruebas')?.value || null,
+                                        observaciones: modal.querySelector('#crearObservaciones')?.value || null
+                                    }
+                                }));
+                            } catch (e) { }
+                            if (statusEl) { statusEl.classList.remove('d-none'); setTimeout(() => statusEl.classList.add('d-none'), 1500); }
+                        }
+                        function next() {
+                            if (currentStep < stepElements.length - 1) {
+                                save();
+                                goToStep(currentStep + 1);
+                            } else {
+                                const bs = bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal);
+                                bs.hide();
+                            }
+                        }
+                        if (btnPrev) btnPrev.onclick = (e) => { e.preventDefault(); if (currentStep > 0) goToStep(currentStep - 1); };
+                        if (btnNext) btnNext.onclick = (e) => { e.preventDefault(); next(); };
+                        if (btnSave) btnSave.onclick = (e) => { e.preventDefault(); save(); };
+                        if (btnAddRep) btnAddRep.onclick = () => { state.repuestos.push({ nombre: '', cantidad: 1, precioUnitario: 0, estado: 'PENDIENTE' }); renderRepuestos(); };
+                        goToStep(0);
+                    })();
+                </script>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

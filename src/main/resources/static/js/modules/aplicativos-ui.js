@@ -212,6 +212,63 @@
                 }
                 bootstrap.Modal.getOrCreateInstance(modal).show();
             }
+
+            const reportarMantBtn = e.target.closest('button.dropdown-item[data-bs-target="#modalReportarMantenimientoAplicativo"][data-id]');
+            if (reportarMantBtn) {
+                const id = reportarMantBtn.dataset.id;
+                const nombre = reportarMantBtn.dataset.aplicativoNombre || '';
+                const version = reportarMantBtn.dataset.aplicativoVersion || '';
+                const tipo = reportarMantBtn.dataset.aplicativoTipo || '';
+                const url = reportarMantBtn.dataset.aplicativoUrl || '';
+                const estado = reportarMantBtn.dataset.aplicativoEstado || '';
+
+                const modal = qs('#modalReportarMantenimientoAplicativo');
+                if (!modal) return;
+
+                const form = qs('#formReportarMantenimientoAplicativo', modal);
+                const idInput = qs('#reportIdAplicativo', modal);
+                const nombreEl = qs('#reportAplicativoNombre', modal);
+                const versionEl = qs('#reportAplicativoVersion', modal);
+                const tipoEl = qs('#reportAplicativoTipo', modal);
+                const urlEl = qs('#reportAplicativoUrl', modal);
+                const estadoEl = qs('#reportAplicativoEstado', modal);
+                const selectTipoMant = qs('#reportTipoApp', modal);
+                const fechaEl = qs('#reportFechaApp', modal);
+                const motivoEl = qs('#reportMotivoApp', modal);
+                const countEl = qs('#reportMotivoAppCount', modal);
+                const entornoEl = qs('#reportEntornoApp', modal);
+                const severidadEl = qs('#reportSeveridadApp', modal);
+                const urlAfectadaEl = qs('#reportUrlAfectadaApp', modal);
+                const moduloEl = qs('#reportModuloApp', modal);
+                const navegadorEl = qs('#reportNavegadorApp', modal);
+                const soEl = qs('#reportSOApp', modal);
+                const pasosEl = qs('#reportPasosApp', modal);
+                const pasosCountEl = qs('#reportPasosAppCount', modal);
+
+                if (idInput) idInput.value = id;
+                if (nombreEl) nombreEl.textContent = nombre;
+                if (versionEl) versionEl.textContent = version;
+                if (tipoEl) tipoEl.textContent = tipo;
+                if (urlEl) {
+                    urlEl.textContent = url || '';
+                    if (url) urlEl.href = url; else urlEl.removeAttribute('href');
+                }
+                if (estadoEl) estadoEl.textContent = estado ? `Estado · ${estado}` : '';
+                if (selectTipoMant) { try { selectTipoMant.value = ''; if (selectTipoMant.choices) selectTipoMant.choices.setChoiceByValue(''); } catch(_){} }
+                if (fechaEl) fechaEl.value = '';
+                if (motivoEl) motivoEl.value = '';
+                if (countEl) countEl.textContent = '0';
+                if (entornoEl) { try { entornoEl.value = ''; if (entornoEl.choices) entornoEl.choices.setChoiceByValue(''); } catch(_){} }
+                if (severidadEl) { try { severidadEl.value = ''; if (severidadEl.choices) severidadEl.choices.setChoiceByValue(''); } catch(_){} }
+                if (urlAfectadaEl) urlAfectadaEl.value = '';
+                if (moduloEl) moduloEl.value = '';
+                if (navegadorEl) navegadorEl.value = '';
+                if (soEl) soEl.value = '';
+                if (pasosEl) pasosEl.value = '';
+                if (pasosCountEl) pasosCountEl.textContent = '0';
+
+                try { bootstrap.Modal.getOrCreateInstance(modal).show(); } catch(_) { /* noop */ }
+            }
         });
 
         listContainer?.addEventListener('change', e => {
@@ -280,6 +337,26 @@
         const modalEliminarEl = qs('#modalEliminarAplicativo');
         if (modalEliminarEl) {
             inertOnHide(modalEliminarEl);
+        }
+
+        const modalReportarMantEl = qs('#modalReportarMantenimientoAplicativo');
+        if (modalReportarMantEl) {
+            inertOnHide(modalReportarMantEl);
+            const btnSubmit = qs('#btnReportarMantAppSubmit', modalReportarMantEl);
+            const form = qs('#formReportarMantenimientoAplicativo', modalReportarMantEl);
+            const motivoEl = qs('#reportMotivoApp', modalReportarMantEl);
+            const countEl = qs('#reportMotivoAppCount', modalReportarMantEl);
+            const pasosEl = qs('#reportPasosApp', modalReportarMantEl);
+            const pasosCountEl = qs('#reportPasosAppCount', modalReportarMantEl);
+            motivoEl?.addEventListener('input', function(){ if(countEl) countEl.textContent = String((motivoEl.value||'').length); });
+            pasosEl?.addEventListener('input', function(){ if(pasosCountEl) pasosCountEl.textContent = String((pasosEl.value||'').length); });
+            try { if (window.DropzoneHelper?.initUploadInputs) window.DropzoneHelper.initUploadInputs(modalReportarMantEl); } catch (_) { /* noop */ }
+            btnSubmit?.addEventListener('click', function(){
+                if (!form) return;
+                if (!form.checkValidity()) { form.reportValidity(); return; }
+                const m = bootstrap.Modal.getOrCreateInstance(modalReportarMantEl);
+                m.hide();
+            });
         }
 
         // Manejo de apertura de modales desde flash attributes

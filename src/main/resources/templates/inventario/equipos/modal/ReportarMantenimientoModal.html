@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalReportarMantenimiento" tabindex="-1" aria-labelledby="reportarMantenimientoLabel"
+        aria-hidden="true" th:fragment="modalReportarMantenimiento">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-tool fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="reportarMantenimientoLabel">Reportar Mantenimiento</h5>
+                            <p class="fs-10 mb-0 text-white-50">Genera una solicitud de mantenimiento para el equipo.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <form action="#" method="post" id="formReportarMantenimiento" class="needs-validation" novalidate>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <input type="hidden" name="idActivo" id="reportIdActivo" />
+
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <div class="p-3 bg-body-secondary rounded-4 shadow-sm">
+                                    <div class="row align-items-center g-3">
+                                        <div class="col-md-8">
+                                            <dl class="row mb-0">
+                                                <dt class="col-sm-4">Código</dt>
+                                                <dd class="col-sm-8"><strong id="reportEquipoCodigo"></strong></dd>
+                                                <dt class="col-sm-4">Marca</dt>
+                                                <dd class="col-sm-8"><span id="reportEquipoMarca"></span></dd>
+                                                <dt class="col-sm-4">Modelo</dt>
+                                                <dd class="col-sm-8"><span id="reportEquipoModelo"></span></dd>
+                                            </dl>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="d-flex flex-column gap-2">
+                                                <span class="badge bg-primary-subtle text-primary-emphasis"
+                                                    id="reportEquipoOficina"></span>
+                                                <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                                                    id="reportEquipoEstado"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="reportMotivo" class="form-label">Motivo / Problema Reportado</label>
+                                <textarea class="form-control" id="reportMotivo" name="motivo" rows="5" required
+                                    maxlength="500" placeholder="Describe el problema del equipo"></textarea>
+                                <div class="invalid-feedback">El motivo es obligatorio.</div>
+                                <div class="text-end small text-muted"><span id="reportMotivoCount">0</span>/500</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="btnReportarMantSubmit"><i
+                                class="ti ti-send me-1"></i>Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

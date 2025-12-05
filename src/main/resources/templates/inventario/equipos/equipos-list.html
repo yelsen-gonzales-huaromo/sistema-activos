@@ -27,29 +27,35 @@
                             <div class="flex-shrink-0">
                                 <!-- Miniatura del equipo o ícono por defecto -->
                                 <img th:if="${equipo.rutaImagen}" th:src="${equipo.rutaImagen}" alt="Imagen del equipo"
-                                     class="rounded shadow-sm" style="width:48px;height:48px;object-fit:cover;"/>
+                                    class="rounded shadow-sm" style="width:48px;height:48px;object-fit:cover;" />
                                 <div th:unless="${equipo.rutaImagen}"
-                                     class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
-                                     style="width:48px;height:48px;">
+                                    class="rounded bg-secondary-subtle d-flex align-items-center justify-content-center shadow-sm"
+                                    style="width:48px;height:48px;">
                                     <i class="ti ti-device-desktop text-secondary"></i>
                                 </div>
                             </div>
                             <div class="d-flex flex-column lh-1">
                                 <a href="#" class="text-decoration-none" data-bs-toggle="modal"
-                                   data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
+                                    data-bs-target="#modalDetalleEquipo" th:attr="data-id=${equipo.idEquipo}">
                                     <span class="fw-semibold" th:text="${equipo.codigoEquipo} ?: '—'">EQ-001</span>
-                                    <span class="fw-semibold text-primary" th:text="' - ' +${equipo.numSerie} ?: '—'">—</span>
+                                    <span class="fw-semibold text-primary"
+                                        th:text="' - ' +${equipo.numSerie} ?: '—'">—</span>
                                 </a>
                                 <small class="text-secondary">
                                     <span th:text="${equipo.nombreMarca} ?: '—'">—</span>
-                                    <span th:text="${equipo.nombreModelo != null ? ' · ' + equipo.nombreModelo : ''}"></span>
+                                    <span
+                                        th:text="${equipo.nombreModelo != null ? ' · ' + equipo.nombreModelo : ''}"></span>
                                 </small>
                             </div>
-                            
+
                         </div>
                     </td>
                     <td>
-                        <span class="fw-semibold small" th:text="${equipo.nombreCategoriaEquipo} ?: '—'">—</span>
+                        <span class="badge rounded-pill" th:classappend="${#strings.contains(equipo.nombreCategoriaEquipo?.toLowerCase(), 'servidor') ? 'bg-warning-subtle text-warning-emphasis' :
+                                               (#strings.contains(equipo.nombreCategoriaEquipo?.toLowerCase(), 'impresora') ? 'bg-info-subtle text-info-emphasis' :
+                                               (#strings.contains(equipo.nombreCategoriaEquipo?.toLowerCase(), 'router') or #strings.contains(equipo.nombreCategoriaEquipo?.toLowerCase(), 'switch') ? 'bg-secondary-subtle text-secondary-emphasis' :
+                                               'bg-primary-subtle text-primary-emphasis'))}"
+                            th:text="${equipo.nombreCategoriaEquipo} ?: '—'">—</span>
                     </td>
                     <td>
                         <span class="badge bg-info-subtle text-info-emphasis" th:if="${equipo.nombreOrigen}">
@@ -67,19 +73,22 @@
                     </td>
                     <td>
                         <div>
-                            <span class="badge bg-primary-subtle text-primary-emphasis"
-                                th:if="${equipo.nombreOficinaActual}">
+                            <span class="badge rounded-pill" th:if="${equipo.nombreOficinaActual}" th:classappend="${#strings.contains(equipo.nombreOficinaActual?.toLowerCase(), 'sistemas') ? 'bg-info-subtle text-info-emphasis' :
+                                                   (#strings.contains(equipo.nombreOficinaActual?.toLowerCase(), 'administracion') ? 'bg-primary-subtle text-primary-emphasis' :
+                                                   (#strings.contains(equipo.nombreOficinaActual?.toLowerCase(), 'contabilidad') ? 'bg-warning-subtle text-warning-emphasis' :
+                                                   (#strings.contains(equipo.nombreOficinaActual?.toLowerCase(), 'rrhh') ? 'bg-success-subtle text-success-emphasis' :
+                                                   'bg-primary-subtle text-primary-emphasis')))}">
                                 <i class="ti ti-building me-1"></i>
                                 <span th:text="${equipo.nombreOficinaActual}">Oficina</span>
                             </span>
-                            <span class="badge bg-secondary-subtle text-secondary-emphasis"
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"
                                 th:unless="${equipo.nombreOficinaActual}">
                                 <i class="ti ti-building-off me-1"></i>No asignado
                             </span>
                         </div>
                     </td>
                     <td>
-                        <span class="badge" th:classappend="${equipo.estadoEquipo == 'OPERATIVO' ? 'bg-success-subtle text-success-emphasis' :
+                        <span class="badge rounded-pill" th:classappend="${equipo.estadoEquipo == 'OPERATIVO' ? 'bg-success-subtle text-success-emphasis' :
                                               (equipo.estadoEquipo == 'EN_REPARACION' ? 'bg-warning-subtle text-warning-emphasis' :
                                               (equipo.estadoEquipo == 'INOPERATIVO' ? 'bg-danger-subtle text-danger-emphasis' :
                                               (equipo.estadoEquipo == 'EN_REVISION' ? 'bg-info-subtle text-info-emphasis' :
@@ -105,8 +114,17 @@
                                         <i class="ti ti-pencil me-2"></i>Editar
                                     </button>
                                 </li>
+                                <li sec:authorize="hasAuthority('MANTENIMIENTOS_ACCEDER')">
+                                    <button class="dropdown-item" type="button"
+                                        data-bs-toggle="modal" data-bs-target="#modalReportarMantenimiento"
+                                        th:attr="data-id=${equipo.idEquipo}"
+                                        th:attrappend="data-equipo-codigo=${equipo.codigoEquipo},data-equipo-marca=${equipo.nombreMarca},data-equipo-modelo=${equipo.nombreModelo},data-equipo-oficina=${equipo.nombreOficinaActual},data-equipo-estado=${equipo.estadoEquipo}">
+                                        <i class="ti ti-tool me-2"></i>Reportar Mantenimiento
+                                    </button>
+                                </li>
                                 <li sec:authorize="hasAuthority('EQUIPOS_EDITAR')">
-                                    <button class="dropdown-item" type="button" data-bs-target="#modalCambiarEstadoEquipo"
+                                    <button class="dropdown-item" type="button"
+                                        data-bs-target="#modalCambiarEstadoEquipo"
                                         th:attr="data-id=${equipo.idEquipo}, data-equipo-codigo=${equipo.codigoEquipo}, data-equipo-estado=${equipo.estadoEquipo}">
                                         <i class="ti ti-arrows-exchange me-2"></i>Cambiar Estado
                                     </button>

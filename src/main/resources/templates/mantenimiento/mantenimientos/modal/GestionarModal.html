@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div class="modal fade" id="modalGestionarMantenimiento" tabindex="-1" aria-labelledby="gestionarMantenimientoLabel"
+        aria-hidden="true" th:fragment="modalGestionarMantenimiento">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-azulunasam text-white position-relative modal-shape-header">
+                    <div class="d-flex align-items-center gap-3 position-relative">
+                        <i class="ti ti-settings fs-2"></i>
+                        <div>
+                            <h5 class="mb-0 text-white" id="gestionarMantenimientoLabel">Gestionar Mantenimiento - <span
+                                    id="gestCodigo">-</span></h5>
+                            <p class="fs-10 mb-0 text-white-50">Control del ciclo de mantenimiento</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <div id="wizardProMant" class="wizard-pro">
+                            <ol class="wizard-steps">
+                                <li class="wizard-step is-active" data-target="step-mant-inicial">
+                                    <span class="wizard-circle"><i class="ti ti-file-plus"></i></span>
+                                    <span class="wizard-label">Inicial</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-mant-evaluacion">
+                                    <span class="wizard-circle"><i class="ti ti-clipboard-check"></i></span>
+                                    <span class="wizard-label">Evaluación Inicial</span>
+                                </li>
+                                <li class="wizard-step" data-target="step-mant-repuestos">
+                                    <span class="wizard-circle"><i class="ti ti-box-seam"></i></span>
+                                    <span class="wizard-label">Repuestos <small class="text-muted">(Si
+                                            requiere)</small></span>
+                                </li>
+                                <li class="wizard-step" data-target="step-mant-reparacion">
+                                    <span class="wizard-circle"><i class="ti ti-tools"></i></span>
+                                    <span class="wizard-label">Reparación/Solución</span>
+                                </li>
+                            </ol>
+                            <div class="wizard-progress"></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-9">
+                            <div class="wizard-content">
+                                <section id="step-mant-inicial" role="tabpanel">
+                                    <h6 class="mb-3"><i class="ti ti-file-plus me-2"></i>Datos Iniciales</h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Activo</label>
+                                            <select class="form-select" name="idActivo" id="iniActivo" data-choices>
+                                                <option value="">Selecciona un activo</option>
+                                                <option value="EQ-001">Equipo Desktop 001</option>
+                                                <option value="EQ-002">Laptop 002</option>
+                                                <option value="APP-001">Sistema SIGE</option>
+                                            </select>
+                                            <div class="invalid-feedback">Debes seleccionar el activo.</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Tipo de Mantenimiento</label>
+                                            <select class="form-select" name="idTipoMantenimiento"
+                                                id="iniTipoMantenimiento" data-choices>
+                                                <option value="">Selecciona el tipo</option>
+                                                <option value="PREVENTIVO">Preventivo</option>
+                                                <option value="CORRECTIVO">Correctivo</option>
+                                            </select>
+                                            <div class="invalid-feedback">Debes seleccionar el tipo de mantenimiento.
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Técnico responsable</label>
+                                            <select class="form-select" name="idTecnico" id="iniTecnico" data-choices>
+                                                <option value="">Selecciona un técnico</option>
+                                                <option value="TEC-001">Luis Huamán</option>
+                                                <option value="TEC-002">Katherine Arce</option>
+                                                <option value="TEC-003">Miguel Quispe</option>
+                                                <option value="TEC-004">José Palomino</option>
+                                                <option value="TEC-005">Andrea Rojas</option>
+                                            </select>
+                                            <div class="invalid-feedback">Debes seleccionar el técnico.</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Fecha programada</label>
+                                            <input type="date" class="form-control" name="fechaProgramada"
+                                                id="iniFechaProgramada" />
+                                            <div class="invalid-feedback">Debes especificar la fecha programada.</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Días para reparar</label>
+                                            <input type="text" class="form-control" name="diasParaReparar"
+                                                id="iniDiasParaReparar" />
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Motivo / Problema reportado</label>
+                                            <textarea class="form-control" name="problemaReportado"
+                                                id="iniProblemaReportado" rows="3"></textarea>
+                                            <div class="invalid-feedback">Describe el problema o motivo.</div>
+                                        </div>
+                                        <div class="col-md-6 d-flex align-items-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="true"
+                                                    id="iniRequiereEspecialistaExterno"
+                                                    name="requiereEspecialistaExterno">
+                                                <label class="form-check-label"
+                                                    for="iniRequiereEspecialistaExterno">Requiere especialista
+                                                    externo</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <section id="step-mant-evaluacion" role="tabpanel" style="display:none;">
+                                    <h6 class="mb-3"><i class="ti ti-clipboard-check me-2"></i>Fase 1: Evaluación
+                                        Técnica Inicial</h6>
+                                    <div class="p-3 bg-body-secondary rounded-4 mb-3">Importante: determinar si es
+                                        reparable.</div>
+                                    <form id="formEvaluacionMant" class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Diagnóstico detallado</label>
+                                            <textarea class="form-control" id="gestDiagnostico" rows="4"></textarea>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Estado del activo</label>
+                                            <select class="form-select" id="gestEstadoActivo" data-choices>
+                                                <option value="">Seleccionar...</option>
+                                                <option value="OPERATIVO">Operativo</option>
+                                                <option value="PARCIAL">Parcial</option>
+                                                <option value="CRITICO">Crítico</option>
+                                                <option value="INOPERATIVO">Inoperativo</option>
+                                                <option value="OBSOLETO">Obsoleto</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Motivo de baja</label>
+                                            <input type="text" class="form-control" id="gestMotivoBaja"
+                                                placeholder="Si no es reparable">
+                                        </div>
+                                    </form>
+                                </section>
+
+                                <section id="step-mant-repuestos" role="tabpanel" style="display:none;">
+                                    <h6 class="mb-3"><i class="ti ti-box-seam me-2"></i>Fase 2: Gestión de Repuestos
+                                    </h6>
+                                    <div class="p-3 bg-body-secondary rounded-4 mb-3">Importnte: añadir si se requiere repuestos - La oficina debe aprobar y adquirir
+                                        los repuestos solicitados.</div>
+                                    <div class="d-flex justify-content-start mb-2">
+                                        <button type="button" class="btn btn-ghost-primary" id="btnAgregarRepuesto"><i
+                                                class="ti ti-plus me-1"></i>Agregar Repuesto</button>
+                                    </div>
+                                    <div id="repPanels" class="mt-2"></div>
+                                    <div class="d-flex justify-content-end mt-3">
+                                        <div class="text-end">
+                                            <div>Total</div>
+                                            <div id="repuestosTotal" class="fw-semibold">0.00</div>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-warning rounded-4 d-none" id="alertAprobacion">
+                                        <i class="ti ti-alert-circle me-2"></i>
+                                        Requiere aprobación de oficina por monto total.
+                                    </div>
+
+                                </section>
+
+                                <section id="step-mant-reparacion" role="tabpanel" style="display:none;">
+                                    <h6 class="mb-3"><i class="ti ti-tools me-2"></i>Fase 3: Reparación/Solución</h6>
+                                    <div class="p-3 bg-body-secondary rounded-4 mb-3">
+                                        Registre el trabajo realizado y finalice el mantenimiento.
+                                    </div>
+                                    <form id="formReparacionMant" class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Trabajo realizado</label>
+                                            <textarea class="form-control" id="gestTrabajo" rows="4"></textarea>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Inicio</label>
+                                            <input type="datetime-local" class="form-control" id="gestInicio">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Fin</label>
+                                            <input type="datetime-local" class="form-control" id="gestFin">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Resultado</label>
+                                            <select class="form-select" id="gestResultado" data-choices>
+                                                <option value="">Seleccionar...</option>
+                                                <option value="EXITOSO">Exitoso</option>
+                                                <option value="PARCIAL">Parcial</option>
+                                                <option value="FALLIDO">Fallido</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Pruebas realizadas</label>
+                                            <input type="text" class="form-control" id="gestPruebas">
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="form-label">Observaciones finales</label>
+                                            <textarea type="text" class="form-control" id="gestObservaciones"
+                                                rows="3"></textarea>
+                                        </div>
+
+                                    </form>
+                                </section>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <h6 class="mb-3">Información del Mantenimiento</h6>
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <small class="text-muted">Código</small>
+                                    <p class="mb-2 fw-semibold" id="gestInfoCodigo">-</p>
+                                    <small class="text-muted">Activo</small>
+                                    <p class="mb-2" id="gestInfoActivo">-</p>
+                                    <small class="text-muted">Tipo</small>
+                                    <p class="mb-2"><span class="badge rounded-pill bg-info" id="gestInfoTipo">-</span>
+                                    </p>
+                                    <small class="text-muted">Oficina</small>
+                                    <p class="mb-2" id="gestInfoOficina">-</p>
+                                    <small class="text-muted">Técnico asignado</small>
+                                    <p class="mb-2" id="gestInfoTecnico">-</p>
+                                    <small class="text-muted">Estado actual</small>
+                                    <p class="mb-0"><span class="badge rounded-pill bg-warning text-dark"
+                                            id="gestInfoEstado">-</span></p>
+                                </div>
+                            </div>
+                            <h6 class="mb-3">Historial de Cambios</h6>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="gestTimeline"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer align-items-center">
+                    <button type="button" class="btn btn-outline-primary" id="btnWizardPrevMant"
+                        aria-label="Paso anterior">Anterior</button>
+                    <div class="ms-auto d-flex align-items-center gap-2">
+                        <span id="saveStatus" class="text-success small d-none">Guardado</span>
+                        <button type="button" class="btn btn-outline-secondary" id="btnWizardSaveMant"
+                            aria-label="Guardar">Guardar</button>
+                        <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="btnWizardNextMant"
+                            aria-label="Siguiente">Siguiente</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -25,10 +25,20 @@
                     </td>
                     <td th:text="${a.versionActual}"></td>
                     <td>
-                        <span class="badge bg-primary-subtle text-primary-emphasis" th:text="${a.nombreTipoAplicativo}"></span>
+                        <span class="badge rounded-pill"
+                              th:classappend="${#strings.contains(a.nombreTipoAplicativo?.toLowerCase(), 'navegador') ? 'bg-info-subtle text-info-emphasis' :
+                                               (#strings.contains(a.nombreTipoAplicativo?.toLowerCase(), 'sistema') ? 'bg-primary-subtle text-primary-emphasis' :
+                                               (#strings.contains(a.nombreTipoAplicativo?.toLowerCase(), 'base') ? 'bg-warning-subtle text-warning-emphasis' :
+                                               'bg-secondary-subtle text-secondary-emphasis'))}"
+                              th:text="${a.nombreTipoAplicativo}"></span>
                     </td>
                     <td>
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis" th:text="${a.estadoAplicativo}"></span>
+                        <span class="badge rounded-pill"
+                              th:classappend="${a.estadoAplicativo == 'ACTIVO' ? 'bg-success-subtle text-success-emphasis' :
+                                               (a.estadoAplicativo == 'INACTIVO' ? 'bg-secondary-subtle text-secondary-emphasis' :
+                                               (a.estadoAplicativo == 'MANTENIMIENTO' ? 'bg-warning-subtle text-warning-emphasis' :
+                                               'bg-secondary-subtle text-secondary-emphasis'))}"
+                              th:text="${a.estadoAplicativo}"></span>
                     </td>
                     <td class="text-center">
                         <div class="dropdown dropstart">
@@ -51,6 +61,13 @@
                                     <button class="dropdown-item btn-change-state-aplicativo" type="button"
                                         th:attr="data-id=${a.idAplicativo}, data-nombre=${a.nombreAplicativo}, data-estado=${a.estadoAplicativo}">
                                         <i class="ti ti-arrows-exchange me-2"></i>Cambiar Estado
+                                    </button>
+                                </li>
+                                <li sec:authorize="hasAuthority('MANTENIMIENTOS_ACCEDER')">
+                                    <button class="dropdown-item" type="button" data-bs-target="#modalReportarMantenimientoAplicativo"
+                                        th:attr="data-id=${a.idAplicativo}"
+                                        th:attrappend="data-aplicativo-nombre=${a.nombreAplicativo},data-aplicativo-version=${a.versionActual},data-aplicativo-tipo=${a.nombreTipoAplicativo},data-aplicativo-estado=${a.estadoAplicativo},data-aplicativo-url=${a.urlAplicativo}">
+                                        <i class="ti ti-tool me-2"></i>Reportar Mantenimiento
                                     </button>
                                 </li>
                                 <li>

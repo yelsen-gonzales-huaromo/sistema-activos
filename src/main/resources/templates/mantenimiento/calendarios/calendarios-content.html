@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2 h2">Gestión de Mantenimientos</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="#">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="#">Mantenimiento</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Mantenimientos</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="card-title mb-0">Calendario de Mantenimientos</h5>
+                <p class="text-muted small mb-0">Visualiza por mes, semana, día y lista</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group" role="group" aria-label="Navegación calendario">
+                    <button class="btn btn-outline-secondary" id="calPrevBtn" type="button">
+                        <i class="ti ti-chevron-left"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" id="calNextBtn" type="button">
+                        <i class="ti ti-chevron-right"></i>
+                    </button>
+                    <button class="btn btn-secondary" id="calTodayBtn" type="button">Hoy</button>
+                </div>
+                <div class="btn-group ms-2" role="group" aria-label="Vistas calendario">
+                    <button class="btn btn-primary" id="calMonthBtn" type="button">Mes</button>
+                    <button class="btn btn-outline-secondary" id="calWeekBtn" type="button">Semana</button>
+                    <button class="btn btn-outline-secondary" id="calDayBtn" type="button">Día</button>
+                    <button class="btn btn-outline-secondary" id="calListBtn" type="button">Lista</button>
+                </div>
+                <button class="btn btn-outline-secondary ms-2" id="calRefreshBtn" type="button">
+                    <i class="ti ti-refresh me-1"></i> Actualizar
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="mant-calendar" style="min-height:520px;"></div>
+
+            <div class="mt-4">
+                <h6 class="mb-2">Próximos mantenimientos</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%">#</th>
+                                <th style="width: 25%">Activo / Código</th>
+                                <th style="width: 12%">Oficina</th>
+                                <th style="width: 13%">Estado</th>
+                                <th style="width: 12%">Técnico</th>
+                                <th style="width: 8%">Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calGridBody">
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                        <span class="visually-hidden">Cargando...</span>
+                                    </div>
+                                    <p class="text-muted mt-2 mb-0">Cargando mantenimientos...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/libs/fullcalendar/index.global.min.js"></script>
+    <script src="/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            let calendarInstance = null;
+
+            function isDarkTheme() { return document.documentElement.getAttribute('data-bs-theme') === 'dark'; }
+
+            function getColor(estado) {
+                const map = {
+                    'PROGRAMADO': '#3b82f6',
+                    'EN_PROCESO': '#f59e0b',
+                    'COMPLETADO': '#22c55e',
+                    'PENDIENTE': '#ef4444'
+                };
+                return map[estado] || '#6c757d';
+            }
+
+            function toEvents(data) {
+                return (data || []).filter(m => !!m.fechaProgramada).map(m => ({
+                    id: m.idMantenimiento,
+                    title: `${m.nombreActivo || 'Activo'} • ${m.codigoMantenimiento || ''}`,
+                    start: m.fechaProgramada,
+                    backgroundColor: getColor(m.estadoMantenimiento),
+                    borderColor: getColor(m.estadoMantenimiento),
+                    textColor: isDarkTheme() ? '#fff' : '#111',
+                    extendedProps: {
+                        oficina: m.nombreOficina,
+                        estado: m.estadoMantenimiento,
+                        tecnico: m.nombreTecnico,
+                        tipo: m.tipoMantenimiento
+                    }
+                }));
+            }
+
+            function renderGrid(data) {
+                const tbody = document.getElementById('calGridBody');
+                if (!tbody) return;
+                const rows = (data || []).slice(0, 10).map((item, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-xs rounded bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0">
+                                    <i class="ti ti-device-laptop text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">${item.nombreActivo || 'Activo'}</div>
+                                    <small class="text-muted">${item.codigoMantenimiento || ''}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-primary-subtle text-primary-emphasis">${item.nombreOficina || 'N/A'}</span></td>
+                        <td><span class="badge bg-secondary-subtle text-secondary-emphasis">${item.estadoMantenimiento || 'N/A'}</span></td>
+                        <td><span class="badge bg-primary-subtle text-primary-emphasis">${item.nombreTecnico || 'Sin asignar'}</span></td>
+                        <td><small>${(item.fechaProgramada || '').slice(0, 10)}</small></td>
+                    </tr>
+                `).join('');
+                tbody.innerHTML = rows || '<tr><td colspan="6" class="text-center text-muted py-4">Sin datos</td></tr>';
+            }
+
+            function renderOrUpdate(data) {
+                const el = document.getElementById('mant-calendar');
+                if (!el || !window.FullCalendar) return;
+                const isDark = isDarkTheme();
+                const options = {
+                    initialView: 'dayGridMonth',
+                    height: '75vh',
+                    weekNumbers: false,
+                    headerToolbar: false,
+                    buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día', list: 'Lista' },
+                    eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+                    dayMaxEventRows: true,
+                    expandRows: true,
+                    fixedWeekCount: false,
+                    displayEventTime: false,
+                    eventDisplay: 'block',
+                    eventTextColor: isDark ? '#fff' : '#111',
+                    events: toEvents(data),
+                    eventDidMount: function (info) {
+                        try {
+                            const color = info.event.backgroundColor || '#0d6efd';
+                            const cell = info.el.closest('.fc-daygrid-day');
+                            if (cell) {
+                                const hex = color.replace('#', '');
+                                const r = parseInt(hex.substring(0, 2), 16);
+                                const g = parseInt(hex.substring(2, 4), 16);
+                                const b = parseInt(hex.substring(4, 6), 16);
+                                const rgba = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.35 : 0.25})`;
+                                cell.style.backgroundColor = rgba;
+                            }
+                            info.el.style.background = 'transparent';
+                            info.el.style.border = 'none';
+                            info.el.style.color = isDark ? '#fff' : '#111';
+                            info.el.style.fontWeight = '600';
+                            info.el.style.fontSize = '0.95rem';
+                            info.el.style.whiteSpace = 'normal';
+                            info.el.style.lineHeight = '1.2';
+                            const titleEl = info.el.querySelector('.fc-event-title, .fc-event-main, .fc-event-main-frame');
+                            if (titleEl) {
+                                titleEl.style.color = isDark ? '#fff' : '#111';
+                                titleEl.style.whiteSpace = 'normal';
+                                titleEl.style.wordBreak = 'break-word';
+                            }
+                        } catch (e) { }
+                    }
+                };
+
+                if (!calendarInstance) {
+                    calendarInstance = new FullCalendar.Calendar(el, options);
+                    calendarInstance.render();
+                } else {
+                    calendarInstance.removeAllEvents();
+                    calendarInstance.addEventSource(options.events);
+                }
+            }
+
+            function setupCalendarControls() {
+                const setActiveView = (id) => {
+                    ['calMonthBtn', 'calWeekBtn', 'calDayBtn', 'calListBtn'].forEach(btnId => {
+                        const b = document.getElementById(btnId);
+                        if (!b) return;
+                        if (btnId === id) { b.classList.remove('btn-ghost-secondary'); b.classList.add('btn-primary'); }
+                        else { b.classList.remove('btn-primary'); b.classList.add('btn-ghost-secondary'); }
+                    });
+                };
+                document.getElementById('calPrevBtn')?.addEventListener('click', () => { calendarInstance?.prev(); });
+                document.getElementById('calNextBtn')?.addEventListener('click', () => { calendarInstance?.next(); });
+                document.getElementById('calTodayBtn')?.addEventListener('click', () => { calendarInstance?.today(); });
+                document.getElementById('calMonthBtn')?.addEventListener('click', () => { calendarInstance?.changeView('dayGridMonth'); setActiveView('calMonthBtn'); });
+                document.getElementById('calWeekBtn')?.addEventListener('click', () => { calendarInstance?.changeView('timeGridWeek'); setActiveView('calWeekBtn'); });
+                document.getElementById('calDayBtn')?.addEventListener('click', () => { calendarInstance?.changeView('timeGridDay'); setActiveView('calDayBtn'); });
+                document.getElementById('calListBtn')?.addEventListener('click', () => { calendarInstance?.changeView('listMonth'); setActiveView('calListBtn'); });
+            }
+
+            function fetchData() {
+                // Datos de ejemplo locales para evitar errores
+                const today = new Date();
+                const fmt = (d) => d.toISOString();
+                const d1 = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+                const d2 = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3);
+                return [
+                    { idMantenimiento: 1, nombreActivo: 'Laptop Dell 5420', codigoMantenimiento: 'MT-2025-001', nombreOficina: 'OGI', estadoMantenimiento: 'PROGRAMADO', nombreTecnico: 'Luis Huamán', tipoMantenimiento: 'Preventivo', fechaProgramada: fmt(d1) },
+                    { idMantenimiento: 2, nombreActivo: 'Desktop HP 8200', codigoMantenimiento: 'MT-2025-002', nombreOficina: 'OGI', estadoMantenimiento: 'EN_PROCESO', nombreTecnico: 'Katherine Arce', tipoMantenimiento: 'Correctivo', fechaProgramada: fmt(d2) }
+                ];
+            }
+
+            function init() {
+                const data = fetchData();
+                renderGrid(data);
+                renderOrUpdate(data);
+                setupCalendarControls();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else { init(); }
+
+            const styleEl = document.createElement('style');
+            styleEl.innerHTML = `
+                #mant-calendar .fc-scrollgrid, #mant-calendar .fc-theme-standard .fc-scrollgrid, #mant-calendar .fc .fc-daygrid-day { border-color: #e9ecef; }
+                #mant-calendar .fc .fc-daygrid-week-number { display: none; }
+                #mant-calendar .fc .fc-daygrid-day-top { font-size: 0.9rem; color: #495057; font-weight: 600; }
+                #mant-calendar .fc .fc-daygrid-event { border-radius: 10px; padding: 2px 6px; font-size: 0.95rem; font-weight: 600; white-space: normal; line-height: 1.2; }
+                #mant-calendar .fc .fc-daygrid-event .fc-event-title, 
+                #mant-calendar .fc .fc-timegrid-event .fc-event-title, 
+                #mant-calendar .fc .fc-daygrid-event .fc-event-main, 
+                #mant-calendar .fc .fc-daygrid-event .fc-event-main-frame { color: inherit; white-space: normal; word-break: break-word; display: block; }
+                :root[data-bs-theme='dark'] #mant-calendar .fc .fc-daygrid-event, 
+                :root[data-bs-theme='dark'] #mant-calendar .fc .fc-timegrid-event { color: #fff; }
+                :root[data-bs-theme='dark'] #mant-calendar .fc .fc-daygrid-event .fc-event-title, 
+                :root[data-bs-theme='dark'] #mant-calendar .fc .fc-timegrid-event .fc-event-title { color: #fff; }
+            `;
+            document.head.appendChild(styleEl);
+        })();
+    </script>
+</body>
+
+</html>
