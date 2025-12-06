@@ -35,5 +35,9 @@ public interface OficinaRepository extends JpaRepository<Oficina, Integer> {
 
     boolean existsByNombreOficina(String nombreOficina);
 
+    java.util.Optional<Oficina> findByNombreOficina(String nombreOficina);
+
+    java.util.Optional<Oficina> findByNombreOficinaIgnoreCase(String nombreOficina);
+
     boolean existsByNombreOficinaIgnoreCase(String nombreOficina);
 }

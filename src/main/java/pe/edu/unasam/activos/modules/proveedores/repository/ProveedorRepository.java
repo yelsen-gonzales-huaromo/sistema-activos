@@ -20,6 +20,8 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Integer> {
 
     Optional<Proveedor> findByRucProveedor(String rucProveedor);
 
+    Optional<Proveedor> findByNombreProveedor(String nombreProveedor);
+
     boolean existsByRucProveedor(String rucProveedor);
 
     boolean existsByNombreProveedorIgnoreCase(String nombreProveedor);

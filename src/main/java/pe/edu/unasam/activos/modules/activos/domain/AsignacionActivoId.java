@@ -2,12 +2,16 @@ package pe.edu.unasam.activos.modules.activos.domain;
 
 import lombok.*;
 import java.io.Serializable;
-import pe.edu.unasam.activos.modules.ubicaciones.domain.Oficina;
 
+@Getter
+@Setter
 @EqualsAndHashCode
 @NoArgsConstructor
 @AllArgsConstructor
 public class AsignacionActivoId implements Serializable {
-    private Activo activo;
-    private Oficina oficina;
+    
+    private static final long serialVersionUID = 1L;
+    
+    private Integer activo;
+    private Integer oficina;
 }
