@@ -1,2 +1,1894 @@
 2026-01-28T10:40:14.966-05:00  INFO 10756 --- [SistemaGestionActivosTecnologicos] [main] p.e.u.a.SistemaActivosApplicationTests   : Started SistemaActivosApplicationTests in 60.87 seconds (process running for 62.55)
 2026-01-28T10:40:16.623-05:00  INFO 10756 --- [SistemaGestionActivosTecnologicos] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-01-28T10:42:10.480-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.activos.SistemaActivosApplication  : Starting SistemaActivosApplication using Java 21.0.9 with PID 15396 (D:\User\Documentos\Proyectos\sistema-activos\target\classes started by yelse in D:\User\Documentos\Proyectos\sistema-activos)
+2026-01-28T10:42:10.482-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.activos.SistemaActivosApplication  : Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-01-28T10:42:10.482-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.activos.SistemaActivosApplication  : The following 1 profile is active: "dev"
+2026-01-28T10:42:13.849-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-01-28T10:42:14.195-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.dialect.Dialect            : HHH000511: The 5.5.0 version for [org.hibernate.dialect.MySQLDialect] is no longer supported, hence certain features may not work properly. The minimum supported version is 8.0.0. Check the community dialects project for available legacy versions.
+2026-01-28T10:42:14.203-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-01-28T10:42:15.742-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.mapping.RootClass          : HHH000038: Composite-id class does not override equals(): pe.edu.unasam.activos.modules.servidores.domain.ServidorRecursoId
+2026-01-28T10:42:15.743-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.mapping.RootClass          : HHH000039: Composite-id class does not override hashCode(): pe.edu.unasam.activos.modules.servidores.domain.ServidorRecursoId
+2026-01-28T10:42:18.143-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-01-28T10:42:19.688-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.s.JwtAuthenticationFilter        : Filter 'jwtAuthenticationFilter' configured for use
+2026-01-28T10:42:19.689-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.s.f.SessionLoginRateLimitFilter  : Filter 'sessionLoginRateLimitFilter' configured for use
+2026-01-28T10:42:21.923-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.DataInitializerService         : ╔══════════════════════════════════════════════════════════════╗
+2026-01-28T10:42:21.923-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.DataInitializerService         : ║           INICIANDO CARGA DE DATOS INICIALES                ║
+2026-01-28T10:42:21.924-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.DataInitializerService         : ╚══════════════════════════════════════════════════════════════╝
+2026-01-28T10:42:21.925-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : ========================================
+2026-01-28T10:42:21.925-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Ejecutando loader: Módulos del Sistema
+2026-01-28T10:42:21.926-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : ========================================
+2026-01-28T10:42:22.064-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.093-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.097-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.103-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.106-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.106-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.115-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.119-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.125-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.128-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.132-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.137-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.141-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.145-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.149-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.153-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.156-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.156-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.163-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.168-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.173-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.177-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.181-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.187-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.192-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.195-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.200-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.204-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.208-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.210-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.213-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.216-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.221-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.224-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        ) 
+        and ms1_0.nombre_modulo=?
+2026-01-28T10:42:22.226-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Módulos del Sistema completado exitosamente
+2026-01-28T10:42:22.261-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Accion x */ select
+            count(*) 
+        from
+            acciones a1_0 
+        where
+            (
+                a1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.265-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Acciones del Sistema omitido - datos ya existen
+2026-01-28T10:42:22.268-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        ms1_0.idmodulo_sistemas,
+        ms1_0.created_at,
+        ms1_0.deleted_at,
+        ms1_0.descripcion_modulo,
+        ms1_0.estado_modulo,
+        ms1_0.icono_modulo,
+        ms1_0.nombre_modulo,
+        ms1_0.orden_modulo,
+        ms1_0.ruta_modulo,
+        ms1_0.updated_at 
+    from
+        modulo_sistemas ms1_0 
+    where
+        (
+            ms1_0.deleted_at IS NULL
+        )
+2026-01-28T10:42:22.280-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        a1_0.idaccion,
+        a1_0.codigo_accion,
+        a1_0.created_at,
+        a1_0.deleted_at,
+        a1_0.descripcion_accion,
+        a1_0.nombre_accion,
+        a1_0.updated_at 
+    from
+        acciones a1_0 
+    where
+        (
+            a1_0.deleted_at IS NULL
+        )
+2026-01-28T10:42:22.285-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Permiso x */ select
+            count(*) 
+        from
+            permisos p1_0 
+        where
+            (
+                p1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.289-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Permisos del Sistema omitido - datos ya existen
+2026-01-28T10:42:22.290-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Rol x */ select
+            count(*) 
+        from
+            roles r1_0 
+        where
+            (
+                r1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.293-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Roles del Sistema omitido - datos ya existen
+2026-01-28T10:42:22.300-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* SELECT
+        p 
+    FROM
+        Permiso p 
+    JOIN
+        
+    FETCH
+        p.moduloSistema ms 
+    JOIN
+        
+    FETCH
+        p.accion */ select
+            p1_0.idpermiso,
+            a1_0.idaccion,
+            a1_0.codigo_accion,
+            a1_0.created_at,
+            a1_0.deleted_at,
+            a1_0.descripcion_accion,
+            a1_0.nombre_accion,
+            a1_0.updated_at,
+            p1_0.codigo_permiso,
+            p1_0.created_at,
+            p1_0.deleted_at,
+            p1_0.descripcion_permiso,
+            ms1_0.idmodulo_sistemas,
+            ms1_0.created_at,
+            ms1_0.deleted_at,
+            ms1_0.descripcion_modulo,
+            ms1_0.estado_modulo,
+            ms1_0.icono_modulo,
+            ms1_0.nombre_modulo,
+            ms1_0.orden_modulo,
+            ms1_0.ruta_modulo,
+            ms1_0.updated_at,
+            p1_0.nombre_permiso,
+            p1_0.updated_at 
+        from
+            permisos p1_0 
+        join
+            modulo_sistemas ms1_0 
+                on ms1_0.idmodulo_sistemas=p1_0.fk_idmodulo_sistemas 
+                and (ms1_0.deleted_at IS NULL) 
+        join
+            acciones a1_0 
+                on a1_0.idaccion=p1_0.fk_idaccion 
+                and (a1_0.deleted_at IS NULL) 
+        where
+            (
+                p1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.339-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        r1_0.idrol,
+        r1_0.color_rol,
+        r1_0.created_at,
+        r1_0.deleted_at,
+        r1_0.descripcion_rol,
+        r1_0.estado_rol,
+        r1_0.nivel_acceso,
+        r1_0.nombre_rol,
+        r1_0.updated_at 
+    from
+        roles r1_0 
+    where
+        (
+            r1_0.deleted_at IS NULL
+        ) 
+        and r1_0.nombre_rol=?
+2026-01-28T10:42:22.347-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* SELECT
+        COUNT(rp) 
+    FROM
+        RolPermiso rp 
+    WHERE
+        rp.rol.idRol = :idRol */ select
+            count(*) 
+        from
+            rol_permisos rp1_0 
+        where
+            rp1_0.fk_idrol=?
+2026-01-28T10:42:22.350-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Asignación de Permisos a Roles omitido - datos ya existen
+2026-01-28T10:42:22.354-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Persona x */ select
+            count(*) 
+        from
+            personas p1_0 
+        where
+            (
+                p1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.356-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Personas omitido - datos ya existen
+2026-01-28T10:42:22.358-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Usuario x */ select
+            count(*) 
+        from
+            usuarios u1_0 
+        where
+            (
+                u1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.362-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Usuarios del Sistema omitido - datos ya existen
+2026-01-28T10:42:22.363-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        ConfiguracionSistema x */ select
+            count(*) 
+        from
+            configuracion_sistemas cs1_0
+2026-01-28T10:42:22.365-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Configuración del Sistema omitido - datos ya existen
+2026-01-28T10:42:22.367-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        EspecialidadTecnico x */ select
+            count(*) 
+        from
+            especialidad_tecnicos et1_0 
+        where
+            (
+                et1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.370-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Especialidades de Técnicos omitido - datos ya existen
+2026-01-28T10:42:22.372-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Cargo x */ select
+            count(*) 
+        from
+            cargos c1_0 
+        where
+            (
+                c1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.374-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Cargos omitido - datos ya existen
+2026-01-28T10:42:22.376-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Departamento x */ select
+            count(*) 
+        from
+            departamentos d1_0 
+        where
+            (
+                d1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.378-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Departamentos y Facultades omitido - datos ya existen
+2026-01-28T10:42:22.380-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        TipoOficina x */ select
+            count(*) 
+        from
+            tipo_oficinas to1_0 
+        where
+            (
+                to1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.384-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Tipos de Oficina omitido - datos ya existen
+2026-01-28T10:42:22.387-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Oficina x */ select
+            count(*) 
+        from
+            oficinas o1_0 
+        where
+            (
+                o1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.389-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Oficinas omitido - datos ya existen
+2026-01-28T10:42:22.391-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Api x */ select
+            count(*) 
+        from
+            apis a1_0
+2026-01-28T10:42:22.394-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader APIs omitido - datos ya existen
+2026-01-28T10:42:22.395-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        RolServidor x */ select
+            count(*) 
+        from
+            rol_servidores rs1_0 
+        where
+            (
+                rs1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.398-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Roles de Servidor omitido - datos ya existen
+2026-01-28T10:42:22.399-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Origen x */ select
+            count(*) 
+        from
+            origenes o1_0 
+        where
+            (
+                o1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.401-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Orígenes de Activos omitido - datos ya existen
+2026-01-28T10:42:22.404-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Proveedor x */ select
+            count(*) 
+        from
+            proveedores p1_0 
+        where
+            (
+                p1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.406-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Proveedores omitido - datos ya existen
+2026-01-28T10:42:22.408-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        TipoMantenimiento x */ select
+            count(*) 
+        from
+            tipo_mantenimientos tm1_0 
+        where
+            (
+                tm1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.410-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Tipos de Mantenimiento omitido - datos ya existen
+2026-01-28T10:42:22.413-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        TipoLicencia x */ select
+            count(*) 
+        from
+            tipo_licencias tl1_0 
+        where
+            (
+                tl1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.415-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Tipos de Licencia omitido - datos ya existen
+2026-01-28T10:42:22.416-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        TipoAplicativo x */ select
+            count(*) 
+        from
+            tipo_aplicativos ta1_0 
+        where
+            (
+                ta1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.420-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Tipos de Aplicativo omitido - datos ya existen
+2026-01-28T10:42:22.422-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        CategoriaEquipo x */ select
+            count(*) 
+        from
+            categoria_equipos ce1_0 
+        where
+            (
+                ce1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.424-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Categorías de Equipos omitido - datos ya existen
+2026-01-28T10:42:22.427-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        CategoriaComponente x */ select
+            count(*) 
+        from
+            categoria_componentes cc1_0 
+        where
+            (
+                cc1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.430-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Categorías de Componentes omitido - datos ya existen
+2026-01-28T10:42:22.433-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Marca x */ select
+            count(*) 
+        from
+            marcas m1_0 
+        where
+            (
+                m1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.440-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Marcas omitido - datos ya existen
+2026-01-28T10:42:22.441-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Recurso x */ select
+            count(*) 
+        from
+            recursos r1_0 
+        where
+            (
+                r1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.445-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Recursos de Servidores omitido - datos ya existen
+2026-01-28T10:42:22.446-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Componente x */ select
+            count(*) 
+        from
+            componentes c1_0 
+        where
+            (
+                c1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.450-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Componentes de Equipos y Servidores omitido - datos ya existen
+2026-01-28T10:42:22.453-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Modelo x */ select
+            count(*) 
+        from
+            modelos m1_0 
+        where
+            (
+                m1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.456-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Modelos omitido - datos ya existen
+2026-01-28T10:42:22.459-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Aplicativo x */ select
+            count(*) 
+        from
+            aplicativos a1_0 
+        where
+            (
+                a1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.461-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Aplicativos omitido - datos ya existen
+2026-01-28T10:42:22.463-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Servidor x */ select
+            count(*) 
+        from
+            servidores s1_0 
+        where
+            (
+                s1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.466-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Servidores omitido - datos ya existen
+2026-01-28T10:42:22.469-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Licencia x */ select
+            count(*) 
+        from
+            licencias l1_0 
+        where
+            (
+                l1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.472-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.loaders.LicenciaDataLoader     : Verificando si cargar licencias. Count actual: 72
+2026-01-28T10:42:22.472-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Licencias omitido - datos ya existen
+2026-01-28T10:42:22.473-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        ApiAplicativo x */ select
+            count(*) 
+        from
+            api_aplicativos aa1_0
+2026-01-28T10:42:22.476-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Relaciones API-Aplicativo omitido - datos ya existen
+2026-01-28T10:42:22.479-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* SELECT
+        COUNT(sr) 
+    FROM
+        ServidorRecurso sr 
+    WHERE
+        sr.servidor IS NOT NULL 
+        AND sr.recurso IS NOT NULL */ select
+            count(*) 
+        from
+            servidor_recursos sr1_0 
+        where
+            sr1_0.fk_idservidor is not null 
+            and sr1_0.fk_idrecurso is not null
+2026-01-28T10:42:22.481-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Recursos de Servidores omitido - datos ya existen
+2026-01-28T10:42:22.483-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        ServidorAplicativo x */ select
+            count(*) 
+        from
+            servidor_aplicativos sa1_0
+2026-01-28T10:42:22.486-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Aplicativos en Servidores omitido - datos ya existen
+2026-01-28T10:42:22.489-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Equipo x */ select
+            count(*) 
+        from
+            equipos e1_0 
+        where
+            (
+                e1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.491-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Equipos y Activos UNASAM omitido - datos ya existen
+2026-01-28T10:42:22.494-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        e1_0.idequipo,
+        e1_0.fk_idactivo,
+        e1_0.fk_idcategoria_equipos,
+        e1_0.codigo_equipo,
+        e1_0.created_at,
+        e1_0.deleted_at,
+        e1_0.detalle_equipo,
+        e1_0.estado_equipo,
+        e1_0.fk_idmodelo,
+        e1_0.num_serie,
+        e1_0.updated_at 
+    from
+        equipos e1_0 
+    where
+        (
+            e1_0.deleted_at IS NULL
+        ) 
+        and e1_0.codigo_equipo=?
+2026-01-28T10:42:22.497-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : ========================================
+2026-01-28T10:42:22.497-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Ejecutando loader: Especificaciones de Equipos
+2026-01-28T10:42:22.497-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : ========================================
+2026-01-28T10:42:22.497-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        e1_0.idequipo,
+        e1_0.fk_idactivo,
+        e1_0.fk_idcategoria_equipos,
+        e1_0.codigo_equipo,
+        e1_0.created_at,
+        e1_0.deleted_at,
+        e1_0.detalle_equipo,
+        e1_0.estado_equipo,
+        e1_0.fk_idmodelo,
+        e1_0.num_serie,
+        e1_0.updated_at 
+    from
+        equipos e1_0 
+    where
+        (
+            e1_0.deleted_at IS NULL
+        ) 
+        and e1_0.codigo_equipo=?
+2026-01-28T10:42:22.500-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        e1_0.idequipo,
+        e1_0.fk_idactivo,
+        e1_0.fk_idcategoria_equipos,
+        e1_0.codigo_equipo,
+        e1_0.created_at,
+        e1_0.deleted_at,
+        e1_0.detalle_equipo,
+        e1_0.estado_equipo,
+        e1_0.fk_idmodelo,
+        e1_0.num_serie,
+        e1_0.updated_at 
+    from
+        equipos e1_0 
+    where
+        (
+            e1_0.deleted_at IS NULL
+        ) 
+        and e1_0.codigo_equipo=?
+2026-01-28T10:42:22.506-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        cc1_0.idcategoria_componente,
+        cc1_0.categoria_componente,
+        cc1_0.created_at,
+        cc1_0.deleted_at,
+        cc1_0.updated_at 
+    from
+        categoria_componentes cc1_0 
+    where
+        (
+            cc1_0.deleted_at IS NULL
+        ) 
+        and cc1_0.categoria_componente=?
+2026-01-28T10:42:22.512-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        c1_0.idcomponente,
+        c1_0.fk_idcategoria_componente,
+        c1_0.created_at,
+        c1_0.deleted_at,
+        c1_0.descripcion_componente,
+        c1_0.nombre_componente,
+        c1_0.updated_at 
+    from
+        componentes c1_0 
+    left join
+        categoria_componentes cc1_0 
+            on cc1_0.idcategoria_componente=c1_0.fk_idcategoria_componente 
+            and (cc1_0.deleted_at IS NULL) 
+    where
+        (
+            c1_0.deleted_at IS NULL
+        ) 
+        and cc1_0.idcategoria_componente=?
+2026-01-28T10:42:22.546-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        cc1_0.idcategoria_componente,
+        cc1_0.categoria_componente,
+        cc1_0.created_at,
+        cc1_0.deleted_at,
+        cc1_0.updated_at 
+    from
+        categoria_componentes cc1_0 
+    where
+        (
+            cc1_0.deleted_at IS NULL
+        ) 
+        and cc1_0.categoria_componente=?
+2026-01-28T10:42:22.549-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        c1_0.idcomponente,
+        c1_0.fk_idcategoria_componente,
+        c1_0.created_at,
+        c1_0.deleted_at,
+        c1_0.descripcion_componente,
+        c1_0.nombre_componente,
+        c1_0.updated_at 
+    from
+        componentes c1_0 
+    left join
+        categoria_componentes cc1_0 
+            on cc1_0.idcategoria_componente=c1_0.fk_idcategoria_componente 
+            and (cc1_0.deleted_at IS NULL) 
+    where
+        (
+            c1_0.deleted_at IS NULL
+        ) 
+        and cc1_0.idcategoria_componente=?
+2026-01-28T10:42:22.557-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        cc1_0.idcategoria_componente,
+        cc1_0.categoria_componente,
+        cc1_0.created_at,
+        cc1_0.deleted_at,
+        cc1_0.updated_at 
+    from
+        categoria_componentes cc1_0 
+    where
+        (
+            cc1_0.deleted_at IS NULL
+        ) 
+        and cc1_0.categoria_componente=?
+2026-01-28T10:42:22.561-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        c1_0.idcomponente,
+        c1_0.fk_idcategoria_componente,
+        c1_0.created_at,
+        c1_0.deleted_at,
+        c1_0.descripcion_componente,
+        c1_0.nombre_componente,
+        c1_0.updated_at 
+    from
+        componentes c1_0 
+    left join
+        categoria_componentes cc1_0 
+            on cc1_0.idcategoria_componente=c1_0.fk_idcategoria_componente 
+            and (cc1_0.deleted_at IS NULL) 
+    where
+        (
+            c1_0.deleted_at IS NULL
+        ) 
+        and cc1_0.idcategoria_componente=?
+2026-01-28T10:42:22.565-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] e.u.a.i.l.EquipoEspecificacionDataLoader : No se agregaron especificaciones: faltan equipos o componentes base
+2026-01-28T10:42:22.566-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Especificaciones de Equipos completado exitosamente
+2026-01-28T10:42:22.569-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Tecnico x */ select
+            count(*) 
+        from
+            tecnicos t1_0 
+        where
+            (
+                t1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.572-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Técnicos omitido - datos ya existen
+2026-01-28T10:42:22.574-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        e1_0.idequipo,
+        e1_0.fk_idactivo,
+        e1_0.fk_idcategoria_equipos,
+        e1_0.codigo_equipo,
+        e1_0.created_at,
+        e1_0.deleted_at,
+        e1_0.detalle_equipo,
+        e1_0.estado_equipo,
+        e1_0.fk_idmodelo,
+        e1_0.num_serie,
+        e1_0.updated_at 
+    from
+        equipos e1_0 
+    where
+        (
+            e1_0.deleted_at IS NULL
+        ) 
+        and e1_0.codigo_equipo=?
+2026-01-28T10:42:22.576-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : ========================================
+2026-01-28T10:42:22.576-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Ejecutando loader: Instalaciones de Aplicativos en Equipos
+2026-01-28T10:42:22.576-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : ========================================
+2026-01-28T10:42:22.578-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        e1_0.idequipo,
+        e1_0.fk_idactivo,
+        e1_0.fk_idcategoria_equipos,
+        e1_0.codigo_equipo,
+        e1_0.created_at,
+        e1_0.deleted_at,
+        e1_0.detalle_equipo,
+        e1_0.estado_equipo,
+        e1_0.fk_idmodelo,
+        e1_0.num_serie,
+        e1_0.updated_at 
+    from
+        equipos e1_0 
+    where
+        (
+            e1_0.deleted_at IS NULL
+        ) 
+        and e1_0.codigo_equipo=?
+2026-01-28T10:42:22.579-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        e1_0.idequipo,
+        e1_0.fk_idactivo,
+        e1_0.fk_idcategoria_equipos,
+        e1_0.codigo_equipo,
+        e1_0.created_at,
+        e1_0.deleted_at,
+        e1_0.detalle_equipo,
+        e1_0.estado_equipo,
+        e1_0.fk_idmodelo,
+        e1_0.num_serie,
+        e1_0.updated_at 
+    from
+        equipos e1_0 
+    where
+        (
+            e1_0.deleted_at IS NULL
+        ) 
+        and e1_0.codigo_equipo=?
+2026-01-28T10:42:22.594-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* SELECT
+        l 
+    FROM
+        Licencia l */ select
+            l1_0.idlicencia,
+            l1_0.fk_idactivo,
+            a2_0.idaplicativo,
+            a2_0.fk_idactivo,
+            a2_0.created_at,
+            a2_0.deleted_at,
+            a2_0.descripcion_aplicativo,
+            a2_0.estado_aplicativo,
+            a2_0.nombre_aplicativo,
+            ta1_0.idtipo_aplicativo,
+            ta1_0.created_at,
+            ta1_0.deleted_at,
+            ta1_0.requiere_licencia,
+            ta1_0.tipo_aplicativo,
+            ta1_0.updated_at,
+            a2_0.updated_at,
+            a2_0.url_aplicativo,
+            a2_0.version_actual,
+            l1_0.cantidad_disponible,
+            l1_0.cantidad_licencia,
+            l1_0.clave_licencia,
+            l1_0.created_at,
+            l1_0.deleted_at,
+            l1_0.estado_licencia,
+            tl1_0.idtipo_licencia,
+            tl1_0.created_at,
+            tl1_0.deleted_at,
+            tl1_0.descripcion_tipo_licencia,
+            tl1_0.requiere_renovacion,
+            tl1_0.tipo_licencia,
+            tl1_0.updated_at,
+            l1_0.updated_at 
+        from
+            licencias l1_0 
+        left join
+            aplicativos a2_0 
+                on a2_0.idaplicativo=l1_0.fk_idaplicativo 
+                and (a2_0.deleted_at IS NULL) 
+        left join
+            tipo_aplicativos ta1_0 
+                on ta1_0.idtipo_aplicativo=a2_0.fk_idtipo_aplicativo 
+                and (ta1_0.deleted_at IS NULL) 
+        left join
+            tipo_licencias tl1_0 
+                on tl1_0.idtipo_licencia=l1_0.fk_idtipo_licencia 
+                and (tl1_0.deleted_at IS NULL) 
+        where
+            (
+                l1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.609-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] .u.a.i.l.InstalacionAplicativoDataLoader : No se agregaron instalaciones: faltan equipos o licencias base
+2026-01-28T10:42:22.609-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Instalaciones de Aplicativos en Equipos completado exitosamente
+2026-01-28T10:42:22.611-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] org.hibernate.SQL                        : 
+    /* select
+        count(*) 
+    from
+        Responsable x */ select
+            count(*) 
+        from
+            responsables r1_0 
+        where
+            (
+                r1_0.deleted_at IS NULL
+            )
+2026-01-28T10:42:22.613-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.AbstractDataLoader             : Loader Responsables omitido - datos ya existen
+2026-01-28T10:42:22.614-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.DataInitializerService         : ╔══════════════════════════════════════════════════════════════╗
+2026-01-28T10:42:22.614-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.DataInitializerService         : ║          CARGA DE DATOS INICIALES COMPLETADA                ║
+2026-01-28T10:42:22.614-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.a.i.DataInitializerService         : ╚══════════════════════════════════════════════════════════════╝
+2026-01-28T10:42:23.845-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure Or [Mvc [pattern='/api/**']] with [org.springframework.security.web.session.DisableEncodeUrlFilter@18481fef, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@334f6f84, org.springframework.security.web.context.SecurityContextHolderFilter@28a73a04, org.springframework.security.web.header.HeaderWriterFilter@274afd2a, org.springframework.web.filter.CorsFilter@3630e88a, org.springframework.security.web.authentication.logout.LogoutFilter@58e94355, pe.edu.unasam.activos.security.JwtAuthenticationFilter@28642225, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@4d32ed92, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7d6f8839, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@7b7cf1af, org.springframework.security.web.session.SessionManagementFilter@29029a66, org.springframework.security.web.access.ExceptionTranslationFilter@5102376b, org.springframework.security.web.access.intercept.AuthorizationFilter@215272d]
+2026-01-28T10:42:23.896-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure Or [Mvc [pattern='/**']] with [org.springframework.security.web.session.DisableEncodeUrlFilter@665a56e7, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@54267941, org.springframework.security.web.context.SecurityContextHolderFilter@733e41b6, org.springframework.security.web.header.HeaderWriterFilter@2737518b, org.springframework.web.filter.CorsFilter@a401a20, org.springframework.security.web.csrf.CsrfFilter@3ce1d72b, org.springframework.security.web.authentication.logout.LogoutFilter@590f82d6, pe.edu.unasam.activos.security.filter.SessionLoginRateLimitFilter@3209429c, pe.edu.unasam.activos.security.JwtAuthenticationFilter@28642225, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@43e6757f, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@205b01d6, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@3dfda75f, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@7a7ddb9a, org.springframework.security.web.session.SessionManagementFilter@41549e38, org.springframework.security.web.access.ExceptionTranslationFilter@5bb100ff, org.springframework.security.web.access.intercept.AuthorizationFilter@71b5f1b4]
+2026-01-28T10:42:24.403-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [restartedMain] p.e.u.activos.SistemaActivosApplication  : Started SistemaActivosApplication in 14.409 seconds (process running for 14.927)
+2026-01-28T10:42:39.060-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-01-28T10:42:39.063-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-01-28T10:43:39.428-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* SELECT
+        u 
+    FROM
+        Usuario u 
+    LEFT JOIN
+        
+    FETCH
+        u.persona 
+    LEFT JOIN
+        
+    FETCH
+        u.rol 
+    WHERE
+        u.usuario = :username */ select
+            u1_0.idusuario,
+            u1_0.bloqueado_hasta,
+            u1_0.contrasena,
+            u1_0.created_at,
+            u1_0.deleted_at,
+            u1_0.estado_usuarios,
+            u1_0.intentos_fallidos,
+            p1_0.dni,
+            p1_0.apellidos,
+            p1_0.created_at,
+            p1_0.deleted_at,
+            p1_0.direccion,
+            p1_0.email,
+            p1_0.estado_persona,
+            p1_0.genero,
+            p1_0.nombres,
+            p1_0.telefono,
+            p1_0.updated_at,
+            r1_0.idrol,
+            r1_0.color_rol,
+            r1_0.created_at,
+            r1_0.deleted_at,
+            r1_0.descripcion_rol,
+            r1_0.estado_rol,
+            r1_0.nivel_acceso,
+            r1_0.nombre_rol,
+            r1_0.updated_at,
+            u1_0.salt,
+            u1_0.ultimo_acceso,
+            u1_0.updated_at,
+            u1_0.usuario 
+        from
+            usuarios u1_0 
+        left join
+            personas p1_0 
+                on p1_0.dni=u1_0.fk_dni 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            roles r1_0 
+                on r1_0.idrol=u1_0.fk_idrol 
+                and (r1_0.deleted_at IS NULL) 
+        where
+            (
+                u1_0.deleted_at IS NULL
+            ) 
+            and u1_0.usuario=?
+2026-01-28T10:43:39.441-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* SELECT
+        rp 
+    FROM
+        RolPermiso rp 
+    JOIN
+        
+    FETCH
+        rp.permiso p 
+    JOIN
+        
+    FETCH
+        p.accion 
+    JOIN
+        
+    FETCH
+        p.moduloSistema 
+    WHERE
+        rp.rol.idRol = :idRol */ select
+            rp1_0.fk_idpermiso,
+            p1_0.idpermiso,
+            a1_0.idaccion,
+            a1_0.codigo_accion,
+            a1_0.created_at,
+            a1_0.deleted_at,
+            a1_0.descripcion_accion,
+            a1_0.nombre_accion,
+            a1_0.updated_at,
+            p1_0.codigo_permiso,
+            p1_0.created_at,
+            p1_0.deleted_at,
+            p1_0.descripcion_permiso,
+            ms1_0.idmodulo_sistemas,
+            ms1_0.created_at,
+            ms1_0.deleted_at,
+            ms1_0.descripcion_modulo,
+            ms1_0.estado_modulo,
+            ms1_0.icono_modulo,
+            ms1_0.nombre_modulo,
+            ms1_0.orden_modulo,
+            ms1_0.ruta_modulo,
+            ms1_0.updated_at,
+            p1_0.nombre_permiso,
+            p1_0.updated_at,
+            rp1_0.fk_idrol,
+            rp1_0.permitido 
+        from
+            rol_permisos rp1_0 
+        join
+            permisos p1_0 
+                on p1_0.idpermiso=rp1_0.fk_idpermiso 
+                and (p1_0.deleted_at IS NULL) 
+        join
+            acciones a1_0 
+                on a1_0.idaccion=p1_0.fk_idaccion 
+                and (a1_0.deleted_at IS NULL) 
+        join
+            modulo_sistemas ms1_0 
+                on ms1_0.idmodulo_sistemas=p1_0.fk_idmodulo_sistemas 
+                and (ms1_0.deleted_at IS NULL) 
+        where
+            rp1_0.fk_idrol=?
+2026-01-28T10:43:39.791-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] a.s.e.AuthenticationSuccessEventListener : Login exitoso para el usuario: superadmin. Reseteando contador de intentos fallidos.
+2026-01-28T10:43:39.792-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        u1_0.idusuario,
+        u1_0.bloqueado_hasta,
+        u1_0.contrasena,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.estado_usuarios,
+        u1_0.intentos_fallidos,
+        u1_0.fk_dni,
+        u1_0.fk_idrol,
+        u1_0.salt,
+        u1_0.ultimo_acceso,
+        u1_0.updated_at,
+        u1_0.usuario 
+    from
+        usuarios u1_0 
+    where
+        (
+            u1_0.deleted_at IS NULL
+        ) 
+        and u1_0.usuario=?
+2026-01-28T10:43:39.806-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* SELECT
+        u 
+    FROM
+        Usuario u 
+    LEFT JOIN
+        
+    FETCH
+        u.persona 
+    LEFT JOIN
+        
+    FETCH
+        u.rol 
+    WHERE
+        u.usuario = :username */ select
+            u1_0.idusuario,
+            u1_0.bloqueado_hasta,
+            u1_0.contrasena,
+            u1_0.created_at,
+            u1_0.deleted_at,
+            u1_0.estado_usuarios,
+            u1_0.intentos_fallidos,
+            p1_0.dni,
+            p1_0.apellidos,
+            p1_0.created_at,
+            p1_0.deleted_at,
+            p1_0.direccion,
+            p1_0.email,
+            p1_0.estado_persona,
+            p1_0.genero,
+            p1_0.nombres,
+            p1_0.telefono,
+            p1_0.updated_at,
+            r1_0.idrol,
+            r1_0.color_rol,
+            r1_0.created_at,
+            r1_0.deleted_at,
+            r1_0.descripcion_rol,
+            r1_0.estado_rol,
+            r1_0.nivel_acceso,
+            r1_0.nombre_rol,
+            r1_0.updated_at,
+            u1_0.salt,
+            u1_0.ultimo_acceso,
+            u1_0.updated_at,
+            u1_0.usuario 
+        from
+            usuarios u1_0 
+        left join
+            personas p1_0 
+                on p1_0.dni=u1_0.fk_dni 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            roles r1_0 
+                on r1_0.idrol=u1_0.fk_idrol 
+                and (r1_0.deleted_at IS NULL) 
+        where
+            (
+                u1_0.deleted_at IS NULL
+            ) 
+            and u1_0.usuario=?
+2026-01-28T10:43:39.806-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] p.e.u.a.m.auth.service.SesionService     : Creando sesión para usuario: superadmin
+2026-01-28T10:43:39.806-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        su1_0.idsesion_usuario,
+        su1_0.created_at,
+        su1_0.deleted_at,
+        su1_0.estado_sesion,
+        su1_0.fecha_expiracion,
+        su1_0.fecha_inicio,
+        su1_0.fecha_ultimo_acceso,
+        su1_0.token_sesion,
+        su1_0.updated_at,
+        su1_0.user_agent,
+        su1_0.fk_idusuario 
+    from
+        sesion_usuarios su1_0 
+    left join
+        usuarios u1_0 
+            on u1_0.idusuario=su1_0.fk_idusuario 
+            and (u1_0.deleted_at IS NULL) 
+    where
+        u1_0.idusuario=? 
+        and su1_0.estado_sesion=?
+2026-01-28T10:43:39.845-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* insert for
+        pe.edu.unasam.activos.modules.sistema.domain.SesionUsuario */insert 
+    into
+        sesion_usuarios (created_at, estado_sesion, fecha_expiracion, fecha_inicio, fecha_ultimo_acceso, token_sesion, updated_at, user_agent, fk_idusuario) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-01-28T10:43:39.854-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] p.e.u.a.m.auth.service.SesionService     : Sesión creada exitosamente
+2026-01-28T10:43:39.867-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* update
+        for pe.edu.unasam.activos.modules.personas.domain.Usuario */update usuarios 
+    set
+        bloqueado_hasta=?,
+        contrasena=?,
+        estado_usuarios=?,
+        intentos_fallidos=?,
+        fk_dni=?,
+        fk_idrol=?,
+        salt=?,
+        ultimo_acceso=?,
+        updated_at=?,
+        usuario=? 
+    where
+        idusuario=?
+2026-01-28T10:43:39.879-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* SELECT
+        u 
+    FROM
+        Usuario u 
+    LEFT JOIN
+        
+    FETCH
+        u.persona 
+    LEFT JOIN
+        
+    FETCH
+        u.rol 
+    WHERE
+        u.usuario = :username */ select
+            u1_0.idusuario,
+            u1_0.bloqueado_hasta,
+            u1_0.contrasena,
+            u1_0.created_at,
+            u1_0.deleted_at,
+            u1_0.estado_usuarios,
+            u1_0.intentos_fallidos,
+            p1_0.dni,
+            p1_0.apellidos,
+            p1_0.created_at,
+            p1_0.deleted_at,
+            p1_0.direccion,
+            p1_0.email,
+            p1_0.estado_persona,
+            p1_0.genero,
+            p1_0.nombres,
+            p1_0.telefono,
+            p1_0.updated_at,
+            r1_0.idrol,
+            r1_0.color_rol,
+            r1_0.created_at,
+            r1_0.deleted_at,
+            r1_0.descripcion_rol,
+            r1_0.estado_rol,
+            r1_0.nivel_acceso,
+            r1_0.nombre_rol,
+            r1_0.updated_at,
+            u1_0.salt,
+            u1_0.ultimo_acceso,
+            u1_0.updated_at,
+            u1_0.usuario 
+        from
+            usuarios u1_0 
+        left join
+            personas p1_0 
+                on p1_0.dni=u1_0.fk_dni 
+                and (p1_0.deleted_at IS NULL) 
+        left join
+            roles r1_0 
+                on r1_0.idrol=u1_0.fk_idrol 
+                and (r1_0.deleted_at IS NULL) 
+        where
+            (
+                u1_0.deleted_at IS NULL
+            ) 
+            and u1_0.usuario=?
+2026-01-28T10:43:39.882-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] p.e.u.a.m.auth.service.SesionService     : Creando sesión para usuario: superadmin
+2026-01-28T10:43:39.884-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* <criteria> */ select
+        su1_0.idsesion_usuario,
+        su1_0.created_at,
+        su1_0.deleted_at,
+        su1_0.estado_sesion,
+        su1_0.fecha_expiracion,
+        su1_0.fecha_inicio,
+        su1_0.fecha_ultimo_acceso,
+        su1_0.token_sesion,
+        su1_0.updated_at,
+        su1_0.user_agent,
+        su1_0.fk_idusuario 
+    from
+        sesion_usuarios su1_0 
+    left join
+        usuarios u1_0 
+            on u1_0.idusuario=su1_0.fk_idusuario 
+            and (u1_0.deleted_at IS NULL) 
+    where
+        u1_0.idusuario=? 
+        and su1_0.estado_sesion=?
+2026-01-28T10:43:39.891-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.idusuario,
+        u1_0.bloqueado_hasta,
+        u1_0.contrasena,
+        u1_0.created_at,
+        u1_0.deleted_at,
+        u1_0.estado_usuarios,
+        u1_0.intentos_fallidos,
+        u1_0.fk_dni,
+        u1_0.fk_idrol,
+        u1_0.salt,
+        u1_0.ultimo_acceso,
+        u1_0.updated_at,
+        u1_0.usuario 
+    from
+        usuarios u1_0 
+    where
+        u1_0.idusuario=? 
+        and (
+            u1_0.deleted_at IS NULL
+        )
+2026-01-28T10:43:39.895-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* insert for
+        pe.edu.unasam.activos.modules.sistema.domain.SesionUsuario */insert 
+    into
+        sesion_usuarios (created_at, estado_sesion, fecha_expiracion, fecha_inicio, fecha_ultimo_acceso, token_sesion, updated_at, user_agent, fk_idusuario) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-01-28T10:43:39.897-05:00  INFO 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] p.e.u.a.m.auth.service.SesionService     : Sesión creada exitosamente
+2026-01-28T10:43:39.899-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* update
+        for pe.edu.unasam.activos.modules.sistema.domain.SesionUsuario */update sesion_usuarios 
+    set
+        estado_sesion=?,
+        fecha_expiracion=?,
+        fecha_inicio=?,
+        fecha_ultimo_acceso=?,
+        token_sesion=?,
+        updated_at=?,
+        user_agent=?,
+        fk_idusuario=? 
+    where
+        idsesion_usuario=?
+2026-01-28T10:43:39.905-05:00 DEBUG 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-5] org.hibernate.SQL                        : 
+    /* update
+        for pe.edu.unasam.activos.modules.personas.domain.Usuario */update usuarios 
+    set
+        bloqueado_hasta=?,
+        contrasena=?,
+        estado_usuarios=?,
+        intentos_fallidos=?,
+        fk_dni=?,
+        fk_idrol=?,
+        salt=?,
+        ultimo_acceso=?,
+        updated_at=?,
+        usuario=? 
+    where
+        idusuario=?
+2026-01-28T10:43:39.941-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-6] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-6][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 16, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2026-01-28T10:43:39.942-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-6] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-6][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 16, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
+2026-01-28T10:43:40.026-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-6] o.t.s.p.StandardIncludeTagProcessor      : [THYMELEAF][http-nio-8080-exec-6][fragments/sidebar] Deprecated attribute {th:include,data-th-include} found in template fragments/sidebar, line 31, col 22. Please use {th:insert,data-th-insert} instead, this deprecated attribute will be removed in future versions of Thymeleaf.
+2026-01-28T10:43:40.026-05:00  WARN 15396 --- [SistemaGestionActivosTecnologicos] [http-nio-8080-exec-6] actStandardFragmentInsertionTagProcessor : [THYMELEAF][http-nio-8080-exec-6][fragments/sidebar] Deprecated unwrapped fragment expression "fragments/sidebar-content :: sidebar-content" found in template fragments/sidebar, line 31, col 22. Please use the complete syntax of fragment expressions instead ("~{fragments/sidebar-content :: sidebar-content}"). The old, unwrapped syntax for fragment expressions will be removed in future versions of Thymeleaf.
