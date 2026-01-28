@@ -1,130 +1,107 @@
-# 💻 Sistema de Gestión de Activos Tecnológicos - UNASAM
+<div align="center">
+  <img src="src/main/resources/static/images/banner.png" alt="Sistema de Activos Banner" width="100%">
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen)](https://spring.io/projects/spring-boot)
-[![Java 21](https://img.shields.io/badge/Java-21-orange)](https://www.oracle.com/java/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)](https://www.mysql.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+  # 💎 Enterprise Asset Management System (EAMS)
+  
+  [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+  [![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
+  [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+  [![JWT](https://img.shields.io/badge/JWT-Protected-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
+  [![UI/UX](https://img.shields.io/badge/UI/UX-Premium-FF69B4?style=for-the-badge&logo=figma&logoColor=white)]()
 
-Un robusto sistema web desarrollado para la **Universidad Nacional Santiago Antúnez de Mayolo (UNASAM)**, diseñado para centralizar y optimizar la gestión de inventario tecnológico, incluyendo hardware, software, servidores y mantenimientos.
+  **Una infraestructura digital de alto impacto diseñada para la gestión total de activos tecnológicos.**
+  *Escalable, seguro y visualmente impresionante.*
 
----
-
-## 🚀 Características Principales
-
-### 📊 Dashboard Inteligente
-- Visualización en tiempo real de estadísticas clave.
-- Indicadores de estado de equipos y licencias próximas a vencer.
-
-### 🖥️ Gestión de Hardware (Equipos)
-- Inventario detallado de computadoras, laptops y periféricos.
-- Seguimiento por ubicación física y responsable asignado.
-
-### 📜 Licencias y Aplicativos
-- Control de software instalado y gestión de licencias.
-- Alertas de expiración para garantizar el cumplimiento legal.
-
-### 🛠️ Mantenimiento Preventivo y Correctivo
-- Registro histórico de servicios técnicos realizados.
-- Programación de tareas de soporte para prolongar la vida útil de los activos.
-
-### 🗄️ Infraestructura de Servidores
-- Administración de activos críticos en centros de datos.
-- Detalles técnicos de hardware y servicios alojados.
-
-### 📋 Reportes y Gestión de Datos
-- Exportación masiva de datos a formatos **PDF** y **Excel (Apache POI)**.
-- Reportes personalizados por ubicación, tipo de activo o proveedor.
-- **Importación masiva:** Carga de datos de equipos y activos mediante archivos CSV/Excel para agilizar la puesta en marcha.
-
-### 🔌 Gestión de APIs e Integraciones
-- Registro y monitoreo de APIs del sistema.
-- Control de integraciones entre diferentes aplicativos y servidores.
-- Documentación técnica integrada para desarrolladores.
-
-### 🔐 Seguridad y Auditoría
-- Autenticación robusta con **Spring Security** y **JWT**.
-- Sistema de auditoría integrado para rastrear cambios sensibles.
-- Control de accesos basado en roles (RBAC).
+</div>
 
 ---
 
-## 🛠️ Stack Tecnológico
+## 🎨 Experiencia de Usuario Pro (Light & Dark Mode)
 
-**Backend:**
-- **Framework:** Spring Boot 3.2.5
-- **Lenguaje:** Java 21
-- **Seguridad:** Spring Security & JSON Web Tokens (JWT)
-- **Persistencia:** Spring Data JPA (Hibernate)
-- **Base de Datos:** MySQL / PostgreSQL / H2 (testing)
+El sistema cuenta con una interfaz moderna que se adapta a las preferencias del usuario, garantizando legibilidad y profesionalismo en cualquier entorno.
 
-**Frontend:**
-- **Motor de Plantillas:** Thymeleaf
-- **Estilos:** CSS3, Bootstrap 5
-- **Interacción:** JavaScript (Vanilla / jQuery)
-
-**Herramientas y Librerías:**
-- **Reportes:** Apache POI (Excel) & OpenPDF (PDF)
-- **Utilidades:** Lombok, Jackson
-- **Build Tool:** Maven
-
----
-
-## ⚙️ Configuración e Instalación
-
-### Requisitos Previos
-- **JDK 21** o superior.
-- **Maven 3.8+**
-- **MySQL 8.0**
-
-### Pasos para Ejecutar
-
-1. **Clonar el repositorio:**
-   ```bash
-   git clone https://github.com/tu-usuario/sistema-activos.git
-   cd sistema-activos
-   ```
-
-2. **Configurar la base de datos:**
-   - Crea una base de datos llamada `inventario_ogtise` en MySQL.
-   - Edita el archivo `src/main/resources/application-dev.properties` con tus credenciales locales.
-
-3. **Compilar el proyecto:**
-   ```bash
-   mvn clean install
-   ```
-
-4. **Ejecutar la aplicación:**
-   ```bash
-   mvn spring-boot:run
-   ```
-   La aplicación estará disponible en: `http://localhost:8080`
+<table width="100%">
+  <tr>
+    <td width="50%" align="center"><b>🌙 Modo Oscuro (Login)</b></td>
+    <td width="50%" align="center"><b>☀️ Modo Claro (Login)</b></td>
+  </tr>
+  <tr>
+    <td><img src="src/main/resources/static/images/sistema/login_oscuro.png" width="100%"></td>
+    <td><img src="src/main/resources/static/images/sistema/login_claro.png" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>🌙 Modo Oscuro (Panel Principal)</b></td>
+    <td align="center"><b>☀️ Modo Claro (Panel Principal)</b></td>
+  </tr>
+  <tr>
+    <td><img src="src/main/resources/static/images/sistema/panel_oscuro.png" width="100%"></td>
+    <td><img src="src/main/resources/static/images/sistema/panel_claro.png" width="100%"></td>
+  </tr>
+</table>
 
 ---
 
-## 📂 Estructura del Proyecto
+## 🚀 Potencia por Módulos
 
-El proyecto sigue una arquitectura modular basada en paquetes por dominio:
+El sistema no es solo un inventario; es un ecosistema completo de gestión.
 
-```text
+### 🛡 Core & Seguridad
+- **RBAC Engine:** Control de acceso granular basado en roles y permisos dinámicos.
+- **JWT Auth:** Autenticación de doble capa para Web y API.
+- **Audit Logs:** Registro inmutable de cada acción realizada en el sistema.
+
+### 🖥 Gestión de Infraestructura
+- 📦 **Equipos:** Control detallado de hardware, marcas y modelos con especificaciones técnicas a medida.
+- 📜 **Licencias:** Sistema de alertas para vencimientos y gestión de asignaciones.
+- 🌐 **Servidores:** Administración de recursos críticos, IPs y roles de servidor.
+- 🔌 **API Portal:** Gestión y monitoreo de integraciones y servicios externos.
+
+### � Operatividad y Soporte
+- 🛠 **Mantenimientos:** Programación de soporte técnico preventivo y correctivo con historial técnico.
+- 🧑 **Gestión de Personas:** Control de responsables, técnicos y cargos organizacionales.
+- 📍 **Ubicaciones:** Mapeo jerárquico de oficinas, departamentos y orígenes de activos.
+
+### 📊 Inteligencia y Datos
+- 📑 **Reporte Center:** Exportación profesional a **PDF** y **Excel (Apache POI)**.
+- 📥 **Smart Import:** Carga masiva distribuida para equipos y licencias.
+
+---
+
+## 🛠 Stack Tecnológico de Vanguardia
+
+- **Backend:** Spring Boot 3 + Java 21 (Virtual Threads ready).
+- **Persistencia:** Spring Data JPA + Hibernate (MySQL / PostgreSQL).
+- **Seguridad:** Spring Security + JWT + BCrypt.
+- **Frontend:** Thymeleaf + Bootstrap 5 (Custom CSS) + DataTables.
+- **Integración:** Apache POI (Excel) & OpenPDF (PDF).
+
+---
+
+## 📂 Arquitectura Limpia
+
+```bash
 pe.edu.unasam.activos
-├── common          # Excepciones, DTOs y utilidades comunes
-├── config          # Configuraciones de Spring (Security, JPA)
-├── modules         # Módulos de negocio
-│   ├── activos     # Gestión general de bienes
-│   ├── equipos     # Hardware y dispositivos
-│   ├── licencias   # Software y permisos
-│   ├── mantenimientos # Historial técnico
-│   └── ...         # Otros módulos específicos
-└── security        # Lógica de autenticación y JWT
+├── � modules        # Dominios de negocio independientes (Modular)
+├── � security       # Seguridad y manejo de tokens
+├── �️ common         # Utilidades y excepciones globales
+└── ⚙️ config         # Configuraciones de bajo nivel
 ```
 
 ---
 
-## 📧 Contacto e Información
+## 🏁 Inicio Rápido
 
-**Desarrollado para:** OGTISE - UNASAM
-**Autor:** [Tu Nombre/Empresa]
-**LinkedIn:** [Tu Perfil]
+1. **JDK 21** + **MySQL 8**.
+2. Crear DB `inventario_ogtise`.
+3. Ejecutar:
+   ```bash
+   .\mvnw clean install
+   .\mvnw spring-boot:run
+   ```
 
 ---
-*Este proyecto fue desarrollado como parte de la modernización tecnológica de la UNASAM.*
+
+<div align="center">
+  <sub>Desarrollado para la excelencia en <b>OGTISE - UNASAM</b></sub><br>
+  <img src="src/main/resources/static/images/unasam.png" width="80" alt="UNASAM Logo">
+</div>
