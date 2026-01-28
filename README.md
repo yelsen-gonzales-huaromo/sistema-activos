@@ -1,107 +1,123 @@
 <div align="center">
-  <img src="src/main/resources/static/images/banner.png" alt="Sistema de Activos Banner" width="100%">
-
-  # 💎 Enterprise Asset Management System (EAMS)
+  <img src="src/main/resources/static/images/unasam_nombre.webp" alt="UNASAM Banner" width="600">
+  
+  # � Sistema de Gestión de Activos Tecnológicos
+  ### UNASAM - Oficina de Gestión de Tecnologías de Información, Sistemas y Estadística (OGTISE)
   
   [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
   [![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
   [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
   [![JWT](https://img.shields.io/badge/JWT-Protected-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
-  [![UI/UX](https://img.shields.io/badge/UI/UX-Premium-FF69B4?style=for-the-badge&logo=figma&logoColor=white)]()
+  [![State](https://img.shields.io/badge/Estado-Producción-success?style=for-the-badge)]()
 
-  **Una infraestructura digital de alto impacto diseñada para la gestión total de activos tecnológicos.**
-  *Escalable, seguro y visualmente impresionante.*
-
+  **Una solución empresarial robusta para el control total del ciclo de vida de los activos tecnológicos de la Universidad Nacional Santiago Antúnez de Mayolo.**
 </div>
 
 ---
 
-## 🎨 Experiencia de Usuario Pro (Light & Dark Mode)
+## 🎨 Interfaz Moderna y Adaptativa
 
-El sistema cuenta con una interfaz moderna que se adapta a las preferencias del usuario, garantizando legibilidad y profesionalismo en cualquier entorno.
+El sistema ofrece una experiencia de usuario premium, permitiendo alternar entre temas para máxima comodidad según el entorno de trabajo.
 
-<table width="100%">
-  <tr>
-    <td width="50%" align="center"><b>🌙 Modo Oscuro (Login)</b></td>
-    <td width="50%" align="center"><b>☀️ Modo Claro (Login)</b></td>
-  </tr>
-  <tr>
-    <td><img src="src/main/resources/static/images/sistema/login_oscuro.png" width="100%"></td>
-    <td><img src="src/main/resources/static/images/sistema/login_claro.png" width="100%"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>🌙 Modo Oscuro (Panel Principal)</b></td>
-    <td align="center"><b>☀️ Modo Claro (Panel Principal)</b></td>
-  </tr>
-  <tr>
-    <td><img src="src/main/resources/static/images/sistema/panel_oscuro.png" width="100%"></td>
-    <td><img src="src/main/resources/static/images/sistema/panel_claro.png" width="100%"></td>
-  </tr>
-</table>
-
----
-
-## 🚀 Potencia por Módulos
-
-El sistema no es solo un inventario; es un ecosistema completo de gestión.
-
-### 🛡 Core & Seguridad
-- **RBAC Engine:** Control de acceso granular basado en roles y permisos dinámicos.
-- **JWT Auth:** Autenticación de doble capa para Web y API.
-- **Audit Logs:** Registro inmutable de cada acción realizada en el sistema.
-
-### 🖥 Gestión de Infraestructura
-- 📦 **Equipos:** Control detallado de hardware, marcas y modelos con especificaciones técnicas a medida.
-- 📜 **Licencias:** Sistema de alertas para vencimientos y gestión de asignaciones.
-- 🌐 **Servidores:** Administración de recursos críticos, IPs y roles de servidor.
-- 🔌 **API Portal:** Gestión y monitoreo de integraciones y servicios externos.
-
-### � Operatividad y Soporte
-- 🛠 **Mantenimientos:** Programación de soporte técnico preventivo y correctivo con historial técnico.
-- 🧑 **Gestión de Personas:** Control de responsables, técnicos y cargos organizacionales.
-- 📍 **Ubicaciones:** Mapeo jerárquico de oficinas, departamentos y orígenes de activos.
-
-### 📊 Inteligencia y Datos
-- 📑 **Reporte Center:** Exportación profesional a **PDF** y **Excel (Apache POI)**.
-- 📥 **Smart Import:** Carga masiva distribuida para equipos y licencias.
+<div align="center">
+  <h3>🌓 Visualización de Temas</h3>
+  
+  <table width="100%">
+    <tr>
+      <td width="50%" align="center"><b>☀️ Modo Claro (Panel)</b></td>
+      <td width="50%" align="center"><b>🌙 Modo Oscuro (Panel)</b></td>
+    </tr>
+    <tr>
+      <td><img src="src/main/resources/static/images/sistema/panel_claro.png" width="100%" alt="Panel Claro" style="border-radius: 10px; border: 1px solid #ddd;"></td>
+      <td><img src="src/main/resources/static/images/sistema/panel_oscuro.png" width="100%" alt="Panel Oscuro" style="border-radius: 10px; border: 1px solid #333;"></td>
+    </tr>
+    <tr>
+      <td align="center"><b>☀️ Modo Claro (Acceso)</b></td>
+      <td align="center"><b>🌙 Modo Oscuro (Acceso)</b></td>
+    </tr>
+    <tr>
+      <td><img src="src/main/resources/static/images/sistema/login_claro.png" width="100%" alt="Login Claro" style="border-radius: 10px; border: 1px solid #ddd;"></td>
+      <td><img src="src/main/resources/static/images/sistema/login_oscuro.png" width="100%" alt="Login Oscuro" style="border-radius: 10px; border: 1px solid #333;"></td>
+    </tr>
+  </table>
+</div>
 
 ---
 
-## 🛠 Stack Tecnológico de Vanguardia
+## � Ecosistema de Módulos
 
-- **Backend:** Spring Boot 3 + Java 21 (Virtual Threads ready).
-- **Persistencia:** Spring Data JPA + Hibernate (MySQL / PostgreSQL).
-- **Seguridad:** Spring Security + JWT + BCrypt.
-- **Frontend:** Thymeleaf + Bootstrap 5 (Custom CSS) + DataTables.
-- **Integración:** Apache POI (Excel) & OpenPDF (PDF).
+El sistema está diseñado modularmente para cubrir cada aspecto de la gestión tecnológica universitaria:
+
+| Módulo | Descripción |
+| :--- | :--- |
+| �️ **Equipos** | Gestión integral de hardware (PCs, Laptops, Monitores) con especificaciones técnicas detalladas. |
+| 📜 **Licencias** | Control de software, claves de activación y alertas automáticas de vencimiento. |
+| 🌐 **Servidores** | Administración de infraestructura crítica, mapeo de IPs y roles de servicios. |
+| 🛠️ **Mantenimientos** | Programación de soporte preventivo y correctivo con historial técnico por activo. |
+| 🧑‍💻 **Personas** | Registro de técnicos, responsables y asignación de activos por cargo. |
+| 📍 **Ubicaciones** | Jerarquía organizacional de oficinas, pabellones y laboratorios dentro de la UNASAM. |
+| 📊 **Dashboard** | Analítica en tiempo real, estadísticas de activos y estado de la infraestructura. |
+| 📑 **Reporte Center** | Generación profesional de inventarios en formato **PDF** y **Excel (Apache POI)**. |
+| � **Stock & Activos** | Control detallado de almacén, suministros y repuestos tecnológicos. |
+| 🔌 **API & Sistemas** | Gestión de integraciones externas y monitoreo de aplicativos institucionales. |
+| 🛡️ **Seguridad/Cuentas** | Control de acceso basado en roles (RBAC) y auditoría inmutable de acciones. |
 
 ---
 
-## 📂 Arquitectura Limpia
+## 🛠️ Stack Tecnológico de Alto Rendimiento
+
+- **Backend:** `Spring Boot 3.2.5` & `Java 21` (Optimizado para hilos virtuales).
+- **Frontend:** `Thymeleaf` motor de plantillas, `Bootstrap 5` con personalización avanzada, `DataTables.js`.
+- **Seguridad:** `Spring Security` + `JWT` para acceso seguro a recursos y APIs.
+- **Base de Datos:** `MySQL 8.0` / Soporte para `PostgreSQL`.
+- **Reportes:** `Apache POI` (Excel) & `OpenPDF` / `iText` (PDF de alta calidad).
+- **Desarrollo:** `Lombok`, `MapStruct`, `Validaciones Hibernante`.
+
+---
+
+## 🏗️ Arquitectura del Sistema
+
+El proyecto sigue una estructura organizacional limpia y modular, facilitando el mantenimiento y la escalabilidad:
 
 ```bash
 pe.edu.unasam.activos
-├── � modules        # Dominios de negocio independientes (Modular)
-├── � security       # Seguridad y manejo de tokens
-├── �️ common         # Utilidades y excepciones globales
-└── ⚙️ config         # Configuraciones de bajo nivel
+├── 📂 modules         # Lógica de negocio segmentada por dominio
+├── 📂 security        # Infraestructura de seguridad y JWT
+├── 📂 config          # Configuraciones globales (Web, JPA, Security)
+├── 📂 common          # Excepciones, DTOs y utilidades compartidas
+└── 📂 initialization  # Semillas de datos y configuración inicial
 ```
 
 ---
 
-## 🏁 Inicio Rápido
+## 🚀 Instalación y Despliegue
 
-1. **JDK 21** + **MySQL 8**.
-2. Crear DB `inventario_ogtise`.
-3. Ejecutar:
+### Requisitos Previos
+* **Java JDK 21** o superior.
+* **MySQL 8.0**.
+* **Maven 3.x**.
+
+### Pasos
+1. **Clonar el repositorio:**
    ```bash
-   .\mvnw clean install
-   .\mvnw spring-boot:run
+   git clone https://github.com/usuario/sistema-activos.git
+   ```
+2. **Configurar la base de datos:**
+   Crear una base de datos llamada `inventario_ogtise` en MySQL.
+3. **Instalar dependencias:**
+   ```bash
+   mvn clean install
+   ```
+4. **Ejecutar la aplicación:**
+   ```bash
+   mvn spring-boot:run
    ```
 
 ---
 
 <div align="center">
-  <sub>Desarrollado para la excelencia en <b>OGTISE - UNASAM</b></sub><br>
-  <img src="src/main/resources/static/images/unasam.png" width="80" alt="UNASAM Logo">
+  <img src="src/main/resources/static/images/unasam.png" width="100" alt="UNASAM Logo">
+  <br>
+  <b>Universidad Nacional Santiago Antúnez de Mayolo</b><br>
+  <sub>Impulsando la transformación digital en la educación pública</sub>
 </div>
